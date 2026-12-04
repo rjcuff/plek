@@ -4,7 +4,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { PageHead, Section } from "@/components/site/section";
 import { endpoints, sources } from "@/lib/catalog";
 
-export const metadata: Metadata = { title: "Catalog" };
+export const metadata: Metadata = {
+  title: "Catalog",
+  description:
+    "Every plek endpoint with its price per result: open map data, live Google Maps places, leads with emails and socials, and email verification. Plus every data source and its license.",
+  alternates: { canonical: "/catalog/" },
+};
 
 // A made-up record. Every place has these fields whichever source it came from.
 const EXAMPLE = `{
@@ -36,7 +41,7 @@ export default function CatalogPage() {
       />
 
       <Section label="Endpoints" title="Calls and prices.">
-        <div className="overflow-x-auto rounded-xl bg-card shadow-[0_0_0_1px_var(--border-strong)]">
+        <div className="overflow-x-auto rounded-xl bg-card border border-border-strong">
           <Table>
             <TableHeader>
               <TableRow>

@@ -3,7 +3,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { PageHead, Section } from "@/components/site/section";
 import { PRICE, per1k } from "@/lib/catalog";
 
-export const metadata: Metadata = { title: "Compare" };
+export const metadata: Metadata = {
+  title: "Compare",
+  description:
+    "How plek compares with Outscraper, Apify, Clay and building your own scraper: price per 1,000 places, emails, agent support and billing.",
+  alternates: { canonical: "/compare/" },
+};
 
 // Competitor prices checked December 2026. Link to each pricing page so readers can check today's numbers.
 const ROWS = [
@@ -23,7 +28,7 @@ export default function ComparePage() {
         intro="Prices per 1,000 results, checked December 2026. Follow the links for today's numbers."
       />
       <Section label="Side by side" title="What a lead list costs.">
-        <div className="overflow-x-auto rounded-xl bg-card shadow-[0_0_0_1px_var(--border-strong)]">
+        <div className="overflow-x-auto rounded-xl bg-card border border-border-strong">
           <Table>
             <TableHeader>
               <TableRow>

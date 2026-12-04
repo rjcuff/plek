@@ -22,7 +22,7 @@ export function PriceCalculator() {
   const total = count * perLead;
 
   return (
-    <div className="grid overflow-hidden rounded-xl bg-card shadow-[0_0_0_1px_var(--border-strong)] md:grid-cols-[1.3fr_1fr]">
+    <div className="grid overflow-hidden rounded-xl bg-card border border-border-strong md:grid-cols-[1.3fr_1fr]">
       <div className="grid gap-6 p-6">
         <label className="grid gap-3 text-sm">
           <span className="flex justify-between">

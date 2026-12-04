@@ -41,11 +41,6 @@
   --destructive: var(--danger);
   --input: var(--border-strong);
   --ring: var(--border-strong);
-
-  /* map colors, for the illustrations only */
-  --map-road: #e9e7e1;
-  --map-water: #dce9f0;
-  --map-park: #e3eedb;
 }
 
 @theme inline {
@@ -104,7 +99,7 @@
   .link { @apply text-foreground transition-colors hover:text-accent; }
 }
 
-/* ---------- hero ---------- */
+/* Hero motion: the lines to each source, the pin's bob and the typing caret. */
 .wire {
   fill: none;
   stroke: rgb(20 20 20 / 0.16);

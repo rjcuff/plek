@@ -35,7 +35,7 @@ export function Nav() {
             </Link>
           ))}
           <span className="ml-2">
-            <GetKeyButton>Start free</GetKeyButton>
+            <GetKeyButton>Get a key</GetKeyButton>
           </span>
         </nav>
       </div>

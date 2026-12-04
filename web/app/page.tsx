@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Hero } from "@/components/site/hero";
 import { PriceCalculator } from "@/components/site/price-calculator";
 import { Section } from "@/components/site/section";
-import { PRICE, per1k } from "@/lib/catalog";
+import { PRICE, PUBLIC_URL, per1k } from "@/lib/catalog";
 
 // Sample output. The businesses are made up and the emails are masked.
 const SAMPLE = [
@@ -25,13 +25,37 @@ const FAQ = [
   ["Where does the data come from?", "Live Google Maps results through DataForSEO, open map data from Overture Maps (CDLA Permissive 2.0), and each business's own public website. Emails are checked with MillionVerifier. The catalog lists every source."],
   ["Is this allowed?", "plek returns public business information. The crawler names itself and follows robots.txt. Use it business to business only and follow anti-spam law: CAN-SPAM in the US, GDPR in the EU."],
   ["What if a business has no email?", "You pay the place price only. The email premium is charged only when at least one email is found."],
-  ["Which agents work with it?", "Anything with a shell (Claude Code, Codex, Cursor, opencode) through the CLI, and any MCP client through /mcp/. There's a plain REST API too."],
+  ["Which agents work with it?", "Claude, ChatGPT, Cursor, Grok and any other agent that can run a shell command or connect to an MCP server. Shell agents use the CLI, MCP clients add /mcp/, and there's a plain REST API too."],
   ["How do big pulls work?", "Over 50 places, plek runs a background job. It reserves the worst-case cost, does the work, and refunds whatever wasn't used. The CLI waits for it."],
+];
+
+// Structured data so search engines can show plek as an app with a price and its FAQ.
+const JSON_LD = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "plek",
+    url: PUBLIC_URL,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Any",
+    description: "Local business data for AI agents: places, emails, phones and social profiles, paid per result.",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Pay per result, no subscription" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map(([question, answer]) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  },
 ];
 
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <Hero />
 
       <section className="mx-auto mt-4 max-w-6xl px-5">
@@ -55,7 +79,7 @@ export default function Home() {
         title="Rows you can use, not a pile of tabs."
         intro="Every place has the same fields, whichever source it came from. Leads add emails, phones and social links from the business's own site."
       >
-        <div className="overflow-x-auto rounded-xl bg-card shadow-[0_0_0_1px_var(--border-strong)]">
+        <div className="overflow-x-auto rounded-xl bg-card border border-border-strong">
           <Table>
             <TableHeader>
               <TableRow>
@@ -111,7 +135,7 @@ export default function Home() {
         title="Pay per result. No seats."
         intro="A prepaid balance, with $1 free to start. The email premium is charged only when an email is actually found."
       >
-        <div className="mb-8 overflow-x-auto rounded-xl bg-card shadow-[0_0_0_1px_var(--border-strong)]">
+        <div className="mb-8 overflow-x-auto rounded-xl bg-card border border-border-strong">
           <Table>
             <TableHeader>
               <TableRow>
