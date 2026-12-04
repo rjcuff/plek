@@ -1,10 +1,6 @@
 @import "tailwindcss";
 
-/*
-  plek look: a printed street map. White paper, black ink, thin gray rules,
-  and one orange (the pin) used only where something matters.
-  No gradients, no glows, no dotted grids. easeUI components read the tokens below.
-*/
+/* Paper white, ink black, one orange. easeUI components read these tokens. */
 
 @custom-variant dark (&:where(.dark, .dark *));
 

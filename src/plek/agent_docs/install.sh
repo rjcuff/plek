@@ -1,9 +1,5 @@
 #!/bin/sh
-# Installs the `plek` command-line tool.
-#   curl -fsSL {PUBLIC_URL}/install.sh | sh
-#
-# It uses uv or pipx, which install Python tools in their own isolated
-# environment, so nothing touches the system Python.
+# Installs the plek CLI with uv or pipx: curl -fsSL {PUBLIC_URL}/install.sh | sh
 set -eu
 
 PACKAGE="${PLEK_PACKAGE:-plek}"  # the PyPI package name, once published

@@ -1,16 +1,4 @@
-"""Free open places data from Overture Maps, queried locally with DuckDB.
-
-The data comes from scripts/download_overture.py (US only). It costs us
-nothing per query, so it's plek's cheap "open" option. Coverage is good for
-phones and websites, and about half the rows even carry an email.
-
-Two small problems to solve:
-1. "Phoenix, AZ" -> a map area. We look the name up in Overture's own list
-   of US cities, towns and counties (localities_us.parquet).
-2. "dentist" -> Overture categories like dental_clinic and general_dentistry.
-   We compare word stems (dentist, dental, dentistry all become "dent"), and
-   also match business names, so "med spa" finds "Glow Med Spa".
-"""
+"""Overture Maps open places, queried locally with DuckDB (data from scripts/download_overture.py)."""
 
 import re
 from pathlib import Path
@@ -74,14 +62,7 @@ SYNONYMS = {
 
 
 def word_matches(q: str, c: str, min_prefix: int) -> bool:
-    """Does query word q match category word c?
-
-    Same stem counts only if the category word really is a form of a word
-    (it changed when stemmed, or it's the query word itself): 'dentistry'
-    matches 'dentist', but the plain word 'dent' (as in car dent repair)
-    doesn't. A query stem can also start a category word: 'chiropract'
-    starts 'chiropractic'.
-    """
+    """Does query word q match category word c?"""
     q_stem, c_stem = stem(q), stem(c)
     if q_stem == c_stem and (c_stem != c or q == c):
         return True
@@ -90,13 +71,7 @@ def word_matches(q: str, c: str, min_prefix: int) -> bool:
 
 
 def category_matches(query: str, category: str) -> bool:
-    """True when every word of the query matches some word of the category.
-
-    'dentist' matches 'general_dentistry'; 'hair salon' matches 'hair_salon'
-    but not 'nail_salon'. Short stems ('med') only prefix-match in
-    multi-word queries, so 'med spa' finds 'medical_spa' but 'car' alone
-    doesn't find 'care'.
-    """
+    """True when every word of the query matches some word of the category."""
     synonym = SYNONYMS.get(query.strip().lower())
     if synonym and category_matches(synonym, category):
         return True

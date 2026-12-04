@@ -1,11 +1,4 @@
-"""The public website, and the free catalog endpoint it uses.
-
-The website itself is a Next.js static export (see web/). Build it with
-`pnpm build` in web/, and this module serves the files from web/out (or
-PLEK_WEB_DIR). Without a build, the API still works and `/` says how to build.
-
-Also here: GET /v1/catalog, free and public, so agents can see what plek does and costs.
-"""
+"""Serves the built website (web/out) and the free GET /v1/catalog."""
 
 from fastapi import APIRouter, FastAPI
 from fastapi.responses import PlainTextResponse

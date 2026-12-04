@@ -1,8 +1,4 @@
-"""The HTTP app: REST API, the MCP server at /mcp, and the agent setup files.
-
-Every request carries an `X-Plek-Token` header. Every paid response carries
-`X-Plek-Cost-Micro` so agents can report what each call cost.
-"""
+"""The HTTP app: REST API, MCP at /mcp and the agent setup files. Paid responses carry X-Plek-Cost-Micro."""
 
 import contextlib
 from pathlib import Path

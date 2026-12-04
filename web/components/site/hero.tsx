@@ -297,10 +297,7 @@ function Step({ text, done }: { text: string; done: boolean }) {
   );
 }
 
-/**
- * Measures where the agent card, the map and each source tile sit inside the
- * grid, and draws a curve from the card to the map and from the map to every tile.
- */
+/** Curves from the agent card to the map and from the map to each tile, measured from the layout. */
 function useWires() {
   const grid = useRef<HTMLDivElement>(null);
   const agent = useRef<HTMLDivElement>(null);
@@ -339,11 +336,7 @@ function useWires() {
   return { gridRef: grid, agentRef: agent, mapRef: map, toolsRef: tools, paths };
 }
 
-/**
- * The measured curves, drawn behind the columns, each with an orange pulse
- * running along it: the request goes out from the agent, data comes back in
- * from every source. Wide screens only.
- */
+/** The curves, each with an orange pulse running along it. Wide screens only. */
 function Wires({ paths }: { paths: string[] }) {
   return (
     <svg aria-hidden="true" className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block">

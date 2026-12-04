@@ -1,18 +1,4 @@
-"""What plek actually does, independent of how it's called.
-
-The REST API (api.py) and the MCP server (mcp_server.py) both call these
-functions, so a search costs and behaves the same whichever way an agent
-comes in.
-
-Money rule for every paid function: check the customer can afford the most
-this call could cost *before* we spend anything upstream, then charge only
-for what we actually return.
-
-Two places sources:
-- "google": live Google Maps results through DataForSEO (costs us a little)
-- "open":   Overture Maps open data on our own disk (costs us nothing),
-            so it's priced lower
-"""
+"""What plek does, shared by REST and MCP: check the worst-case cost first, then charge only for results."""
 
 from dataclasses import dataclass
 from typing import Callable, Protocol
@@ -87,16 +73,7 @@ class Plek:
         return limit * per_place
 
     def leads(self, db: Session, account: Account, q: str, near: str, limit: int, verify: bool = False, source: str = "google", prepaid: bool = False) -> dict:
-        """Places plus emails, phones and social links.
-
-        Contacts come from the business's own website, plus any the source
-        already knows (Overture has emails for about half its places).
-        Charged per place, plus extra for each place with an email, plus extra
-        per email verified (we verify the best email only).
-
-        prepaid=True is for background jobs (jobs.py): the money was already
-        reserved, so we only work out the cost and don't touch the balance.
-        """
+        """Places plus emails, phones and social links."""
         check_input(q, near, limit, source)
         s = self.settings
         if not prepaid:
@@ -168,11 +145,7 @@ class Plek:
 
 
 def lead_row(place: Place, contacts) -> dict:
-    """One lead: the place plus every email, phone and social link we know.
-
-    Emails found on the website come first (fresher), then any the source
-    already had. Social links from the source fill gaps the crawl left.
-    """
+    """One lead: the place plus every email, phone and social link we know."""
     row = place.to_dict()
     crawled_emails = list(contacts.emails) if contacts else []
     row["emails"] = list(dict.fromkeys(crawled_emails + place.emails))

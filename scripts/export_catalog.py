@@ -1,11 +1,4 @@
-"""Write the catalog (endpoints, prices, sources) to web/lib/catalog.json.
-
-The Next.js website reads that file at build time, so the prices on the site
-come from the same Settings the API charges with. tests/test_site.py fails if
-the file is stale: re-run this script after changing a price.
-
-    python scripts/export_catalog.py
-"""
+"""Write the catalog (endpoints, prices, sources) to web/lib/catalog.json."""
 
 import json
 from pathlib import Path

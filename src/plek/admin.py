@@ -1,8 +1,4 @@
-"""Admin commands until there's a sign-up page and Stripe.
-
-    python -m plek.admin create-account you@example.com --credit 5
-    python -m plek.admin add-credit you@example.com 10
-"""
+"""Admin commands: `python -m plek.admin create-account EMAIL --credit 5` and `add-credit EMAIL 10`."""
 
 import argparse
 

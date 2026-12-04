@@ -1,12 +1,4 @@
-"""Find contact details (emails, phones, social profiles) on a business website.
-
-We read the homepage plus up to 3 pages that look like contact pages
-("Contact us", "About", "Team", ...). That is where small businesses put their
-email address, and it keeps us to a handful of polite requests per site.
-
-Parsing uses the stdlib html.parser on purpose: we only need links and
-visible text, and real-world HTML is often too broken for anything stricter.
-"""
+"""Finds emails, phones and social profiles on a business website: the homepage plus up to 3 contact pages."""
 
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -211,11 +203,7 @@ def contact_links(page: PageParser, page_url: str) -> list[str]:
 
 
 def fetch_html(client: httpx.Client, url: str) -> tuple[str, str] | None:
-    """(final url, html) or None if the page isn't HTML. Raises httpx errors.
-
-    We stream so a huge file (a video someone linked as "About us") costs us
-    at most MAX_BYTES, and we stop before reading anything that isn't HTML.
-    """
+    """(final url, html) or None if the page isn't HTML. Raises httpx errors."""
     with client.stream("GET", url, headers=HEADERS, timeout=TIMEOUT, follow_redirects=True) as response:
         response.raise_for_status()
         if "html" not in response.headers.get("content-type", "").lower():

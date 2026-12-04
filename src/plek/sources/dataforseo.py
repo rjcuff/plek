@@ -1,9 +1,4 @@
-"""Google Maps results through DataForSEO's Maps SERP API (live mode).
-
-Docs: https://docs.dataforseo.com/v3/serp/google/maps/live/advanced/
-We go through DataForSEO instead of scraping Google ourselves: they run the
-scraping infrastructure, and the cost is about $0.002 per 100 results.
-"""
+"""Google Maps results through DataForSEO's Maps SERP API (live mode)."""
 
 from dataclasses import dataclass
 
@@ -28,12 +23,7 @@ class SearchResult:
 
 
 def build_task(query: str, near: str, limit: int) -> list[dict]:
-    """The request body. Live mode takes exactly one task per call.
-
-    We put the place in the keyword ("dentist in Phoenix, AZ") and pin the
-    country, the same way a person searches Maps. That avoids needing exact
-    DataForSEO location names like "Phoenix,Arizona,United States".
-    """
+    """The request body. Live mode takes exactly one task per call."""
     return [
         {
             "keyword": f"{query} in {near}",

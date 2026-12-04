@@ -1,10 +1,4 @@
-"""The MCP server, mounted at /mcp on the same app as the REST API.
-
-Agents that speak MCP (Claude Code, Cursor, ...) add
-`{PUBLIC_URL}/mcp/` with an `X-Plek-Token` header and get these tools.
-Each tool is a thin wrapper over `Plek` in service.py, so prices and rules
-match the REST API exactly.
-"""
+"""MCP tools at /mcp: thin wrappers over service.Plek, so prices match the REST API."""
 
 from mcp.server.mcpserver import Context, MCPServer
 from sqlmodel import Session

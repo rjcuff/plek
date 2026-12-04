@@ -1,4 +1,4 @@
-# Fly.io config for plek.to. First deploy: see docs/launch.md.
+# Fly.io config for plek.to.
 app = "plek"
 primary_region = "iad"  # Virginia, next to Neon's us-east-1
 

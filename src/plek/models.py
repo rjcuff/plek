@@ -1,9 +1,4 @@
-"""Database tables.
-
-Money is stored as integer micro-dollars (1 USD = 1,000,000 micro) so we
-never round floats. API keys are stored only as SHA-256 hashes: if the
-database leaks, the keys can't be used.
-"""
+"""Database tables. Money is integer micro-dollars; API keys are stored only as SHA-256 hashes."""
 
 from datetime import datetime, timezone
 

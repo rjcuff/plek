@@ -1,7 +1,9 @@
 [project]
 name = "plek"
 version = "0.1.0"
-description = "One key for local business data, built for AI agents."
+description = "Local business data for AI agents. One key, priced per result."
+readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

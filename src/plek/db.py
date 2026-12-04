@@ -1,7 +1,4 @@
-"""Database engine and session helpers.
-
-SQLite locally and in tests, Postgres in production: only the URL changes.
-"""
+"""Database engine and session helpers."""
 
 from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine

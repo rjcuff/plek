@@ -1,9 +1,4 @@
-"""The one shape every data source is turned into, and de-duplication.
-
-Each source (DataForSEO, Foursquare, Overture, ...) has its own field names.
-Sources convert their results into `Place`, so the API, the CLI and the
-agents only ever see one format.
-"""
+"""The Place shape every source converts to, and de-duplication."""
 
 import re
 from dataclasses import asdict, dataclass, field

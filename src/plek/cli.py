@@ -1,9 +1,4 @@
-"""The `plek` command: a thin client of the HTTP API in api.py.
-
-Agents run it from a shell, so it keeps stdout for the data (a table, JSON or
-nothing when writing CSV) and puts the money line on stderr, where an agent
-can read what each call cost without it mixing into the results.
-"""
+"""The `plek` command. Data goes to stdout, the cost line to stderr."""
 
 import argparse
 import csv

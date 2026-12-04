@@ -1,9 +1,4 @@
-"""Everything plek can do, with prices, in one list.
-
-The website's catalog page and the free `GET /v1/catalog` API both render
-this, and prices come from Settings, so the site can never show a price the
-API doesn't charge.
-"""
+"""Every endpoint and its price, shared by the website and GET /v1/catalog."""
 
 from dataclasses import asdict, dataclass
 

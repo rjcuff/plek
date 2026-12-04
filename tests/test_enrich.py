@@ -9,10 +9,7 @@ def cf_encode(email: str, key: int = 0x42) -> str:
 
 
 def fake_site(pages: dict[str, str | tuple[str, str]], requested: list[str] | None = None) -> httpx.Client:
-    """A client whose requests are answered from `pages` ({url: html} or {url: (content_type, body)}).
-
-    Unknown URLs (including robots.txt unless given) get a 404.
-    """
+    """A client whose requests are answered from `pages` ({url: html} or {url: (content_type, body)})."""
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.headers["User-Agent"] == USER_AGENT

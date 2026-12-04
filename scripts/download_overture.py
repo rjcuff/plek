@@ -1,21 +1,4 @@
-"""Download the US slice of Overture Maps once, so plek can query it locally.
-
-    .venv/bin/python scripts/download_overture.py [--release 2026-11-18.0] [--out data]
-
-Writes two files:
-- places_us.parquet      every US place, only the columns plek uses,
-                         sorted by latitude/longitude so area queries are fast
-- localities_us.parquet  US cities/towns/counties with their bounding boxes,
-                         used to turn "Phoenix, AZ" into a map area
-
-Querying Overture straight from S3 works but takes about a minute per search.
-A local copy answers in well under a second. Re-run this when Overture
-publishes a new monthly release.
-
-Licenses: Overture places are CDLA Permissive 2.0 (some rows Apache 2.0 or
-other permissive licenses, see each row's `license`). We keep the source and
-license columns so attribution stays possible.
-"""
+"""Download the US slice of Overture Maps once, so plek can query it locally."""
 
 import argparse
 import time

@@ -1,13 +1,4 @@
-"""Write the plek skill for ClawHub (OpenClaw's skill registry) to skills/plek/SKILL.md.
-
-The server serves the same file at /skill.md with its own address filled in.
-This copy has the public address, ready to publish:
-
-    python scripts/export_skill.py
-    clawhub publish ./skills/plek --slug plek --name "plek" --version 0.1.0 --tags latest
-
-tests/test_agent_docs.py fails if this copy is stale.
-"""
+"""Write the plek skill for ClawHub (OpenClaw's skill registry) to skills/plek/SKILL.md."""
 
 from pathlib import Path
 

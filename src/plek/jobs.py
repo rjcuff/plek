@@ -1,18 +1,4 @@
-"""Background jobs for big leads pulls.
-
-Crawling hundreds of websites takes minutes, longer than a web request
-should stay open. So the agent starts a job, gets an id back at once, and
-checks `GET /v1/jobs/<id>` until it's done.
-
-Money: when the job is created we take the worst-case cost from the balance
-(a reservation), so two big jobs can't both spend the same dollars. When the
-job finishes we refund whatever it didn't use. If it fails, everything is
-refunded.
-
-Jobs run on a thread in the same server process. That's enough for one
-server; a real queue can replace `run_in_background` later without changing
-anything else.
-"""
+"""Background jobs for big leads pulls: reserve the worst-case cost, run on a thread, refund what's unused."""
 
 import json
 import secrets

@@ -1,10 +1,4 @@
-"""Email verification through MillionVerifier's single-email API.
-
-Docs: https://developer.millionverifier.com/
-One GET per email. We turn their result into four plain statuses agents can
-act on: valid, catch_all (the server accepts everything, so we can't tell),
-invalid, unknown.
-"""
+"""Email checks through MillionVerifier: valid, catch_all, invalid or unknown."""
 
 import httpx
 

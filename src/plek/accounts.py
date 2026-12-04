@@ -1,13 +1,4 @@
-"""Sign-up and top-ups.
-
-  POST /v1/signup          email in, API key out by email. New accounts get free credit.
-  POST /v1/topup           a Stripe Checkout link to add credit (needs X-Plek-Token)
-  POST /v1/stripe/webhook  Stripe tells us a top-up was paid; we add the credit
-
-The key is emailed, never shown in the response, so only the owner of the
-address can get a key for it. Stripe and Resend are called with plain HTTP,
-so tests can swap in fakes.
-"""
+"""Sign-up by email, Stripe top-ups and the Stripe webhook."""
 
 import hashlib
 import hmac

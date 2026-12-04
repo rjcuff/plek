@@ -1,8 +1,4 @@
-"""Accounts, API keys and the prepaid balance.
-
-The rule is simple: customers top up first, we charge per result after a
-successful call, and nobody's balance can go below zero.
-"""
+"""Accounts, API keys and the prepaid balance, which never goes below zero."""
 
 import hashlib
 import secrets
@@ -67,11 +63,7 @@ def add_credit(db: Session, account: Account, amount_micro: int) -> int:
 
 
 def charge(db: Session, account: Account, amount_micro: int) -> int:
-    """Take money from a balance. Returns the new balance.
-
-    The check and the subtraction happen in one UPDATE, so two calls at the
-    same moment can't both spend the same last dollar.
-    """
+    """Take money from a balance. Returns the new balance."""
     if amount_micro <= 0:
         return account.balance_micro
     result = db.exec(
