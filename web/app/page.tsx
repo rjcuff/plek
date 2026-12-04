@@ -1,12 +1,9 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/motion/accordion";
 import { Badge } from "@/components/motion/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/motion/table";
-import { AgentDemo } from "@/components/site/agent-demo";
+import { Hero } from "@/components/site/hero";
 import { PriceCalculator } from "@/components/site/price-calculator";
 import { Section } from "@/components/site/section";
-import { SetupLine } from "@/components/site/setup-line";
-import { StreetMap } from "@/components/site/street-map";
-import { GetKeyButton } from "@/components/site/waitlist";
 import { PRICE, per1k } from "@/lib/catalog";
 
 // Sample output. The businesses are made up and the emails are masked.
@@ -35,37 +32,9 @@ const FAQ = [
 export default function Home() {
   return (
     <>
-      <section className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-5 pt-16 md:grid-cols-[1.05fr_1fr] md:pt-24">
-        <div className="min-w-0">
-          <h1 className="text-[44px] font-medium leading-[1.02] tracking-[-0.035em] text-balance md:text-[68px]">
-            Local business data, for your agent.
-          </h1>
-          <p className="mt-6 max-w-lg text-lg text-muted-foreground md:text-xl">
-            Roofers in Dallas, dentists in Phoenix, every med spa in Austin. plek finds them, pulls emails and phones from
-            their websites, and checks the emails. One key, from Claude Code, Codex or any MCP client.
-          </p>
-          <div className="mt-8">
-            <p className="mb-3 text-sm text-muted-foreground">Give this to your agent:</p>
-            <SetupLine />
-          </div>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm text-muted-foreground">
-            <GetKeyButton size="md">Get a key, $1 free</GetKeyButton>
-            <span>No subscription. Pay per result.</span>
-          </div>
-        </div>
+      <Hero />
 
-        <div className="relative">
-          <div className="absolute inset-0 -mx-5 overflow-hidden md:mx-0 md:rounded-2xl md:shadow-[0_0_0_1px_var(--border)]">
-            <StreetMap className="h-full w-full" />
-          </div>
-          <div className="relative flex justify-center px-5 py-12 md:px-10 md:py-16">
-            <AgentDemo />
-          </div>
-          <p className="mt-3 text-right text-xs text-muted-foreground">Example run</p>
-        </div>
-      </section>
-
-      <section className="mx-auto mt-20 max-w-6xl px-5">
+      <section className="mx-auto mt-4 max-w-6xl px-5">
         <dl className="grid grid-cols-2 gap-y-6 border-y border-border py-6 md:grid-cols-4">
           {[
             ["18.3M", "US places in open map data"],
