@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+/*
+  plek look: a printed street map. White paper, black ink, thin gray rules,
+  and one orange (the pin) used only where something matters.
+  No gradients, no glows, no dotted grids. easeUI components read the tokens below.
+*/
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #fbfbf9;
+  --foreground: #141414;
+  --card: #ffffff;
+  --muted-foreground: #66645e;
+  --border: rgb(20 20 20 / 0.09);
+  --border-strong: rgb(20 20 20 / 0.18);
+
+  --accent: #e8551f; /* the pin */
+  --accent-fg: #ffffff;
+  --neon: #e8551f;
+  --violet: #5b5bd6;
+  --danger: #d4351c;
+  --success: #1f8a4c;
+  --warning: #b7791f;
+
+  --glass-bg: rgb(251 251 249 / 0.8);
+  --glass-border: rgb(20 20 20 / 0.08);
+  --glass-strong-bg: rgb(255 255 255 / 0.85);
+  --glass-thin-bg: rgb(255 255 255 / 0.5);
+
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: #f1f0ec;
+  --secondary-foreground: var(--foreground);
+  --muted: #f1f0ec;
+  --accent-foreground: var(--accent-fg);
+  --destructive: var(--danger);
+  --input: var(--border-strong);
+  --ring: var(--border-strong);
+
+  /* map colors, for the illustrations only */
+  --map-road: #e9e7e1;
+  --map-water: #dce9f0;
+  --map-park: #e3eedb;
+}
+
+@theme inline {
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-neon: var(--neon);
+  --color-violet: var(--violet);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@theme {
+  --animate-shimmer: shimmer 2.5s linear infinite;
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { scroll-padding-top: 5rem; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-feature-settings: "ss02"; }
+  ::selection { background: rgb(232 85 31 / 0.18); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { scrollbar-width: none; }
+  /* links: color change only, no underline */
+  .link { @apply text-foreground transition-colors hover:text-accent; }
+}

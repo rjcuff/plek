@@ -9,7 +9,6 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
-from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session
 
 from plek import billing
@@ -19,13 +18,12 @@ from plek import jobs
 from plek.mcp_server import build_mcp
 from plek.models import Account, Job
 from plek.service import MAX_LIMIT, Plek, PlekError
-from plek.site import site_router
+from plek.site import mount_website, site_router
 from plek.sources.dataforseo import DataForSEO
 from plek.sources.millionverifier import MillionVerifier
 from plek.sources.overture import Overture
 
 AGENT_DOCS = Path(__file__).parent / "agent_docs"
-WEB = Path(__file__).parent / "web"
 
 
 def default_enricher():
@@ -71,7 +69,6 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
 
     app = FastAPI(title="plek", summary="One key for local business data, built for AI agents.", lifespan=lifespan)
     app.mount("/mcp", mcp_app)
-    app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
     app.include_router(site_router(settings, engine))
 
     @app.exception_handler(PlekError)
@@ -165,4 +162,5 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
             raise PlekError(404, "job_not_found")
         return jobs.job_view(job)
 
+    mount_website(app, Path(settings.web_dir))  # last: it catches every other path
     return app

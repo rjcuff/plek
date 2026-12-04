@@ -1,78 +1,36 @@
-"""The public website: home, catalog, use cases, quickstart, compare, waitlist.
+"""The public website and the two small endpoints it uses.
 
-Pages are Jinja2 templates in web/templates sharing one layout (base.html)
-and one stylesheet (web/static/site.css). Prices on every page come from
-catalog.py, which reads Settings, so they always match what the API charges.
+The website itself is a Next.js static export (see web/). Build it with
+`pnpm build` in web/, and this module serves the files from web/out (or
+PLEK_WEB_DIR). Without a build, the API still works and `/` says how to build.
+
+Also here:
+  GET  /v1/catalog  free and public, so agents can see what plek does and costs
+  POST /waitlist    saves an email until sign-up and Stripe exist
 """
 
 import re
-from pathlib import Path
 
-from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.templating import Jinja2Templates
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, select
 
 from plek import catalog
 from plek.config import Settings
 from plek.models import WaitlistEntry
 
-WEB = Path(__file__).parent / "web"
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$", re.IGNORECASE)
 
 
 def site_router(settings: Settings, engine) -> APIRouter:
-    templates = Jinja2Templates(directory=WEB / "templates")
-    router = APIRouter(include_in_schema=False)
-
-    def page(request: Request, name: str, **context) -> HTMLResponse:
-        return templates.TemplateResponse(
-            request,
-            name,
-            {
-                "public_url": settings.public_url,
-                "endpoints": catalog.endpoints(settings),
-                "sources": catalog.SOURCES,
-                "prices": {
-                    "open": catalog.per_1k(settings.price_per_open_place_micro),
-                    "google": catalog.per_1k(settings.price_per_place_micro),
-                    "email": catalog.per_1k(settings.price_per_email_lead_micro),
-                    "verify": catalog.per_1k(settings.price_per_verify_micro),
-                    "open_micro": settings.price_per_open_place_micro,
-                    "google_micro": settings.price_per_place_micro,
-                    "email_micro": settings.price_per_email_lead_micro,
-                    "verify_micro": settings.price_per_verify_micro,
-                },
-                **context,
-            },
-        )
-
-    @router.get("/")
-    def home(request: Request):
-        return page(request, "home.html")
-
-    @router.get("/catalog")
-    def catalog_page(request: Request):
-        return page(request, "catalog.html", title="Catalog")
-
-    @router.get("/use-cases")
-    def use_cases(request: Request):
-        return page(request, "use_cases.html", title="Use cases")
-
-    @router.get("/quickstart")
-    def quickstart(request: Request):
-        return page(request, "quickstart.html", title="Quickstart")
-
-    @router.get("/compare")
-    def compare(request: Request):
-        return page(request, "compare.html", title="Compare")
+    router = APIRouter()
 
     @router.get("/v1/catalog")
     def catalog_api():
-        """Free and public, so agents can see what plek does and costs before signing up."""
         return catalog.catalog_json(settings)
 
-    @router.post("/waitlist")
+    @router.post("/waitlist", include_in_schema=False)
     async def join_waitlist(request: Request):
         form = await request.json()
         email = str(form.get("email", "")).strip().lower()
@@ -87,3 +45,14 @@ def site_router(settings: Settings, engine) -> APIRouter:
         return {"ok": True}
 
     return router
+
+
+def mount_website(app: FastAPI, web_dir) -> None:
+    """Serve the built site at /. Call this last: it catches every path no route took."""
+    if (web_dir / "index.html").exists():
+        app.mount("/", StaticFiles(directory=web_dir, html=True), name="website")
+        return
+
+    @app.get("/", include_in_schema=False)
+    def no_build():
+        return PlainTextResponse("plek API is running. The website isn't built: run `pnpm build` in web/.")

@@ -1,0 +1,125 @@
+{
+  "endpoints": [
+    {
+      "id": "places.open",
+      "title": "Places from open map data",
+      "method": "GET",
+      "path": "/v1/places",
+      "params": "q, near, limit, source=open",
+      "price": "$0.50 / 1K places",
+      "price_micro": 500,
+      "unit": "place",
+      "returns": "name, address, phone, website, category, coordinates",
+      "cli": "plek search \"dentist\" --near \"Phoenix, AZ\" --source open",
+      "mcp_tool": "search_places",
+      "sources": [
+        "Overture Maps"
+      ]
+    },
+    {
+      "id": "places.google",
+      "title": "Places from live Google Maps",
+      "method": "GET",
+      "path": "/v1/places",
+      "params": "q, near, limit, source=google",
+      "price": "$2 / 1K places",
+      "price_micro": 2000,
+      "unit": "place",
+      "returns": "everything above plus rating, review count, Google place ID",
+      "cli": "plek search \"dentist\" --near \"Phoenix, AZ\"",
+      "mcp_tool": "search_places",
+      "sources": [
+        "Google Maps via DataForSEO"
+      ]
+    },
+    {
+      "id": "leads",
+      "title": "Leads with emails and socials",
+      "method": "GET",
+      "path": "/v1/leads",
+      "params": "q, near, limit, source, verify",
+      "price": "+$3 / 1K leads with an email",
+      "price_micro": 3000,
+      "unit": "lead with email",
+      "returns": "places plus emails, phones and social links; charged extra only when an email is found",
+      "cli": "plek leads \"roofer\" --near \"Dallas, TX\" --csv leads.csv",
+      "mcp_tool": "get_leads",
+      "sources": [
+        "Business websites",
+        "Overture Maps",
+        "Google Maps via DataForSEO"
+      ]
+    },
+    {
+      "id": "leads.verify",
+      "title": "Email verification",
+      "method": "GET",
+      "path": "/v1/leads",
+      "params": "verify=true",
+      "price": "+$1 / 1K emails checked",
+      "price_micro": 1000,
+      "unit": "verified email",
+      "returns": "status per best email: valid, catch_all, invalid, unknown",
+      "cli": "plek leads \"roofer\" --near \"Dallas, TX\" --verify",
+      "mcp_tool": "get_leads",
+      "sources": [
+        "MillionVerifier"
+      ]
+    },
+    {
+      "id": "jobs.leads",
+      "title": "Big lead pulls in the background",
+      "method": "POST",
+      "path": "/v1/jobs/leads",
+      "params": "same as leads, limit up to 700",
+      "price": "same as leads",
+      "price_micro": 0,
+      "unit": "job",
+      "returns": "a job id; worst case reserved up front, unused money refunded",
+      "cli": "plek leads \"med spa\" --near \"Austin, TX\" --limit 500",
+      "mcp_tool": "start_leads_job",
+      "sources": []
+    },
+    {
+      "id": "balance",
+      "title": "Balance",
+      "method": "GET",
+      "path": "/v1/balance",
+      "params": "",
+      "price": "free",
+      "price_micro": 0,
+      "unit": "call",
+      "returns": "your prepaid balance",
+      "cli": "plek balance",
+      "mcp_tool": "balance",
+      "sources": []
+    }
+  ],
+  "sources": [
+    {
+      "name": "Google Maps via DataForSEO",
+      "what": "Live Maps results: ratings, review counts, hours, categories",
+      "license": "Commercial API",
+      "url": "https://dataforseo.com/apis/serp-api/google-maps-api"
+    },
+    {
+      "name": "Overture Maps",
+      "what": "18M+ US places: names, addresses, phones, websites, many emails",
+      "license": "CDLA Permissive 2.0",
+      "url": "https://overturemaps.org"
+    },
+    {
+      "name": "Business websites",
+      "what": "Emails, phones and social profiles from each business's own site (robots.txt respected)",
+      "license": "Public web pages",
+      "url": ""
+    },
+    {
+      "name": "MillionVerifier",
+      "what": "Checks whether an email address can receive mail",
+      "license": "Commercial API",
+      "url": "https://www.millionverifier.com"
+    }
+  ],
+  "money": "Prices in micro-dollars per unit (1 USD = 1,000,000). Prepaid balance; failed provider calls are free."
+}

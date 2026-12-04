@@ -42,6 +42,18 @@ export DATAFORSEO_LOGIN=... DATAFORSEO_PASSWORD=...   # from app.dataforseo.com/
 curl -H "X-Plek-Token: plek_..." "localhost:8000/v1/places?q=dentist&near=Phoenix,%20AZ&limit=20"
 ```
 
+### The website
+
+Next.js (static export) with [easeUI](https://easeui.dev) components, in `web/`. Build it and the API serves it at `/`:
+
+```sh
+cd web && pnpm install && pnpm build      # writes web/out, served by uvicorn above
+pnpm dev                                  # live editing at localhost:3000 (the waitlist form needs the API)
+```
+
+Prices on the site come from `web/lib/catalog.json`. After changing a price, run
+`python scripts/export_catalog.py`; a test fails if the file is out of date.
+
 ## Settings (environment variables)
 
 | Variable | Default | Meaning |
@@ -51,6 +63,7 @@ curl -H "X-Plek-Token: plek_..." "localhost:8000/v1/places?q=dentist&near=Phoeni
 | `PLEK_PRICE_PER_PLACE_MICRO` | `2000` | $0.002 per place |
 | `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | – | Provider credentials (server only) |
 | `MILLIONVERIFIER_API_KEY` | – | Email verification (server only) |
+| `PLEK_WEB_DIR` | `web/out` | The built website, served at `/` |
 | `PLEK_PRICE_PER_EMAIL_LEAD_MICRO` / `PLEK_PRICE_PER_VERIFY_MICRO` | `3000` / `1000` | Lead pricing |
 
 ## Layout
@@ -69,9 +82,12 @@ src/plek/
   jobs.py             background jobs for big lead pulls
   sources/overture.py free open places data (DuckDB over local Parquet)
   agent_docs/         llms.txt, skill.md, install.sh
-  web/index.html      landing page
+  site.py             serves the built website, plus /v1/catalog and /waitlist
+  catalog.py          every endpoint with its price, for the site and /v1/catalog
   models.py, db.py    tables and engine (SQLite locally, Postgres in prod)
   admin.py            create accounts and add credit until Stripe exists
 scripts/download_overture.py   one-time US open-data download
+scripts/export_catalog.py      writes web/lib/catalog.json for the website
+web/                  the website: Next.js, easeUI components in components/motion
 tests/                pytest, with recorded provider responses in fixtures/
 ```

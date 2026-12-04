@@ -43,9 +43,10 @@ SOURCES = [
 
 
 def per_1k(micro: int) -> str:
-    """2000 micro per unit -> '$2 / 1K'."""
+    """2000 micro per unit -> '$2 / 1K'; 500 -> '$0.50 / 1K'."""
     dollars = micro * 1000 / 1_000_000
-    return f"${dollars:g} / 1K"
+    amount = f"{dollars:.0f}" if dollars == int(dollars) else f"{dollars:.2f}"
+    return f"${amount} / 1K"
 
 
 def endpoints(s: Settings) -> list[Endpoint]:
