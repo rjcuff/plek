@@ -26,19 +26,13 @@ import duckdb
 S3 = "s3://overturemaps-us-west-2/release/{release}/theme={theme}/type={type}/*"
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--release", default="2026-11-18.0")
-    parser.add_argument("--out", default="data")
-    args = parser.parse_args()
-    out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
+def count(con, path: Path) -> int:
+    return con.execute(f"SELECT count(*) FROM '{path}'").fetchone()[0]
 
-    con = duckdb.connect()
-    con.sql("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
 
+def download_places(con, release: str, out: Path) -> None:
     started = time.time()
-    places = S3.format(release=args.release, theme="places", type="place")
+    places = S3.format(release=release, theme="places", type="place")
     con.sql(f"""
         COPY (
             SELECT
@@ -66,11 +60,12 @@ def main() -> None:
             ORDER BY latitude, longitude
         ) TO '{out / "places_us.parquet"}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 100000)
     """)
-    count = con.sql(f"SELECT count(*) FROM '{out / 'places_us.parquet'}'").fetchone()[0]
-    print(f"places_us.parquet: {count:,} places in {time.time() - started:.0f}s")
+    print(f"places_us.parquet: {count(con, out / 'places_us.parquet'):,} places in {time.time() - started:.0f}s")
 
+
+def download_localities(con, release: str, out: Path) -> None:
     started = time.time()
-    areas = S3.format(release=args.release, theme="divisions", type="division_area")
+    areas = S3.format(release=release, theme="divisions", type="division_area")
     con.sql(f"""
         COPY (
             SELECT
@@ -84,8 +79,23 @@ def main() -> None:
               AND is_land
         ) TO '{out / "localities_us.parquet"}' (FORMAT parquet, COMPRESSION zstd)
     """)
-    count = con.sql(f"SELECT count(*) FROM '{out / 'localities_us.parquet'}'").fetchone()[0]
-    print(f"localities_us.parquet: {count:,} areas in {time.time() - started:.0f}s")
+    print(f"localities_us.parquet: {count(con, out / 'localities_us.parquet'):,} areas in {time.time() - started:.0f}s")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--release", default="2026-11-18.0")
+    parser.add_argument("--out", default="data")
+    parser.add_argument("--skip-places", action="store_true", help="keep an existing places_us.parquet (the big one)")
+    args = parser.parse_args()
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    con = duckdb.connect()
+    con.sql("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
+    if not args.skip_places:
+        download_places(con, args.release, out)
+    download_localities(con, args.release, out)
 
 
 if __name__ == "__main__":

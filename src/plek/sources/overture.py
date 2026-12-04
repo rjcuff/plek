@@ -39,7 +39,7 @@ STATES = {
 SUBTYPE_ORDER = ["locality", "localadmin", "borough", "county", "neighborhood"]
 
 # Longest first, so "dentistry" loses "istry" rather than just "ry".
-SUFFIXES = ["istry", "ists", "ers", "ing", "ies", "ist", "als", "ery", "er", "al", "es", "ry", "s"]
+SUFFIXES = ["istry", "ists", "ers", "ing", "ies", "ist", "als", "ery", "ors", "ian", "er", "al", "es", "or", "ry", "s"]
 
 
 def stem(word: str) -> str:
@@ -55,19 +55,59 @@ def words(text: str) -> list[str]:
     return [w for w in re.split(r"[^a-z0-9]+", text.lower()) if w]
 
 
+# Words that turn a category into a different kind of business: someone
+# asking for "dentist" doesn't want dental labs, supply stores or schools.
+# Categories with these words only match queries that use one of them.
+OFF_TOPIC = {"b2b", "lab", "school", "supply", "supplier", "store", "wholesale", "wholesaler", "equipment",
+             "manufacturer", "distributor", "training", "association", "college", "university"}
+
+# Overture's name for a business when people usually say something else.
+SYNONYMS = {
+    "lawyer": "attorney",
+    "lawyers": "attorney",
+    "realtor": "real estate agent",
+    "realtors": "real estate agent",
+    "vet": "veterinarian",
+    "mechanic": "automotive repair",
+    "doctor": "physician",
+}
+
+
+def word_matches(q: str, c: str, min_prefix: int) -> bool:
+    """Does query word q match category word c?
+
+    Same stem counts only if the category word really is a form of a word
+    (it changed when stemmed, or it's the query word itself): 'dentistry'
+    matches 'dentist', but the plain word 'dent' (as in car dent repair)
+    doesn't. A query stem can also start a category word: 'chiropract'
+    starts 'chiropractic'.
+    """
+    q_stem, c_stem = stem(q), stem(c)
+    if q_stem == c_stem and (c_stem != c or q == c):
+        return True
+    # Prefix only into a longer word, so the plain word 'dent' never matches 'dentist'.
+    return len(q_stem) >= min_prefix and len(c) > len(q_stem) and c.startswith(q_stem)
+
+
 def category_matches(query: str, category: str) -> bool:
     """True when every word of the query matches some word of the category.
 
     'dentist' matches 'general_dentistry'; 'hair salon' matches 'hair_salon'
-    but not 'nail_salon'. A long query stem may also be the start of a
-    category word ('plumb' matches 'plumbing_service').
+    but not 'nail_salon'. Short stems ('med') only prefix-match in
+    multi-word queries, so 'med spa' finds 'medical_spa' but 'car' alone
+    doesn't find 'care'.
     """
-    category_stems = [stem(w) for w in words(category)]
-    for q in words(query):
-        q_stem = stem(q)
-        if not any(c == q_stem or (len(q_stem) >= 4 and c.startswith(q_stem)) for c in category_stems):
-            return False
-    return True
+    synonym = SYNONYMS.get(query.strip().lower())
+    if synonym and category_matches(synonym, category):
+        return True
+
+    query_words = words(query)
+    category_words = words(category)
+    asks_off_topic = any(w in OFF_TOPIC for w in query_words)
+    if not asks_off_topic and any(w in OFF_TOPIC for w in category_words):
+        return False
+    min_prefix = 3 if len(query_words) > 1 else 4
+    return all(any(word_matches(q, c, min_prefix) for c in category_words) for q in query_words)
 
 
 def parse_near(near: str) -> tuple[str, str | None]:

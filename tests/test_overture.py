@@ -53,6 +53,20 @@ def test_category_matches():
     assert category_matches("hair salon", "hair_salon")
     assert not category_matches("hair salon", "nail_salon")
     assert category_matches("plumber", "plumbing_service")
+    # Related but different businesses are left out unless asked for.
+    assert not category_matches("dentist", "dental_supply_store")
+    assert not category_matches("dentist", "b2b_dental_lab")
+    assert not category_matches("dentist", "dentistry_school")
+    assert category_matches("dental supply", "dental_supply_store")
+    # Short words only prefix-match in multi-word queries.
+    assert category_matches("med spa", "medical_spa")
+    assert not category_matches("car", "child_care")
+    # A plain word that only shares a stem is not a match (car dents, not dentists).
+    assert not category_matches("dentist", "mobile_dent_repair")
+    # Synonyms and word forms people actually type.
+    assert category_matches("lawyer", "attorney_or_law_firm")
+    assert category_matches("chiropractor", "chiropractic")
+    assert category_matches("electrician", "electrician")
 
 
 def test_parse_near():
