@@ -16,16 +16,15 @@ export default function QuickstartPage() {
   return (
     <>
       <PageHead
-        label="Quickstart"
         title="Two minutes to your first list."
         intro="Let your agent set plek up, or do it yourself. Both end with a CSV of local businesses and their emails."
       />
 
-      <Section label="Easiest" title="Let your agent do it." intro="Paste this into Claude Code, Codex, Cursor or any agent with a shell. It reads the instructions, installs the CLI and asks for your key.">
+      <Section title="Let your agent do it." intro="Paste this into Claude Code, Codex, Cursor or any agent with a shell. It reads the instructions, installs the CLI and asks for your key.">
         <CodeBlock label="paste into your agent" code={SETUP_LINE} />
       </Section>
 
-      <Section label="Other ways" title="CLI, MCP or plain HTTP.">
+      <Section title="CLI, MCP or plain HTTP.">
         <Tabs defaultValue="cli" variant="underline">
           <TabsList>
             <TabsTrigger value="cli">CLI</TabsTrigger>

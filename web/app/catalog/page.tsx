@@ -29,7 +29,6 @@ export default function CatalogPage() {
   return (
     <>
       <PageHead
-        label="Catalog"
         title="Everything plek does, and what it costs."
         intro={
           <>
@@ -40,7 +39,7 @@ export default function CatalogPage() {
         }
       />
 
-      <Section label="Endpoints" title="Calls and prices.">
+      <Section title="Calls and prices.">
         <div className="overflow-x-auto rounded-xl bg-card border border-border-strong">
           <Table>
             <TableHeader>
@@ -74,7 +73,6 @@ export default function CatalogPage() {
       </Section>
 
       <Section
-        label="Sources"
         title="Where the data comes from."
         intro="plek picks the source for each call, adds the provider's key on our side, and returns one format. Your agent never handles provider keys."
       >
@@ -98,7 +96,7 @@ export default function CatalogPage() {
         </dl>
       </Section>
 
-      <Section label="Record" title="What a lead looks like." intro="A made-up example.">
+      <Section title="What a lead looks like." intro="A made-up example.">
         <CodeBlock label="lead.json" code={EXAMPLE} />
       </Section>
     </>

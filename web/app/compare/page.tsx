@@ -23,11 +23,10 @@ export default function ComparePage() {
   return (
     <>
       <PageHead
-        label="Compare"
         title="plek next to the usual options."
         intro="Prices per 1,000 results, checked December 2026. Follow the links for today's numbers."
       />
-      <Section label="Side by side" title="What a lead list costs.">
+      <Section title="What a lead list costs.">
         <div className="overflow-x-auto rounded-xl bg-card border border-border-strong">
           <Table>
             <TableHeader>
@@ -60,7 +59,7 @@ export default function ComparePage() {
           </Table>
         </div>
       </Section>
-      <Section label="Why plek" title="Three reasons.">
+      <Section title="Three reasons.">
         <ol>
           {[
             ["One key, not four", "Maps data, website reading, email finding and verification in one call, on one balance."],

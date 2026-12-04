@@ -58,7 +58,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <Hero />
 
-      <section className="mx-auto mt-4 max-w-6xl px-5">
+      <section className="mx-auto mt-4 max-w-5xl px-5">
         <dl className="grid grid-cols-2 gap-y-6 border-y border-border py-6 md:grid-cols-4">
           {[
             ["18.3M", "US places in open map data"],
@@ -66,7 +66,7 @@ export default function Home() {
             ["9 of 20", "Dallas roofers had an email in our first test run"],
             ["$0 / month", "you pay per result"],
           ].map(([value, label]) => (
-            <div key={label} className="pr-6">
+            <div key={label} className="px-3 text-center">
               <dt className="font-mono text-2xl tracking-tight">{value}</dt>
               <dd className="mt-1 text-sm text-muted-foreground">{label}</dd>
             </div>
@@ -75,7 +75,6 @@ export default function Home() {
       </section>
 
       <Section
-        label="What comes back"
         title="Rows you can use, not a pile of tabs."
         intro="Every place has the same fields, whichever source it came from. Leads add emails, phones and social links from the business's own site."
       >
@@ -114,16 +113,16 @@ export default function Home() {
             </TableBody>
           </Table>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">Sample rows. Businesses made up, emails masked.</p>
+        <p className="mt-3 text-center text-xs text-muted-foreground">Sample rows. Businesses made up, emails masked.</p>
       </Section>
 
-      <Section label="How it works" title="Ask for a job, not a tool.">
-        <ol className="grid gap-0">
+      <Section title="Ask for a job, not a tool.">
+        <ol className="grid gap-4 md:grid-cols-3">
           {STEPS.map(([title, body], i) => (
-            <li key={title} className="grid gap-2 border-t border-border py-6 first:border-t-0 first:pt-0 md:grid-cols-[48px_240px_1fr]">
-              <span className="text-muted-foreground">{i + 1}</span>
-              <h3 className="font-medium">{title}</h3>
-              <p className="text-muted-foreground">{body}</p>
+            <li key={title} className="rounded-2xl border border-border bg-card p-6 text-center">
+              <span className="mx-auto grid h-9 w-9 place-items-center rounded-full bg-accent/10 font-mono text-sm text-accent">{i + 1}</span>
+              <h3 className="mt-4 font-medium">{title}</h3>
+              <p className="mt-2 text-muted-foreground">{body}</p>
             </li>
           ))}
         </ol>
@@ -131,7 +130,6 @@ export default function Home() {
 
       <Section
         id="pricing"
-        label="Pricing"
         title="Pay per result. No seats."
         intro="A prepaid balance, with $1 free to start. The email premium is charged only when an email is actually found."
       >
@@ -164,8 +162,8 @@ export default function Home() {
         <PriceCalculator />
       </Section>
 
-      <Section label="Questions" title="The usual questions.">
-        <Accordion className="max-w-3xl">
+      <Section title="The usual questions.">
+        <Accordion className="mx-auto max-w-3xl">
           {FAQ.map(([q, a]) => (
             <AccordionItem key={q} value={q}>
               <AccordionTrigger>{q}</AccordionTrigger>

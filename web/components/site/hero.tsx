@@ -7,14 +7,15 @@ import { CopyButton } from "@/components/motion/copy-button";
 import { SETUP_LINE } from "@/lib/catalog";
 import { EASE_OUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
-import { MapStack } from "./map-stack";
+import { UsMap, type City } from "./us-map";
 
 // The hero plays one example job at a time. The role in the headline, the
-// agent card and the command under the map all change together.
-const JOBS = [
+// agent card, the city lit up on the map and the command all change together.
+const JOBS: { role: string; agent: string; logo: string; city: City; task: string; steps: string[]; command: string }[] = [
   {
     role: "local lead machine",
     agent: "Claude Code",
+    city: "dallas",
     logo: "claude",
     task: "building a lead list",
     steps: ["find roofers in Dallas", "read their websites", "verify the emails", "save leads.csv"],
@@ -23,6 +24,7 @@ const JOBS = [
   {
     role: "local SEO analyst",
     agent: "ChatGPT",
+    city: "austin",
     logo: "chatgpt",
     task: "auditing local SEO",
     steps: ["map coffee shops in Austin", "pull ratings and reviews", "rank the weakest five", "draft the audit"],
@@ -31,6 +33,7 @@ const JOBS = [
   {
     role: "market researcher",
     agent: "Cursor",
+    city: "phoenix",
     logo: "cursor",
     task: "sizing a market",
     steps: ["count gyms around Phoenix", "compare city by city", "check who has a website", "write the report"],
@@ -39,6 +42,7 @@ const JOBS = [
   {
     role: "site scout",
     agent: "Grok",
+    city: "tampa",
     logo: "grok",
     task: "scouting a location",
     steps: ["list cafes in Tampa", "group them by zip code", "find zips with none", "rank the gaps"],
@@ -174,11 +178,11 @@ export function Hero() {
           </AnimatePresence>
         </div>
 
-        <div className="order-1 flex flex-col items-center lg:order-2 lg:mt-6">
-          <div ref={mapRef} className="w-full max-w-[280px] sm:max-w-[340px] lg:max-w-[390px]">
-            <MapStack className="w-full" />
+        <div className="order-1 flex flex-col items-center lg:order-2 lg:mt-12">
+          <div ref={mapRef} className="w-full max-w-[360px] sm:max-w-[460px]">
+            <UsMap city={job.city} className="w-full" />
           </div>
-          <code className="mt-1 max-w-full whitespace-nowrap rounded-xl border border-border-strong bg-card px-3 py-2.5 font-mono text-[11px] sm:px-5 sm:py-3 sm:text-[13px] lg:max-w-none">
+          <code className="mt-5 max-w-full whitespace-nowrap rounded-xl border border-border-strong bg-card px-3 py-2.5 font-mono text-[11px] sm:px-5 sm:py-3 sm:text-[13px] lg:max-w-none">
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={job.command}
@@ -195,8 +199,7 @@ export function Hero() {
           </code>
         </div>
 
-        <div className="order-3">
-          <Label accent>The local toolbelt</Label>
+        <div className="order-3 lg:mt-10">
           <div ref={toolsRef} className="grid grid-cols-2 gap-2 sm:gap-3">
             {SOURCES.map((source) => (
               <div
@@ -246,9 +249,9 @@ export function Hero() {
 }
 
 /** Small spaced-out column heading. */
-function Label({ children, accent = false }: { children: string; accent?: boolean }) {
+function Label({ children }: { children: string }) {
   return (
-    <p className={cn("mb-3 font-mono text-xs uppercase tracking-[0.2em] lg:mb-4", accent ? "text-accent" : "text-muted-foreground")}>
+    <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground lg:mb-4">
       {children}
     </p>
   );
@@ -308,11 +311,11 @@ function useWires() {
       const card = box(agent.current);
       const center = box(map.current);
       const tiles = [...tools.current.querySelectorAll("[data-tile]")].map(box).filter((_, i) => i % 2 === 0);
-      const into = center.left + (center.right - center.left) * 0.15;
-      const out = center.left + (center.right - center.left) * 0.85;
+      const into = center.left + (center.right - center.left) * 0.04;
+      const out = center.left + (center.right - center.left) * 0.96;
       setPaths([
-        curve(card.right, card.mid, into, center.mid + 20),
-        ...tiles.flatMap((t) => [curve(out, center.mid + 20, t.left, t.mid - 8), curve(out, center.mid + 20, t.left, t.mid + 8)]),
+        curve(card.right, card.mid, into, center.mid),
+        ...tiles.flatMap((t) => [curve(out, center.mid, t.left, t.mid - 8), curve(out, center.mid, t.left, t.mid + 8)]),
       ]);
     };
     measure();
@@ -324,12 +327,24 @@ function useWires() {
   return { gridRef: grid, agentRef: agent, mapRef: map, toolsRef: tools, paths };
 }
 
-/** The measured curves, drawn behind the columns. Wide screens only. */
+/**
+ * The measured curves, drawn behind the columns, each with an orange pulse
+ * running along it: the request goes out from the agent, data comes back in
+ * from every source. Wide screens only.
+ */
 function Wires({ paths }: { paths: string[] }) {
   return (
     <svg aria-hidden="true" className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block">
-      {paths.map((d) => (
-        <path key={d} className="wire" d={d} />
+      {paths.map((d, i) => (
+        <g key={d}>
+          <path className="wire" d={d} />
+          <path
+            className={cn("pulse", i > 0 && "pulse-in")}
+            d={d}
+            pathLength={100}
+            style={{ animationDelay: `${(i * 0.37) % 2.4}s` }}
+          />
+        </g>
       ))}
     </svg>
   );

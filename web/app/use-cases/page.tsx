@@ -28,11 +28,10 @@ export default function UseCasesPage() {
   return (
     <>
       <PageHead
-        label="Use cases"
         title="Who uses it, and what they ask."
         intro="Paste any of these into your agent once plek is set up. Prices are the worst case per 1,000 places."
       />
-      <Section label="Prompts" title="Nine jobs plek does today.">
+      <Section title="Nine jobs plek does today.">
         <ul>
           {CASES.map((c) => (
             <li key={c.who} className="grid grid-cols-[minmax(0,1fr)] gap-3 border-t border-border py-6 md:grid-cols-[220px_minmax(0,1fr)_auto] md:gap-8">
@@ -48,7 +47,7 @@ export default function UseCasesPage() {
           ))}
         </ul>
       </Section>
-      <Section label="Start" title="Set up with one line.">
+      <Section title="Set up with one line.">
         <SetupLine />
       </Section>
     </>

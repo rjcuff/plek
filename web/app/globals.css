@@ -99,14 +99,37 @@
   .link { @apply text-foreground transition-colors hover:text-accent; }
 }
 
-/* Hero motion: the pin's bob. The lines to each source are drawn still. */
-.wire {
+/* Hero: the lines to each source with a pulse running along them, and the map's pings. */
+.wire { fill: none; stroke: rgb(20 20 20 / 0.12); stroke-width: 1; }
+.pulse {
   fill: none;
-  stroke: rgb(20 20 20 / 0.14);
-  stroke-width: 1;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 5 200;
+  animation: pulse 2.4s linear infinite;
 }
-.pin-bob { animation: pin-bob 2.8s ease-in-out infinite; }
-@keyframes pin-bob { 50% { transform: translateY(-6px); } }
+.pulse-in { animation-direction: reverse; }
+@keyframes pulse { from { stroke-dashoffset: 5; } to { stroke-dashoffset: -100; } }
+.us-dot { transition: fill 0.6s ease, opacity 0.6s ease, r 0.6s ease; }
+.ripple {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 2.4s ease-out infinite;
+}
+@keyframes ripple { from { transform: scale(0.4); opacity: 0.8; } to { transform: scale(3); opacity: 0; } }
+.ping {
+  fill: var(--accent);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping 3.6s ease-out infinite;
+}
+@keyframes ping { 0%, 70%, 100% { opacity: 0; transform: scale(0.6); } 78% { opacity: 0.9; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
-  .pin-bob { animation: none; }
+  .pulse, .ping { display: none; }
+  .ripple { animation: none; opacity: 0.4; }
 }
