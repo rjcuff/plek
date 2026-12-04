@@ -5,7 +5,7 @@ version: 0.1.0
 metadata:
   openclaw:
     emoji: "📍"
-    homepage: https://plek.to
+    homepage: https://useplek.com
     primaryEnv: PLEK_TOKEN
     requires:
       bins:

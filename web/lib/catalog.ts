@@ -46,5 +46,5 @@ export function money(microTotal: number): string {
   return (microTotal / 1_000_000).toLocaleString("en-US", { style: "currency", currency: "USD" });
 }
 
-export const PUBLIC_URL = "https://plek.to";
+export const PUBLIC_URL = "https://useplek.com";
 export const SETUP_LINE = `set up plek - ${PUBLIC_URL}/llms.txt`;

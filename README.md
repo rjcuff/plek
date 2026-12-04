@@ -7,10 +7,10 @@ de-duplicated businesses with phones, websites, emails and social profiles.
 plek picks the data source, holds the provider keys on the server, and charges
 a prepaid balance per result.
 
-Hosted at [plek.to](https://plek.to). Point any agent at it:
+Hosted at [useplek.com](https://useplek.com). Point any agent at it:
 
 ```
-set up plek - https://plek.to/llms.txt
+set up plek - https://useplek.com/llms.txt
 ```
 
 ## What it does
@@ -54,7 +54,7 @@ After changing a price, run `python scripts/export_catalog.py`. After changing `
 | `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | – | Google Maps source |
 | `MILLIONVERIFIER_API_KEY` | – | Email verification |
 | `RESEND_API_KEY` | – | Emails new API keys |
-| `PLEK_EMAIL_FROM` | `plek <keys@plek.to>` | Sender of key emails |
+| `PLEK_EMAIL_FROM` | `plek <keys@useplek.com>` | Sender of key emails |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | – | Top-ups |
 | `PLEK_FREE_CREDIT_MICRO` | `1000000` | Free credit for new accounts ($1) |
 

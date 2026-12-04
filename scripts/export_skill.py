@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "src" / "plek" / "agent_docs" / "skill.md"
 OUT = ROOT / "skills" / "plek" / "SKILL.md"
-PUBLIC_URL = "https://plek.to"
+PUBLIC_URL = "https://useplek.com"
 
 
 def render() -> str:

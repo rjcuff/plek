@@ -96,7 +96,7 @@ def test_env_overrides_config(monkeypatch):
 
 
 def test_defaults_when_nothing_is_set():
-    assert cli.resolve_settings() == ("https://plek.to", None)
+    assert cli.resolve_settings() == ("https://useplek.com", None)
 
 
 def test_not_logged_in(capsys):
@@ -214,7 +214,7 @@ def test_leads_without_verify_sends_false(monkeypatch):
         (
             402,
             {"error": "insufficient_balance", "balance_micro": 10_000, "needed_micro": 40_000,
-             "topup_url": "https://plek.to/topup"},
+             "topup_url": "https://useplek.com/topup"},
             2,
             "Balance too low ($0.0400 needed, $0.0100 left). Add credit: plek topup 20",
         ),

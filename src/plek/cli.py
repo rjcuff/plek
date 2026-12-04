@@ -13,7 +13,7 @@ from pathlib import Path
 
 import httpx
 
-DEFAULT_API_URL = "https://plek.to"
+DEFAULT_API_URL = "https://useplek.com"
 TOKEN_HEADER = "X-Plek-Token"
 MICRO = 1_000_000
 # Lead pulls bigger than this run as a background job on the server

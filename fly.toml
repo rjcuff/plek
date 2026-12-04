@@ -1,4 +1,4 @@
-# Fly.io config for plek.to.
+# Fly.io config for useplek.com.
 app = "plek"
 primary_region = "iad"  # Virginia, next to Neon's us-east-1
 
@@ -6,9 +6,9 @@ primary_region = "iad"  # Virginia, next to Neon's us-east-1
   dockerfile = "Dockerfile"
 
 [env]
-  PLEK_PUBLIC_URL = "https://plek.to"
+  PLEK_PUBLIC_URL = "https://useplek.com"
   PLEK_OVERTURE_DIR = "/data"
-  PLEK_EMAIL_FROM = "plek <keys@plek.to>"
+  PLEK_EMAIL_FROM = "plek <keys@useplek.com>"
 
 # The Overture open data (about 1.4 GB) lives on this volume.
 [mounts]
