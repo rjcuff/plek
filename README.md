@@ -10,24 +10,24 @@ Plan: `~/reports/Local data gateway plan.md`.
 
 ## Status
 
-Built so far (all tests use recorded data; no live provider calls):
+Works end to end on real open data today. The Google Maps source and email verification are waiting on accounts.
 
 - **REST API**
-  - `GET /v1/places?q=dentist&near=Phoenix, AZ&limit=100`: Google Maps results via DataForSEO, de-duplicated. $0.002 per place.
-  - `GET /v1/leads?...&verify=true`: places plus emails, phones and socials crawled from each website. +$0.003 per place with an email, +$0.001 per verified email (MillionVerifier).
-  - `GET /v1/balance`
-- **MCP server** at `/mcp/` (`search_places`, `get_leads`, `balance`), authenticated by the `X-Plek-Token` header.
-- **Agent setup**: `/llms.txt`, `/skill.md`, `/install.sh`. The pitch is "set up plek - https://plek.to/llms.txt".
-- **CLI**: `plek login | balance | search | leads` with `--json` and `--csv`. Each paid call prints a cost line to stderr.
-- **Money rules**:
-  - Prepaid balance in micro-dollars.
-  - Before spending anything upstream, plek checks the balance covers the worst-case cost of the call. If not, it returns `402` with a `topup_url`.
-  - A provider failure returns `502` and the customer isn't charged.
-  - Every call is logged with what we charged and what the provider cost us.
+  - `/v1/places` and `/v1/leads` with `source=google` (DataForSEO, $0.002/place) or `source=open` (Overture, $0.0005/place)
+  - `/v1/balance`
+  - `/v1/jobs/leads` and `/v1/jobs/{id}` for big pulls (reserves the worst case, refunds the rest)
+- **Open data:** 18.3M US places on local disk, about 0.1s per search.
+- **Leads:** crawl each business's website for emails, phones and socials (respects robots.txt), and merge in emails Overture already has.
+- **MCP server** at `/mcp/`: `search_places`, `get_leads`, `start_leads_job`, `get_job`, `balance`.
+- **Agent setup:** `/llms.txt`, `/skill.md`, `/install.sh`, plus a landing page at `/`.
+- **CLI:** `plek login | balance | search | leads`, with `--source`, `--json` and `--csv`. Big pulls run as jobs automatically.
+- **Deploy:** Dockerfile (the open data goes on a volume at `/data`).
 
-Waiting on accounts: DataForSEO and MillionVerifier keys, Stripe, hosting, the plek.to domain, and a PyPI release (`plek` is free on PyPI).
+Real run (2026-12-04): `plek leads "roofer" --near "Dallas, TX" --source open --limit 20` returned 20 roofers in 5.4s for $0.037. 9 had an email (45%, against 19% from open data alone) and 10 had social links.
 
-Next: the free Foursquare and Overture layer, Stripe top-ups, sign-up and browser login, async jobs for big lead pulls, deploy.
+Open data setup: `python scripts/download_overture.py --out data` (about 1.4 GB, about 10 minutes).
+
+Waiting on accounts: DataForSEO and MillionVerifier keys, Stripe top-ups and sign-up, hosting with Neon Postgres, the plek.to domain, and publishing to PyPI.
 
 ## Run it
 
@@ -66,8 +66,12 @@ src/plek/
   places.py           the common Place shape and de-duplication
   sources/dataforseo.py       Google Maps via DataForSEO
   sources/millionverifier.py  email verification
+  jobs.py             background jobs for big lead pulls
+  sources/overture.py free open places data (DuckDB over local Parquet)
   agent_docs/         llms.txt, skill.md, install.sh
+  web/index.html      landing page
   models.py, db.py    tables and engine (SQLite locally, Postgres in prod)
   admin.py            create accounts and add credit until Stripe exists
+scripts/download_overture.py   one-time US open-data download
 tests/                pytest, with recorded provider responses in fixtures/
 ```
