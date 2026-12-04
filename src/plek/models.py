@@ -59,3 +59,12 @@ class Job(SQLModel, table=True):
     error: str | None = None
     created_at: datetime = Field(default_factory=utcnow)
     finished_at: datetime | None = None
+
+
+class WaitlistEntry(SQLModel, table=True):
+    """Someone who asked for access before sign-up and Stripe exist."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    email: str = Field(index=True, unique=True)
+    use_case: str = ""  # what they want to build, in their words
+    created_at: datetime = Field(default_factory=utcnow)

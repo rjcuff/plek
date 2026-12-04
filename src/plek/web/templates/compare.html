@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head wrap">
+  <span class="pill">Prices checked December 2026 · check each site for today's numbers</span>
+  <h1>Compare</h1>
+  <p>How plek stacks up against the usual ways to get local business leads.</p>
+</section>
+
+<section class="band wrap" style="padding-top:36px">
+  <div class="table-wrap">
+    <table>
+      <tr><th></th><th>Places</th><th>With emails</th><th>Built for agents</th><th>Subscription</th></tr>
+      <tr class="us">
+        <td><b>plek</b></td>
+        <td class="price">{{ prices.open }} open data<br>{{ prices.google }} Google Maps</td>
+        <td class="price">+{{ prices.email }}<small>only when an email is found</small></td>
+        <td><span class="yes">✓</span> CLI, MCP, llms.txt</td>
+        <td>None, prepaid</td>
+      </tr>
+      <tr>
+        <td><b>Outscraper</b><small><a href="https://outscraper.com/google-maps-scraper/pricing" rel="noopener">pricing</a></small></td>
+        <td class="price">$3 / 1K<small>first 500 free; $1 / 1K over 100K</small></td>
+        <td class="price">≈ $9–11 / 1K<small>all-in, third-party estimate</small></td>
+        <td><span class="no">–</span> API and web app</td>
+        <td>Pay as you go</td>
+      </tr>
+      <tr>
+        <td><b>Apify Google Maps scrapers</b><small><a href="https://apify.com/store" rel="noopener">store</a></small></td>
+        <td class="price">≈ $1.50–7 / 1K<small>varies by actor and plan</small></td>
+        <td>Separate actor or add-on</td>
+        <td>Partly: actors over MCP</td>
+        <td>Platform plan + usage</td>
+      </tr>
+      <tr>
+        <td><b>Clay</b></td>
+        <td colspan="2">Maps source plus enrichment waterfalls, billed in credits</td>
+        <td><span class="no">–</span> spreadsheet app</td>
+        <td>Monthly plan</td>
+      </tr>
+      <tr>
+        <td><b>Do it yourself</b></td>
+        <td colspan="2">Google Places API (≈ $32 / 1K for Text Search Pro, and its terms limit storing data) + a scraper + an email finder + a verifier</td>
+        <td>You build it</td>
+        <td>Several accounts</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<section class="band wrap">
+  <h2>Why plek</h2>
+  <div class="grid3">
+    <div class="card"><h3>One key, not four</h3><p>Maps data, website crawling, email finding and verification in one call, on one balance.</p></div>
+    <div class="card"><h3>Your agent drives it</h3><p>Built for Claude Code, Codex and MCP from the start: one setup line, a skill file and costs on every response.</p></div>
+    <div class="card"><h3>Cheap where it can be</h3><p>Open map data at {{ prices.open }} for the first pass, live Google Maps when you need ratings.</p></div>
+  </div>
+</section>
+{% endblock %}

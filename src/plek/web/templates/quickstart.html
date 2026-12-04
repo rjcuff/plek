@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head wrap">
+  <span class="pill">About 2 minutes</span>
+  <h1>Quickstart</h1>
+  <p>Let your agent set plek up, or do it by hand. Both end with a CSV of local businesses and their emails.</p>
+</section>
+
+<section class="band wrap" style="padding-top:36px">
+  <h2>The easy way: let your agent do it</h2>
+  <p class="lead">Paste this into Claude Code, Codex, Cursor or any agent with a shell. It reads the instructions, installs the CLI and asks you for your key.</p>
+  <div class="codeblock"><span id="q-agent">set up plek - {{ public_url }}/llms.txt</span><button type="button" data-copy="#q-agent">Copy</button></div>
+</section>
+
+<section class="band wrap">
+  <h2>By hand</h2>
+  <div class="steps-v">
+    <div class="card">
+      <h3>Install the CLI</h3>
+      <p>Needs <code>uv</code> or <code>pipx</code>. The script tells you if neither is installed.</p>
+      <div class="codeblock"><span id="q1">curl -fsSL {{ public_url }}/install.sh | sh</span><button type="button" data-copy="#q1">Copy</button></div>
+    </div>
+    <div class="card">
+      <h3>Log in with your key</h3>
+      <p>Your key starts with <code>plek_</code>. It's saved to <code>~/.config/plek/config.json</code>, readable only by you.</p>
+      <div class="codeblock"><span id="q2">plek login</span><button type="button" data-copy="#q2">Copy</button></div>
+    </div>
+    <div class="card">
+      <h3>Search</h3>
+      <p>Open data is the cheapest way to look around. Every paid command prints its cost.</p>
+      <div class="codeblock"><span id="q3">plek search "dentist" --near "Phoenix, AZ" --source open --limit 20</span><button type="button" data-copy="#q3">Copy</button></div>
+    </div>
+    <div class="card">
+      <h3>Get leads</h3>
+      <p>plek visits each website for emails and social links. Over 50 places runs as a background job, and the CLI waits for you.</p>
+      <div class="codeblock"><span id="q4">plek leads "dentist" --near "Phoenix, AZ" --verify --limit 200 --csv dentists.csv</span><button type="button" data-copy="#q4">Copy</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band wrap">
+  <h2>Over MCP</h2>
+  <p class="lead">For agents that speak MCP over HTTP. Tools: <code>search_places</code>, <code>get_leads</code>, <code>start_leads_job</code>, <code>get_job</code>, <code>balance</code>.</p>
+  <div class="codeblock"><span id="q5">claude mcp add --transport http plek {{ public_url }}/mcp/ --header "X-Plek-Token: plek_..."</span><button type="button" data-copy="#q5">Copy</button></div>
+</section>
+
+<section class="band wrap">
+  <h2>Over plain HTTP</h2>
+  <p class="lead">Full reference at <a href="/docs">/docs</a>. Every paid response has an <code>X-Plek-Cost-Micro</code> header (1 USD = 1,000,000).</p>
+  <div class="codeblock"><span id="q6">curl -H "X-Plek-Token: plek_..." "{{ public_url }}/v1/leads?q=dentist&amp;near=Phoenix,%20AZ&amp;limit=20&amp;source=open"</span><button type="button" data-copy="#q6">Copy</button></div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head wrap">
+  <span class="pill">Paste any of these into your agent after setup</span>
+  <h1>Use cases</h1>
+  <p>Who uses local business data, and the exact prompt that gets it done. Prices are worst case per 1,000 places.</p>
+</section>
+
+{% set cases = [
+  ("Lead-gen and cold-email agencies", "Find every roofer in Dallas, TX with a verified email. Write a one-line opener for each from their rating and website, and save it to roofers.csv.", "leads · google · verify", "$6"),
+  ("Selling software to local businesses", "Find salons in Chicago with no online booking link on their website. List name, phone, email and website.", "leads · open", "$3.50"),
+  ("Web designers", "List hair salons in Tampa, FL that have no website at all. Sort by review count.", "places · google", "$2"),
+  ("Local SEO agencies", "Map every coffee shop in Austin with rating and review count. Who are the five weakest within 2 miles of downtown?", "places · google", "$2"),
+  ("Franchise and site selection", "Count gyms in each Phoenix-area city and show where there are fewest per city.", "places · open", "$0.50"),
+  ("Directory and niche sites", "Build a list of all chiropractors in Ohio with phone, website and address for my directory.", "places · open", "$0.50"),
+  ("Recruiters and staffing", "Find dental clinics in Denver with an email address. I'm placing dental hygienists.", "leads · open", "$3.50"),
+  ("AI receptionists and voice agents", "Find med spas in Miami with a phone number and website. Note which ones list after-hours phone numbers.", "leads · open", "$3.50"),
+  ("Market research", "How many plumbers are there in Tampa vs Orlando? Show the share with a website and with an email.", "leads · open", "$3.50"),
+] %}
+
+<section class="band wrap" style="padding-top:36px">
+  <div class="grid3">
+    {% for who, prompt, uses, price in cases %}
+    <div class="card recipe">
+      <h3>{{ who }}</h3>
+      <div class="prompt">{{ prompt }}</div>
+      <div class="meta"><span>{{ uses }}</span><span>≤ {{ price }} / 1K</span></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="band wrap">
+  <div class="give" style="margin-top:0">
+    <p class="give-title">Start with one line</p>
+    <div class="copy">
+      <code><span class="dollar">$ </span><span id="setup">set up plek - {{ public_url }}/llms.txt</span></code>
+      <button type="button" data-copy="#setup">Copy</button>
+    </div>
+  </div>
+</section>
+{% endblock %}

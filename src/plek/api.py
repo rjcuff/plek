@@ -8,7 +8,8 @@ import contextlib
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session
 
 from plek import billing
@@ -18,6 +19,7 @@ from plek import jobs
 from plek.mcp_server import build_mcp
 from plek.models import Account, Job
 from plek.service import MAX_LIMIT, Plek, PlekError
+from plek.site import site_router
 from plek.sources.dataforseo import DataForSEO
 from plek.sources.millionverifier import MillionVerifier
 from plek.sources.overture import Overture
@@ -69,6 +71,8 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
 
     app = FastAPI(title="plek", summary="One key for local business data, built for AI agents.", lifespan=lifespan)
     app.mount("/mcp", mcp_app)
+    app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
+    app.include_router(site_router(settings, engine))
 
     @app.exception_handler(PlekError)
     def handle_plek_error(request: Request, error: PlekError):
@@ -92,11 +96,6 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
     def agent_doc(name: str, media_type: str = "text/plain") -> PlainTextResponse:
         text = (AGENT_DOCS / name).read_text().replace("{PUBLIC_URL}", settings.public_url)
         return PlainTextResponse(text, media_type=f"{media_type}; charset=utf-8")
-
-    @app.get("/", include_in_schema=False)
-    def home():
-        html = (WEB / "index.html").read_text().replace("{PUBLIC_URL}", settings.public_url)
-        return HTMLResponse(html)
 
     @app.get("/llms.txt", include_in_schema=False)
     def llms_txt():
