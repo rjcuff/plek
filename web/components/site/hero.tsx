@@ -1,8 +1,8 @@
 "use client";
 
-import { AtSign, Building2, Check, Globe, MailCheck, Map, MapPin, MousePointer2, Sparkles, Terminal } from "lucide-react";
+import { AtSign, Check, Globe, MailCheck, Map } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { CopyButton } from "@/components/motion/copy-button";
 import { TextAnimation } from "@/components/motion/text-animation";
 import { SETUP_LINE } from "@/lib/catalog";
@@ -15,13 +15,15 @@ const SCENES = [
   {
     role: "local lead machine",
     agent: "Claude Code",
+    logo: "claude",
     tag: "agent:leads",
     steps: ["find roofers in Dallas", "read their websites", "verify the emails", "wrote leads.csv"],
     command: 'plek leads "roofer" --near "Dallas, TX"',
   },
   {
     role: "local SEO analyst",
-    agent: "Codex",
+    agent: "ChatGPT",
+    logo: "chatgpt",
     tag: "agent:seo",
     steps: ["map coffee shops in Austin", "pull ratings and reviews", "rank the weakest five", "drafted the audit"],
     command: 'plek search "coffee shop" --near "Austin, TX"',
@@ -29,39 +31,49 @@ const SCENES = [
   {
     role: "market researcher",
     agent: "Cursor",
+    logo: "cursor",
     tag: "agent:research",
     steps: ["count gyms around Phoenix", "compare city by city", "check who has a website", "wrote the report"],
     command: 'plek search "gym" --near "Phoenix, AZ"',
+  },
+  {
+    role: "site scout",
+    agent: "Grok",
+    logo: "grok",
+    tag: "agent:scout",
+    steps: ["list cafes in Tampa", "group them by zip code", "find zips with none", "ranked the gaps"],
+    command: 'plek search "cafe" --near "Tampa, FL"',
   },
 ];
 const STEP_MS = 800;
 const TICKS_PER_SCENE = 4 + 3; // four steps, then a pause
 
+// Sources. Google Maps and Foursquare show their own logos; the rest are plain icons.
 const TOOLS = [
-  { name: "Google Maps", note: "via DataForSEO", icon: MapPin, color: "#2f6fe4" },
-  { name: "Overture", note: "18M+ open places", icon: Map, color: "#0f8f7f" },
-  { name: "Websites", note: "emails, socials", icon: Globe, color: "#141414" },
-  { name: "MillionVerifier", note: "email checks", icon: MailCheck, color: "#1f8a4c" },
-  { name: "Foursquare", note: "coming soon", icon: Building2, color: "#7c4ddb", soon: true },
-  { name: "Social profiles", note: "from each website", icon: AtSign, color: "#e8551f" },
+  { name: "Google Maps", note: "via DataForSEO", logo: "googlemaps" },
+  { name: "Overture", note: "18M+ open places", icon: Map },
+  { name: "Websites", note: "emails, socials", icon: Globe },
+  { name: "MillionVerifier", note: "email checks", icon: MailCheck },
+  { name: "Foursquare", note: "coming soon", logo: "foursquare", soon: true },
+  { name: "Social profiles", note: "from each website", icon: AtSign },
 ];
 
-/** Small marks for the agents plek works with. Generic icons, not brand logos. */
+const AGENTS = ["claude", "chatgpt", "cursor", "grok"];
+
+/** The agents plek works with, as their real logos. On dark, the black logos switch to white. */
 export function AgentMarks({ dark = false }: { dark?: boolean }) {
-  const marks: [ReactNode, string][] = [
-    [<Sparkles key="c" className="h-3.5 w-3.5" />, "#e8551f"],
-    [<Terminal key="x" className="h-3.5 w-3.5" />, "#5b5bd6"],
-    [<MousePointer2 key="u" className="h-3.5 w-3.5" />, dark ? "#ffffff" : "#141414"],
-  ];
   return (
-    <span className="inline-flex items-center gap-1 align-middle">
-      {marks.map(([icon, color], i) => (
+    <span className="inline-flex items-center gap-1.5 align-middle">
+      {AGENTS.map((name) => (
         <span
-          key={i}
-          className="grid h-7 w-7 place-items-center rounded-lg"
-          style={{ color, background: dark ? "rgb(255 255 255 / 0.1)" : "rgb(20 20 20 / 0.05)" }}
+          key={name}
+          className={cn(
+            "grid h-8 w-8 place-items-center rounded-md border",
+            dark ? "border-white/15 bg-white/5" : "border-border bg-card",
+          )}
         >
-          {icon}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/logos/${dark && name !== "claude" ? name + "-white" : name}.svg`} alt={name} className="h-[18px] w-[18px]" />
         </span>
       ))}
     </span>
@@ -86,14 +98,12 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden">
-      {/* soft orange light and a halftone dot field behind the hero */}
-      <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-0" />
 
       <div className="relative mx-auto max-w-[1240px] px-5 pb-16 pt-14 md:pt-20">
         <div className="text-center">
           <a
             href="/catalog/"
-            className="inline-flex items-center gap-2 rounded-full bg-card/80 px-4 py-1.5 font-mono text-xs tracking-wide sm:text-[13px] shadow-[0_0_0_1px_var(--border-strong)]"
+            className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-card px-4 py-1.5 font-mono text-xs sm:text-[13px] hover:border-foreground"
           >
             18M+ US places<span className="hidden sm:inline"> · 4 sources</span> · pay per result ↗
           </a>
@@ -114,10 +124,11 @@ export function Hero() {
 
           {/* agent */}
           <div className="order-2 lg:order-1">
-            <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Agent</p>
-            <div className="flex items-center gap-4 rounded-2xl bg-card/90 p-5 shadow-[0_0_0_1px_var(--border),0_12px_30px_-18px_rgb(0_0_0/0.25)]">
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-accent/10 text-accent">
-                <Terminal className="h-6 w-6" />
+            <p className="mb-3 text-sm text-muted-foreground">Your agent</p>
+            <div className="flex items-center gap-4 rounded-xl border border-border-strong bg-card p-4">
+              <span className="grid h-12 w-12 place-items-center rounded-lg border border-border">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/logos/${scene.logo}.svg`} alt="" className="h-7 w-7" />
               </span>
               <div>
                 <p className="text-lg font-medium leading-tight">{scene.agent}</p>
@@ -133,7 +144,7 @@ export function Hero() {
                     i < done ? "opacity-100" : "opacity-35",
                   )}
                 >
-                  <span className="grid h-6 w-6 place-items-center rounded-md bg-card shadow-[0_0_0_1px_var(--border)]">
+                  <span className="grid h-6 w-6 place-items-center rounded border border-border bg-card">
                     <span className={cn("h-1.5 w-1.5 rounded-full", i < done ? "bg-accent" : "bg-border-strong")} />
                   </span>
                   <span className="flex-1">{step}</span>
@@ -146,7 +157,7 @@ export function Hero() {
           {/* plek */}
           <div className="order-1 flex flex-col items-center lg:order-2">
             <MapStack className="w-full max-w-[400px]" />
-            <code className="scrollbar-hide mt-2 max-w-full overflow-x-auto whitespace-nowrap rounded-xl bg-card/90 px-4 py-2.5 font-mono text-[13px] shadow-[0_0_0_1px_var(--border)] lg:max-w-none">
+            <code className="scrollbar-hide mt-2 max-w-full overflow-x-auto whitespace-nowrap rounded-lg border border-border-strong bg-card px-4 py-2.5 font-mono text-[13px] lg:max-w-none">
               <span className="text-muted-foreground">$ </span>
               {scene.command}
               <span className={cn("text-success transition-opacity", done >= 1 ? "opacity-100" : "opacity-0")}> ✓ 200</span>
@@ -155,18 +166,23 @@ export function Hero() {
 
           {/* sources */}
           <div className="order-3">
-            <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-accent">The local toolbelt</p>
+            <p className="mb-3 text-sm text-muted-foreground">The local toolbelt</p>
             <div className="grid grid-cols-2 gap-3">
               {TOOLS.map((tool) => (
                 <div
                   key={tool.name}
                   className={cn(
-                    "grid justify-items-center gap-2 rounded-2xl bg-card/90 px-3 py-5 text-center shadow-[0_0_0_1px_var(--border),0_12px_30px_-20px_rgb(0_0_0/0.25)]",
-                    tool.soon && "opacity-60",
+                    "grid justify-items-center gap-2 rounded-xl border border-border bg-card px-3 py-5 text-center",
+                    tool.soon && "border-dashed opacity-60",
                   )}
                 >
-                  <span className="grid h-10 w-10 place-items-center rounded-xl text-white" style={{ background: tool.color }}>
-                    <tool.icon className="h-5 w-5" />
+                  <span className="grid h-9 w-9 place-items-center">
+                    {tool.logo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={`/logos/${tool.logo}.svg`} alt="" className="h-7 w-7" />
+                    ) : (
+                      tool.icon && <tool.icon className="h-6 w-6" strokeWidth={1.6} />
+                    )}
                   </span>
                   <span className="font-medium leading-tight">{tool.name}</span>
                   <span className="-mt-1 font-mono text-xs text-muted-foreground">{tool.note}</span>
@@ -180,11 +196,11 @@ export function Hero() {
         </div>
 
         {/* give this to your agent */}
-        <div className="mx-auto mt-14 max-w-3xl rounded-[28px] bg-foreground p-3 pt-5 text-background shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)]">
+        <div className="mx-auto mt-14 max-w-3xl rounded-2xl bg-foreground p-3 pt-5 text-background">
           <p className="flex flex-wrap items-center justify-center gap-3 pb-4 font-medium">
             Give this to your agent <AgentMarks dark />
           </p>
-          <div className="flex items-center gap-3 rounded-2xl bg-white/[0.07] py-2 pl-5 pr-2 shadow-[0_0_0_1px_rgb(255_255_255/0.08)]">
+          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] py-2 pl-5 pr-2">
             <code className="scrollbar-hide min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[15px]">
               <span className="text-white/50">$ </span>
               {SETUP_LINE}

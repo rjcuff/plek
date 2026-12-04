@@ -105,18 +105,6 @@
 }
 
 /* ---------- hero ---------- */
-.hero-glow {
-  background:
-    radial-gradient(ellipse 45% 40% at 50% 58%, rgb(255 120 60 / 0.16), transparent 70%),
-    radial-gradient(ellipse 30% 30% at 15% 55%, rgb(255 170 120 / 0.12), transparent 70%);
-}
-.hero-glow::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 1px 1px, rgb(20 20 20 / 0.13) 1px, transparent 1.5px) 0 0 / 14px 14px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, black, transparent 75%);
-}
 .wire {
   fill: none;
   stroke: rgb(20 20 20 / 0.16);
@@ -127,11 +115,9 @@
 }
 @keyframes wire-flow { to { stroke-dashoffset: -16; } }
 .pin-bob { animation: pin-bob 2.8s ease-in-out infinite; }
-.pin-shadow { transform-box: fill-box; transform-origin: center; animation: pin-shadow 2.8s ease-in-out infinite; }
-@keyframes pin-bob { 50% { transform: translateY(-10px); } }
-@keyframes pin-shadow { 50% { transform: scale(0.75); opacity: 0.15; } }
+@keyframes pin-bob { 50% { transform: translateY(-6px); } }
 .caret { animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .wire, .pin-bob, .pin-shadow, .caret { animation: none; }
+  .wire, .pin-bob, .caret { animation: none; }
 }

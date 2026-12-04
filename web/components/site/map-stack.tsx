@@ -1,94 +1,80 @@
-// plek's hero object: a stack of map tiles with a pin standing on top,
-// drawn in isometric SVG. Our own picture (no third-party art).
+// plek's hero picture: a stack of map sheets with a pin on top, drawn like a
+// printed map (flat colors, ink outlines, no gradients). Our own drawing.
 
-const CX = 200; // center x of every tile
-const HALF_W = 130; // half the tile's width
-const HALF_H = 72; // half the tile's height (isometric squash)
-const THICK = 14; // tile thickness
+const CX = 200; // center x of every sheet
+const HALF_W = 130; // half the sheet's width
+const HALF_H = 72; // half the sheet's height (isometric squash)
+const THICK = 12; // sheet thickness
+const INK = "#141414";
 
-type Tile = { y: number; top: string; left: string; right: string; opacity: number };
+type Sheet = { y: number; top: string; side: string };
 
-// Bottom to top: orange glass layers, then the white map tile.
-const TILES: Tile[] = [
-  { y: 262, top: "#ffd2bd", left: "#f3a27c", right: "#e8865a", opacity: 0.55 },
-  { y: 238, top: "#ffc3a6", left: "#f29467", right: "#e5773f", opacity: 0.7 },
-  { y: 214, top: "#ffb48f", left: "#ee8452", right: "#df6a2f", opacity: 0.85 },
-  { y: 186, top: "#ffffff", left: "#ece9e2", right: "#dcd8cf", opacity: 1 },
+// Bottom to top. The last one is the map.
+const SHEETS: Sheet[] = [
+  { y: 258, top: "#e8551f", side: "#c4441a" },
+  { y: 232, top: "#f4c9a8", side: "#e3ad87" },
+  { y: 196, top: "#f3eee3", side: "#ddd5c4" },
 ];
 
-const pt = (x: number, y: number) => `${x},${y}`;
+const pt = (p: readonly number[]) => `${p[0]},${p[1]}`;
 
 function corners(y: number) {
-  return {
-    t: [CX, y - HALF_H] as const,
-    r: [CX + HALF_W, y] as const,
-    b: [CX, y + HALF_H] as const,
-    l: [CX - HALF_W, y] as const,
-  };
+  return { t: [CX, y - HALF_H], r: [CX + HALF_W, y], b: [CX, y + HALF_H], l: [CX - HALF_W, y] };
 }
 
-/** Streets on the top tile: lines parallel to the tile's edges. */
-function streets(y: number) {
-  const { t, r, b, l } = corners(y);
-  const mix = (p: readonly number[], q: readonly number[], s: number) => [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s];
-  const lines: number[][] = [];
-  for (const s of [0.3, 0.62]) {
-    lines.push([...mix(l, b, s), ...mix(t, r, s)]);
-    lines.push([...mix(t, l, s), ...mix(r, b, s)]);
-  }
-  return lines;
+/** A point on the top sheet, from grid coords u, v in 0..1 (u runs left to bottom, v runs left to top). */
+function onMap(y: number, u: number, v: number) {
+  const { t, b, l } = corners(y);
+  return [l[0] + (b[0] - l[0]) * u + (t[0] - l[0]) * v, l[1] + (b[1] - l[1]) * u + (t[1] - l[1]) * v];
 }
 
-// Businesses on the top tile, as offsets from its center.
-const DOTS = [[-62, -8], [44, -30], [70, 16], [-20, 34], [10, -48]];
+function quad(y: number, u0: number, v0: number, u1: number, v1: number) {
+  return [onMap(y, u0, v0), onMap(y, u1, v0), onMap(y, u1, v1), onMap(y, u0, v1)].map(pt).join(" ");
+}
+
+// Street lines across the map, as grid positions.
+const STREETS = [0.28, 0.58, 0.8];
+// A park and a lake, as grid rectangles.
+const PARK = [0.6, 0.06, 0.78, 0.26];
+const LAKE = [0.06, 0.62, 0.26, 0.78];
+// Businesses, as grid points.
+const SHOPS = [[0.15, 0.2], [0.45, 0.42], [0.7, 0.7], [0.9, 0.4], [0.42, 0.9]];
 
 export function MapStack({ className }: { className?: string }) {
-  const top = TILES[TILES.length - 1].y;
+  const top = SHEETS[SHEETS.length - 1].y;
   return (
     <svg viewBox="0 0 400 380" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="pin-fill" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stopColor="#ff9a66" />
-          <stop offset="0.55" stopColor="#ff5a1f" />
-          <stop offset="1" stopColor="#c9400e" />
-        </linearGradient>
-        <radialGradient id="floor-shadow">
-          <stop offset="0" stopColor="#7a3a14" stopOpacity="0.22" />
-          <stop offset="1" stopColor="#7a3a14" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      <ellipse cx={CX} cy={300} rx={170} ry={50} fill="url(#floor-shadow)" />
-
-      {TILES.map((tile) => {
-        const { t, r, b, l } = corners(tile.y);
+      {SHEETS.map((s) => {
+        const { t, r, b, l } = corners(s.y);
+        const down = (p: number[]) => [p[0], p[1] + THICK];
         return (
-          <g key={tile.y} opacity={tile.opacity}>
-            <polygon points={[pt(...l), pt(...b), pt(b[0], b[1] + THICK), pt(l[0], l[1] + THICK)].join(" ")} fill={tile.left} />
-            <polygon points={[pt(...b), pt(...r), pt(r[0], r[1] + THICK), pt(b[0], b[1] + THICK)].join(" ")} fill={tile.right} />
-            <polygon points={[pt(...t), pt(...r), pt(...b), pt(...l)].join(" ")} fill={tile.top} stroke="#fff" strokeOpacity="0.7" />
+          <g key={s.y} stroke={INK} strokeWidth={1.5} strokeLinejoin="round">
+            <polygon points={[l, b, down(b), down(l)].map(pt).join(" ")} fill={s.side} />
+            <polygon points={[b, r, down(r), down(b)].map(pt).join(" ")} fill={s.side} />
+            <polygon points={[t, r, b, l].map(pt).join(" ")} fill={s.top} />
           </g>
         );
       })}
 
-      {/* the map on the top tile */}
-      {streets(top).map(([x1, y1, x2, y2]) => (
-        <line key={`${x1}-${y1}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ebe7de" strokeWidth={7} strokeLinecap="round" />
+      {/* the map on the top sheet */}
+      <polygon points={quad(top, PARK[0], PARK[1], PARK[2], PARK[3])} fill="#cfe1bf" />
+      <polygon points={quad(top, LAKE[0], LAKE[1], LAKE[2], LAKE[3])} fill="#c9dde8" />
+      {STREETS.map((s) => (
+        <g key={s} stroke="#ffffff" strokeWidth={6}>
+          <line x1={onMap(top, s, 0.02)[0]} y1={onMap(top, s, 0.02)[1]} x2={onMap(top, s, 0.98)[0]} y2={onMap(top, s, 0.98)[1]} />
+          <line x1={onMap(top, 0.02, s)[0]} y1={onMap(top, 0.02, s)[1]} x2={onMap(top, 0.98, s)[0]} y2={onMap(top, 0.98, s)[1]} />
+        </g>
       ))}
-      <ellipse cx={CX + 52} cy={top + 34} rx={26} ry={12} fill="#dce9f0" />
-      {DOTS.map(([dx, dy]) => (
-        <circle key={`${dx}-${dy}`} cx={CX + dx} cy={top + dy} r={4} fill="#ff5a1f" opacity={0.75} />
-      ))}
+      {SHOPS.map(([u, v]) => {
+        const [x, y] = onMap(top, u, v);
+        return <circle key={`${u}-${v}`} cx={x} cy={y} r={4.5} fill="#e8551f" stroke={INK} strokeWidth={1.5} />;
+      })}
 
-      {/* the pin, bobbing above its shadow */}
-      <ellipse cx={CX} cy={top + 2} rx={18} ry={6} fill="#7a3a14" opacity={0.25} className="pin-shadow" />
-      <g className="pin-bob">
-        <path
-          d="M200 182c0 0-46-50-46-86a46 46 0 0 1 92 0c0 36-46 86-46 86z"
-          fill="url(#pin-fill)"
-        />
-        <path d="M176 70c-6 6-9 14-9 22" stroke="#ffd9c6" strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.8} />
-        <circle cx={200} cy={96} r={17} fill="#fff" />
+      {/* the pin */}
+      <ellipse cx={CX} cy={top + 2} rx={12} ry={4.5} fill={INK} opacity={0.2} />
+      <g className="pin-bob" stroke={INK} strokeWidth={2} strokeLinejoin="round">
+        <path d="M200 194c0 0-42-46-42-80a42 42 0 0 1 84 0c0 34-42 80-42 80z" fill="#e8551f" />
+        <circle cx={200} cy={114} r={15} fill="#ffffff" />
       </g>
     </svg>
   );
