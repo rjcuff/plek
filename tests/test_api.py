@@ -35,11 +35,17 @@ class NoVerifier:
         raise AssertionError("verify should not be called")
 
 
-def make_client(engine, source, balance_micro=1_000_000, enricher=no_websites, verifier=None, open_source=None):
+def run_now(engine, plek, job_id):
+    """Run background jobs immediately, so tests don't need threads."""
+    from plek.jobs import run_job
+    run_job(engine, plek, job_id)
+
+
+def make_client(engine, source, balance_micro=1_000_000, enricher=no_websites, verifier=None, open_source=None, job_runner=run_now):
     with Session(engine) as db:
         account = billing.create_account(db, "agent@example.com", balance_micro)
         key = billing.create_api_key(db, account)
-    app = create_app(SETTINGS, engine=engine, places_source=source, enricher=enricher, verifier=verifier or NoVerifier(), open_source=open_source)
+    app = create_app(SETTINGS, engine=engine, places_source=source, enricher=enricher, verifier=verifier or NoVerifier(), open_source=open_source, job_runner=job_runner)
     return TestClient(app), {"X-Plek-Token": key}
 
 

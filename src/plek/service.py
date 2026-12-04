@@ -80,18 +80,27 @@ class Plek:
         log(db, account, "/v1/places", source, q, near, len(found), cost, upstream, 200)
         return self.response(q, near, source, [p.to_dict() for p in found], cost, account)
 
-    def leads(self, db: Session, account: Account, q: str, near: str, limit: int, verify: bool = False, source: str = "google") -> dict:
+    def leads_max_cost(self, limit: int, verify: bool, source: str) -> int:
+        """The most a leads call can cost: every place has an email and gets verified."""
+        s = self.settings
+        per_place = self.place_price(source) + s.price_per_email_lead_micro + (s.price_per_verify_micro if verify else 0)
+        return limit * per_place
+
+    def leads(self, db: Session, account: Account, q: str, near: str, limit: int, verify: bool = False, source: str = "google", prepaid: bool = False) -> dict:
         """Places plus emails, phones and social links.
 
         Contacts come from the business's own website, plus any the source
         already knows (Overture has emails for about half its places).
         Charged per place, plus extra for each place with an email, plus extra
         per email verified (we verify the best email only).
+
+        prepaid=True is for background jobs (jobs.py): the money was already
+        reserved, so we only work out the cost and don't touch the balance.
         """
         check_input(q, near, limit, source)
         s = self.settings
-        per_place_max = self.place_price(source) + s.price_per_email_lead_micro + (s.price_per_verify_micro if verify else 0)
-        self.require_balance(account, limit * per_place_max)
+        if not prepaid:
+            self.require_balance(account, self.leads_max_cost(limit, verify, source))
 
         found, upstream = self.search(db, account, "/v1/leads", source, q, near, limit)
 
@@ -111,7 +120,8 @@ class Plek:
                     upstream += verify_upstream
             rows.append(row)
 
-        billing.charge(db, account, cost)
+        if not prepaid:
+            billing.charge(db, account, cost)
         log(db, account, "/v1/leads", source, q, near, len(rows), cost, upstream, 200)
         result = self.response(q, near, source, rows, cost, account)
         result["with_email"] = sum(1 for r in rows if r["emails"])

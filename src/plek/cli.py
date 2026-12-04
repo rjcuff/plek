@@ -11,6 +11,7 @@ import getpass
 import json
 import os
 import sys
+import time
 from importlib.metadata import version
 from pathlib import Path
 
@@ -19,6 +20,10 @@ import httpx
 DEFAULT_API_URL = "https://plek.to"
 TOKEN_HEADER = "X-Plek-Token"
 MICRO = 1_000_000
+# Lead pulls bigger than this run as a background job on the server
+# (crawling hundreds of websites takes minutes). The CLI waits for it.
+JOB_THRESHOLD = 50
+POLL_SECONDS = 5
 
 SEARCH_CSV_COLUMNS = [
     "name", "phone", "website", "address", "city", "region", "postal_code",
@@ -86,10 +91,10 @@ def usd(micro: int, places: int = 2) -> str:
     return f"${micro / MICRO:.{places}f}"
 
 
-def call(client: httpx.Client, path: str, params: dict | None = None, headers: dict | None = None) -> dict:
-    """GET an API path and return its JSON, or raise CliError with a plain message."""
+def call(client: httpx.Client, path: str, params: dict | None = None, headers: dict | None = None, method: str = "GET") -> dict:
+    """Call an API path and return its JSON, or raise CliError with a plain message."""
     try:
-        response = client.get(path, params=params, headers=headers)
+        response = client.request(method, path, params=params, headers=headers)
     except httpx.TransportError as error:
         raise CliError(f"Could not reach {client.base_url}: {error}", 3)
 
@@ -219,8 +224,26 @@ def cmd_search(args, client: httpx.Client) -> None:
 def cmd_leads(args, client: httpx.Client) -> None:
     params = {"q": args.query, "near": args.near, "limit": args.limit,
               "verify": "true" if args.verify else "false", "source": args.source}
-    result = call(client, "/v1/leads", params)
+    if args.limit > JOB_THRESHOLD:
+        result = run_leads_job(client, params)
+    else:
+        result = call(client, "/v1/leads", params)
     show_results(args, result, LEADS_CSV_COLUMNS, lead_row)
+
+
+def run_leads_job(client: httpx.Client, params: dict, sleep=time.sleep) -> dict:
+    """Start a background job for a big pull and wait for it, showing progress on stderr."""
+    job = call(client, "/v1/jobs/leads", params, method="POST")
+    print(f"Started job {job['job_id']} (up to {usd(job['reserved_micro'], 4)} reserved; unused money is refunded).",
+          file=sys.stderr)
+    while job["status"] in ("queued", "running"):
+        sleep(POLL_SECONDS)
+        print(".", end="", file=sys.stderr, flush=True)
+        job = call(client, f"/v1/jobs/{job['job_id']}")
+    print(file=sys.stderr)
+    if job["status"] != "done":
+        raise CliError(f"The job failed ({job.get('error')}); your money was refunded.", 3)
+    return job["result"]
 
 
 def build_parser() -> argparse.ArgumentParser:

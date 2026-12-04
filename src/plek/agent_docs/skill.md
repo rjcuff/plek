@@ -12,6 +12,9 @@ description: Find local businesses (Google Maps data) and their emails, phones a
 2. Leads: `plek leads "dentist" --near "Phoenix, AZ" --limit 100 --csv leads.csv`
    Adds emails, phones and social links found on each business's website.
    $0.002 per place, +$0.003 per place where an email is found.
+   Pulls over 50 places run as a background job: the CLI starts it, waits and
+   prints dots. The worst-case cost is reserved first and the unused part refunded.
+   Over MCP: `start_leads_job`, then `get_job` every 10-20 seconds.
 3. Verified leads: add `--verify` to check the best email of each lead. +$0.001 per email.
 4. Balance: `plek balance` (free)
 

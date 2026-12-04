@@ -264,3 +264,57 @@ def test_source_flag_is_sent(tmp_path, monkeypatch):
     main(["leads", "dentist", "--near", "Phoenix, AZ"], client=client)
     assert seen[0]["source"] == "open"
     assert seen[1]["source"] == "google"
+
+
+def test_big_leads_pull_runs_as_a_job(tmp_path, monkeypatch, capsys):
+    import httpx
+    from plek import cli
+
+    polls = {"n": 0}
+    result = {"count": 1, "cost_micro": 5_000, "balance_micro": 995_000,
+              "places": [{"name": "Sunrise", "emails": ["a@sunrise.example"], "phones": [], "socials": {}}]}
+
+    def handler(request):
+        if request.method == "POST":
+            assert request.url.path == "/v1/jobs/leads"
+            assert request.url.params["limit"] == "200"
+            return httpx.Response(202, json={"job_id": "job_1", "status": "queued", "reserved_micro": 1_000_000, "cost_micro": 0})
+        polls["n"] += 1
+        status = "running" if polls["n"] < 2 else "done"
+        body = {"job_id": "job_1", "status": status, "reserved_micro": 1_000_000, "cost_micro": 5_000}
+        if status == "done":
+            body["result"] = result
+        return httpx.Response(200, json=body)
+
+    monkeypatch.setenv("PLEK_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setenv("PLEK_TOKEN", "plek_test")
+    monkeypatch.setattr(cli, "POLL_SECONDS", 0)
+    client = httpx.Client(base_url="https://plek.test", transport=httpx.MockTransport(handler))
+
+    code = cli.main(["leads", "dentist", "--near", "Phoenix, AZ", "--limit", "200", "--json"], client=client)
+
+    out = capsys.readouterr()
+    assert code in (0, None)
+    assert "Started job job_1" in out.err
+    assert "cost $0.0050" in out.err
+    assert '"a@sunrise.example"' in out.out
+    assert polls["n"] == 2
+
+
+def test_failed_job_message(tmp_path, monkeypatch, capsys):
+    import httpx
+    from plek import cli
+
+    def handler(request):
+        if request.method == "POST":
+            return httpx.Response(202, json={"job_id": "job_2", "status": "queued", "reserved_micro": 10, "cost_micro": 0})
+        return httpx.Response(200, json={"job_id": "job_2", "status": "failed", "error": "upstream_failed",
+                                         "reserved_micro": 10, "cost_micro": 0})
+
+    monkeypatch.setenv("PLEK_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setenv("PLEK_TOKEN", "plek_test")
+    monkeypatch.setattr(cli, "POLL_SECONDS", 0)
+    client = httpx.Client(base_url="https://plek.test", transport=httpx.MockTransport(handler))
+    code = cli.main(["leads", "dentist", "--near", "Phoenix", "--limit", "100"], client=client)
+    assert code == 3
+    assert "refunded" in capsys.readouterr().err

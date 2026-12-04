@@ -14,8 +14,9 @@ from sqlmodel import Session
 from plek import billing
 from plek.config import Settings, load_settings
 from plek.db import create_tables, make_engine
+from plek import jobs
 from plek.mcp_server import build_mcp
-from plek.models import Account
+from plek.models import Account, Job
 from plek.service import MAX_LIMIT, Plek, PlekError
 from plek.sources.dataforseo import DataForSEO
 from plek.sources.millionverifier import MillionVerifier
@@ -41,8 +42,8 @@ def default_open_source(settings: Settings):
         return None
 
 
-def create_app(settings: Settings | None = None, engine=None, places_source=None, enricher=None, verifier=None, open_source=...) -> FastAPI:
-    """Build the app. Tests pass their own engine and fake providers."""
+def create_app(settings: Settings | None = None, engine=None, places_source=None, enricher=None, verifier=None, open_source=..., job_runner=None) -> FastAPI:
+    """Build the app. Tests pass their own engine, fake providers and a job runner that runs at once."""
     settings = settings or load_settings()
     engine = engine or make_engine(settings.database_url)
     create_tables(engine)
@@ -55,7 +56,8 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
         open_source=default_open_source(settings) if open_source is ... else open_source,
     )
 
-    mcp = build_mcp(plek, engine)
+    job_runner = job_runner or jobs.run_in_background
+    mcp = build_mcp(plek, engine, job_runner)
     mcp_app = mcp.streamable_http_app(streamable_http_path="/", stateless_http=True, json_response=True, host="0.0.0.0")
 
     @contextlib.asynccontextmanager
@@ -134,5 +136,28 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
         account: Account = Depends(get_account),
     ):
         return paid(plek.leads(db, account, q, near, limit, verify, source))
+
+    @app.post("/v1/jobs/leads", status_code=202)
+    def start_leads_job(
+        q: str = Query(min_length=1, max_length=200),
+        near: str = Query(min_length=1, max_length=200),
+        limit: int = Query(default=200, ge=1, le=MAX_LIMIT),
+        verify: bool = Query(default=False),
+        source: str = Query(default="google"),
+        db: Session = Depends(get_db),
+        account: Account = Depends(get_account),
+    ):
+        """Start a big leads pull in the background. Poll GET /v1/jobs/{job_id}."""
+        job = jobs.create_job(db, plek, account, q, near, limit, verify, source)
+        job_runner(engine, plek, job.id)
+        db.refresh(job)
+        return {**jobs.job_view(job), "poll_url": f"{settings.public_url}/v1/jobs/{job.id}"}
+
+    @app.get("/v1/jobs/{job_id}")
+    def get_job(job_id: str, db: Session = Depends(get_db), account: Account = Depends(get_account)):
+        job = db.get(Job, job_id)
+        if job is None or job.account_id != account.id:
+            raise PlekError(404, "job_not_found")
+        return jobs.job_view(job)
 
     return app

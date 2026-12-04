@@ -44,3 +44,18 @@ class CallRecord(SQLModel, table=True):
     upstream_micro: int  # what the data provider charged us
     status: int  # HTTP status we returned
     created_at: datetime = Field(default_factory=utcnow)
+
+
+class Job(SQLModel, table=True):
+    """A big leads pull that runs in the background (see jobs.py)."""
+
+    id: str = Field(primary_key=True)  # random, so job URLs can't be guessed
+    account_id: int = Field(foreign_key="account.id", index=True)
+    status: str = "queued"  # queued -> running -> done | failed
+    params_json: str  # the leads request: q, near, limit, verify, source
+    reserved_micro: int  # taken from the balance when the job was created
+    charged_micro: int = 0  # what it really cost; the rest is refunded
+    result_json: str | None = None
+    error: str | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+    finished_at: datetime | None = None

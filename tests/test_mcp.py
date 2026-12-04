@@ -55,3 +55,17 @@ def test_mcp_returns_402_body_as_data(engine):
         result = call_tool(client, headers, "search_places", {"query": "dentist", "near": "Phoenix"})
         assert result["error"] == "insufficient_balance"
         assert result["topup_url"] == "https://plek.test/topup"
+
+
+def test_mcp_leads_job_tools(engine):
+    from test_leads import fake_enricher
+
+    client, headers = make_client(engine, FakeSource(), enricher=fake_enricher)
+    with client:
+        initialize(client, headers)
+        job = call_tool(client, headers, "start_leads_job", {"query": "dentist", "near": "Phoenix, AZ", "limit": 10})
+        assert job["job_id"].startswith("job_")
+        done = call_tool(client, headers, "get_job", {"job_id": job["job_id"]})
+        assert done["status"] == "done"
+        assert done["result"]["with_email"] == 1
+        assert call_tool(client, headers, "get_job", {"job_id": "job_nope"}) == {"error": "job_not_found"}

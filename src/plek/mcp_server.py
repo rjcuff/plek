@@ -9,7 +9,8 @@ match the REST API exactly.
 from mcp.server.mcpserver import Context, MCPServer
 from sqlmodel import Session
 
-from plek import billing
+from plek import billing, jobs
+from plek.models import Job
 from plek.service import Plek, PlekError
 
 INSTRUCTIONS = """plek finds local businesses (Google Maps data) and their contact details.
@@ -19,7 +20,7 @@ Every result includes cost_micro (1 USD = 1,000,000 micro): tell the user what e
 Ask the user before any call that could cost more than $5. Business (B2B) use only."""
 
 
-def build_mcp(plek: Plek, engine) -> MCPServer:
+def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background) -> MCPServer:
     mcp = MCPServer(name="plek", instructions=INSTRUCTIONS)
 
     def account_and_db(ctx: Context):
@@ -71,5 +72,32 @@ def build_mcp(plek: Plek, engine) -> MCPServer:
         website is visited.
         """
         return run(ctx, lambda db, account: plek.leads(db, account, query, near, limit, verify, source))
+
+    @mcp.tool()
+    def start_leads_job(query: str, near: str, ctx: Context, limit: int = 200, verify: bool = False, source: str = "google") -> dict:
+        """Start a big leads pull (over ~50 places) in the background.
+
+        The worst-case cost is reserved now and the unused part refunded when
+        it finishes. Returns a job_id; call get_job every 10-20 seconds until
+        status is 'done' or 'failed'.
+        """
+        def start(db, account):
+            job = jobs.create_job(db, plek, account, query, near, limit, verify, source)
+            job_runner(engine, plek, job.id)
+            db.refresh(job)
+            return jobs.job_view(job)
+
+        return run(ctx, start)
+
+    @mcp.tool()
+    def get_job(job_id: str, ctx: Context) -> dict:
+        """Check a background leads job. When status is 'done', the leads are in 'result'."""
+        def view(db, account):
+            job = db.get(Job, job_id)
+            if job is None or job.account_id != account.id:
+                return {"error": "job_not_found"}
+            return jobs.job_view(job)
+
+        return run(ctx, view)
 
     return mcp
