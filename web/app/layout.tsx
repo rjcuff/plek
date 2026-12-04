@@ -15,14 +15,14 @@ const DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_URL),
-  title: { default: "plek: local business data for AI agents", template: "%s | plek" },
+  title: { default: "Local business data for AI agents | plek", template: "%s | plek" },
   description: DESCRIPTION,
   applicationName: "plek",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "plek",
-    title: "plek: local business data for AI agents",
+    title: "Local business data for AI agents | plek",
     description: DESCRIPTION,
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "plek" }],
   },

@@ -38,7 +38,7 @@ const JSON_LD = [
     url: PUBLIC_URL,
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Any",
-    description: "Local business data for AI agents: places, emails, phones and social profiles, paid per result.",
+    description: "Local business data for AI agents. Places, emails, phones and social profiles, paid per result.",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Pay per result, no subscription" },
   },
   {
