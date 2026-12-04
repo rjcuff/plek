@@ -127,7 +127,6 @@ export function Hero() {
                 {job.search}
               </motion.span>
             </AnimatePresence>
-            <span className="caret ml-1 inline-block h-[1em] w-[2px] bg-foreground" />
           </span>
         </p>
       </div>

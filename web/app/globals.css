@@ -99,7 +99,7 @@
   .link { @apply text-foreground transition-colors hover:text-accent; }
 }
 
-/* Hero motion: the lines to each source, the pin's bob and the typing caret. */
+/* Hero motion: the lines to each source, and the pin's bob. */
 .wire {
   fill: none;
   stroke: rgb(20 20 20 / 0.16);
@@ -111,8 +111,6 @@
 @keyframes wire-flow { to { stroke-dashoffset: -16; } }
 .pin-bob { animation: pin-bob 2.8s ease-in-out infinite; }
 @keyframes pin-bob { 50% { transform: translateY(-6px); } }
-.caret { animation: caret 1s steps(1) infinite; }
-@keyframes caret { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .wire, .pin-bob, .caret { animation: none; }
+  .wire, .pin-bob { animation: none; }
 }
