@@ -24,8 +24,8 @@ export function Nav() {
   const open = openOn === path;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-5">
+    <header className="sticky top-0 z-40 bg-background/90 backdrop-blur">
+      <div className="flex h-16 items-center justify-between gap-6 px-5 md:h-[72px] md:px-8">
         <Logo />
         <nav aria-label="Main" className="flex items-center gap-1">
           {LINKS.map((link) => (
@@ -34,15 +34,15 @@ export function Nav() {
               href={link.href}
               aria-current={path === link.href ? "page" : undefined}
               className={cn(
-                "hidden rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:block",
+                "hidden rounded-md px-3 py-1.5 text-[15px] text-muted-foreground transition-colors hover:text-foreground md:block",
                 path === link.href && "text-foreground",
               )}
             >
               {link.label}
             </Link>
           ))}
-          <span className="ml-2">
-            <GetKeyButton />
+          <span className="ml-3">
+            <GetKeyButton>Start free</GetKeyButton>
           </span>
           <button
             type="button"

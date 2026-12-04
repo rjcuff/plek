@@ -2,18 +2,18 @@
 
 import { AtSign, Check, Globe, MailCheck, Map, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CopyButton } from "@/components/motion/copy-button";
 import { SETUP_LINE } from "@/lib/catalog";
 import { EASE_OUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
 import { MapStack } from "./map-stack";
 
-// The hero plays one example job at a time. The search in the headline, the
+// The hero plays one example job at a time. The role in the headline, the
 // agent card and the command under the map all change together.
 const JOBS = [
   {
-    search: "roofer in Dallas",
+    role: "local lead machine",
     agent: "Claude Code",
     logo: "claude",
     task: "building a lead list",
@@ -21,7 +21,7 @@ const JOBS = [
     command: 'plek leads "roofer" --near "Dallas, TX"',
   },
   {
-    search: "coffee shop in Austin",
+    role: "local SEO analyst",
     agent: "ChatGPT",
     logo: "chatgpt",
     task: "auditing local SEO",
@@ -29,7 +29,7 @@ const JOBS = [
     command: 'plek search "coffee shop" --near "Austin, TX"',
   },
   {
-    search: "gym in Phoenix",
+    role: "market researcher",
     agent: "Cursor",
     logo: "cursor",
     task: "sizing a market",
@@ -37,7 +37,7 @@ const JOBS = [
     command: 'plek search "gym" --near "Phoenix, AZ"',
   },
   {
-    search: "cafe in Tampa",
+    role: "site scout",
     agent: "Grok",
     logo: "grok",
     task: "scouting a location",
@@ -51,16 +51,16 @@ const TICKS_PER_JOB = 4 + 4; // four steps, then a pause to read them
 // One soft fade-and-slide for everything that changes between jobs.
 const SWAP = { duration: 0.45, ease: EASE_OUT };
 
-type SourceTile = { name: string; note: string; logo?: string; icon?: LucideIcon; soon?: boolean };
+type SourceTile = { name: string; logo?: string; icon?: LucideIcon; soon?: boolean };
 
 // Google Maps and Foursquare show their own logos. The rest have none, so they get a plain icon.
 const SOURCES: SourceTile[] = [
-  { name: "Google Maps", note: "via DataForSEO", logo: "googlemaps" },
-  { name: "Overture", note: "18M+ places", icon: Map },
-  { name: "Websites", note: "emails, socials", icon: Globe },
-  { name: "MillionVerifier", note: "email checks", icon: MailCheck },
-  { name: "Foursquare", note: "coming soon", logo: "foursquare", soon: true },
-  { name: "Social profiles", note: "from websites", icon: AtSign },
+  { name: "Google Maps", logo: "googlemaps" },
+  { name: "Overture", icon: Map },
+  { name: "Websites", icon: Globe },
+  { name: "MillionVerifier", icon: MailCheck },
+  { name: "Foursquare", logo: "foursquare", soon: true },
+  { name: "Social profiles", icon: AtSign },
 ];
 
 const AGENTS = [
@@ -70,14 +70,21 @@ const AGENTS = [
   { name: "Grok", logo: "grok" },
 ];
 
-/** The agents plek works with, as their logos. */
-export function AgentLogos() {
+/** The agents plek works with, as their logos. On dark, the black logos switch to their white files. */
+export function AgentLogos({ dark = false }: { dark?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5 align-middle">
       {AGENTS.map(({ name, logo }) => (
-        <span key={logo} title={name} className="grid h-7 w-7 place-items-center rounded-md border border-border bg-card sm:h-8 sm:w-8">
+        <span
+          key={logo}
+          title={name}
+          className={cn(
+            "grid h-7 w-7 place-items-center rounded-md border sm:h-8 sm:w-8",
+            dark ? "border-white/15 bg-white/5" : "border-border bg-card",
+          )}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/logos/${logo}.svg`} alt={name} className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+          <img src={`/logos/${dark && logo !== "claude" ? `${logo}-white` : logo}.svg`} alt={name} className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
         </span>
       ))}
     </span>
@@ -99,43 +106,47 @@ function useJob() {
 
 export function Hero() {
   const { job, done } = useJob();
+  const { gridRef, agentRef, mapRef, toolsRef, paths } = useWires();
 
   return (
-    <section className="mx-auto max-w-[1240px] px-5 pb-12 pt-10 md:pb-16 md:pt-20">
+    <section className="mx-auto max-w-[1320px] px-5 pb-10 pt-10 md:px-10 md:pt-14">
       <div className="text-center">
         <a
           href="/catalog/"
-          className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-card px-4 py-1.5 font-mono text-xs hover:border-foreground sm:text-[13px]"
+          className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-card px-4 py-1.5 font-mono text-xs tracking-wide hover:border-foreground sm:px-5 sm:py-2 sm:text-[13px]"
         >
           18M+ US places<span className="hidden sm:inline"> · 4 sources</span> · pay per result ↗
         </a>
-        <h1 className="mx-auto mt-6 max-w-4xl md:mt-7 font-mono text-[clamp(32px,5.6vw,68px)] font-normal leading-[1.05] tracking-[-0.04em] text-balance">
-          Local business data for AI agents
+        <h1 className="mt-5 font-mono text-[clamp(32px,4.8vw,64px)] font-normal leading-[1.05] tracking-[-0.04em] text-balance md:mt-6">
+          OpenRouter for local data
         </h1>
-        <p className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-mono text-[clamp(17px,2.2vw,28px)] text-muted-foreground">
-          Ask <AgentLogos /> for every
+        <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-mono text-[clamp(17px,2vw,26px)] text-muted-foreground md:mt-4">
+          Turn <AgentLogos /> into a
           <span className="inline-flex items-center text-foreground">
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
-                key={job.search}
+                key={job.role}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.35, ease: "easeInOut" }}
                 className="whitespace-nowrap"
               >
-                {job.search}
+                {job.role}
               </motion.span>
             </AnimatePresence>
           </span>
         </p>
       </div>
 
-      <div className="relative mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:mt-12 md:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-6">
-        <Wires />
+      <div
+        ref={gridRef}
+        className="relative mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-10"
+      >
+        <Wires paths={paths} />
 
-        <div className="order-2 lg:order-1">
-          <p className="mb-3 text-sm text-muted-foreground">Your agent</p>
+        <div className="order-2 lg:order-1 lg:mt-14">
+          <Label>Agent</Label>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={job.agent}
@@ -144,17 +155,17 @@ export function Hero() {
               exit={{ opacity: 0, y: -8 }}
               transition={SWAP}
             >
-              <div className="flex items-center gap-4 rounded-xl border border-border-strong bg-card p-4">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-border">
+              <div ref={agentRef} className="flex items-center gap-4 rounded-2xl border border-border-strong bg-card px-5 py-5">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-border">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/logos/${job.logo}.svg`} alt="" className="h-7 w-7" />
                 </span>
                 <div>
-                  <p className="text-lg font-medium leading-tight">{job.agent}</p>
+                  <p className="text-xl font-medium leading-tight">{job.agent}</p>
                   <p className="font-mono text-sm text-muted-foreground">{job.task}</p>
                 </div>
               </div>
-              <ul className="mt-4 grid gap-0.5 md:mt-5">
+              <ul className="mt-5 grid gap-1 md:mt-6">
                 {job.steps.map((step, i) => (
                   <Step key={step} text={step} done={i < done} />
                 ))}
@@ -163,9 +174,11 @@ export function Hero() {
           </AnimatePresence>
         </div>
 
-        <div className="order-1 flex flex-col items-center lg:order-2">
-          <MapStack className="w-full max-w-[290px] sm:max-w-[360px] lg:max-w-[400px]" />
-          <code className="mt-2 max-w-full whitespace-nowrap rounded-lg border border-border-strong bg-card px-3 py-2.5 font-mono text-[11px] sm:px-4 sm:text-[13px] lg:max-w-none">
+        <div className="order-1 flex flex-col items-center lg:order-2 lg:mt-6">
+          <div ref={mapRef} className="w-full max-w-[280px] sm:max-w-[340px] lg:max-w-[390px]">
+            <MapStack className="w-full" />
+          </div>
+          <code className="mt-1 max-w-full whitespace-nowrap rounded-xl border border-border-strong bg-card px-3 py-2.5 font-mono text-[11px] sm:px-5 sm:py-3 sm:text-[13px] lg:max-w-none">
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={job.command}
@@ -183,17 +196,18 @@ export function Hero() {
         </div>
 
         <div className="order-3">
-          <p className="mb-3 text-sm text-muted-foreground">Where the data comes from</p>
-          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+          <Label accent>The local toolbelt</Label>
+          <div ref={toolsRef} className="grid grid-cols-2 gap-2 sm:gap-3">
             {SOURCES.map((source) => (
               <div
                 key={source.name}
+                data-tile
                 className={cn(
-                  "flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-3 sm:grid sm:justify-items-center sm:gap-2 sm:py-5 sm:text-center",
-                  source.soon && "border-dashed opacity-60",
+                  "relative flex items-center gap-3 rounded-2xl border border-border bg-card px-3 py-3 sm:grid sm:justify-items-center sm:gap-1.5 sm:py-4 sm:text-center",
+                  source.soon && "border-dashed",
                 )}
               >
-                <span className="grid h-8 w-8 shrink-0 place-items-center sm:h-9 sm:w-9">
+                <span className={cn("grid h-8 w-8 shrink-0 place-items-center", source.soon && "opacity-50")}>
                   {source.logo ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={`/logos/${source.logo}.svg`} alt="" className="h-7 w-7" />
@@ -201,23 +215,25 @@ export function Hero() {
                     <source.icon className="h-6 w-6" strokeWidth={1.6} />
                   ) : null}
                 </span>
-                <span className="min-w-0 sm:contents">
-                  <span className="block truncate text-sm font-medium leading-tight sm:text-base">{source.name}</span>
-                  <span className="block truncate font-mono text-[11px] text-muted-foreground sm:-mt-1 sm:text-xs">{source.note}</span>
-                </span>
+                <span className={cn("text-sm font-medium leading-tight sm:text-base", source.soon && "opacity-50")}>{source.name}</span>
+                {source.soon ? (
+                  <span className="ml-auto font-mono text-[10px] text-muted-foreground sm:absolute sm:right-2.5 sm:top-2">soon</span>
+                ) : null}
               </div>
             ))}
           </div>
-          <p className="mt-4 text-center font-mono text-xs text-muted-foreground">one key · no scrapers to run · no subscription</p>
+          <p className="mt-4 text-center font-mono text-sm text-muted-foreground">Google via DataForSEO · 18M+ open places</p>
+          <p className="mt-3 text-center font-mono text-xs text-muted-foreground">
+            <span className="text-success">no scrapers to run</span> · one key
+          </p>
         </div>
       </div>
 
-      <div className="mx-auto mt-10 max-w-3xl md:mt-14 rounded-2xl border border-border-strong bg-card p-3 pt-4">
-        <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 pb-3">
-          <span className="font-medium">Set up in one line</span>
-          <span className="text-sm text-muted-foreground">Paste it into your agent. It does the rest.</span>
+      <div className="mx-auto mt-10 max-w-[600px] rounded-[22px] bg-foreground p-2.5 pt-4 text-background lg:mt-8">
+        <p className="flex flex-wrap items-center justify-center gap-3 pb-3.5 font-medium">
+          Give this to your agent <AgentLogos dark />
         </p>
-        <div className="flex items-center gap-3 rounded-xl bg-foreground py-2 pl-4 pr-2 text-background sm:pl-5">
+        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] py-2 pl-4 pr-2 sm:pl-5">
           <code className="scrollbar-hide min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[13px] sm:text-[15px]">
             <span className="text-white/50">$ </span>
             {SETUP_LINE}
@@ -226,6 +242,15 @@ export function Hero() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Small spaced-out column heading. */
+function Label({ children, accent = false }: { children: string; accent?: boolean }) {
+  return (
+    <p className={cn("mb-3 font-mono text-xs uppercase tracking-[0.2em] lg:mb-4", accent ? "text-accent" : "text-muted-foreground")}>
+      {children}
+    </p>
   );
 }
 
@@ -257,19 +282,54 @@ function Step({ text, done }: { text: string; done: boolean }) {
   );
 }
 
-/** Thin lines from the agent card into the map, and from the map out to each source. Wide screens only. */
-function Wires() {
-  const sourceRows = [70, 150, 230, 310, 390];
+/**
+ * Measures where the agent card, the map and each source tile sit inside the
+ * grid, and draws a curve from the card to the map and from the map to every tile.
+ */
+function useWires() {
+  const grid = useRef<HTMLDivElement>(null);
+  const agent = useRef<HTMLDivElement>(null);
+  const map = useRef<HTMLDivElement>(null);
+  const tools = useRef<HTMLDivElement>(null);
+  const [paths, setPaths] = useState<string[]>([]);
+
+  useEffect(() => {
+    const measure = () => {
+      if (!grid.current || !agent.current || !map.current || !tools.current) return;
+      const origin = grid.current.getBoundingClientRect();
+      const box = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left - origin.left, right: r.right - origin.left, mid: r.top - origin.top + r.height / 2 };
+      };
+      const curve = (x1: number, y1: number, x2: number, y2: number) => {
+        const bend = (x2 - x1) / 2;
+        return `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
+      };
+      const card = box(agent.current);
+      const center = box(map.current);
+      const tiles = [...tools.current.querySelectorAll("[data-tile]")].map(box).filter((_, i) => i % 2 === 0);
+      const into = center.left + (center.right - center.left) * 0.15;
+      const out = center.left + (center.right - center.left) * 0.85;
+      setPaths([
+        curve(card.right, card.mid, into, center.mid + 20),
+        ...tiles.flatMap((t) => [curve(out, center.mid + 20, t.left, t.mid - 8), curve(out, center.mid + 20, t.left, t.mid + 8)]),
+      ]);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (grid.current) observer.observe(grid.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return { gridRef: grid, agentRef: agent, mapRef: map, toolsRef: tools, paths };
+}
+
+/** The measured curves, drawn behind the columns. Wide screens only. */
+function Wires({ paths }: { paths: string[] }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 1200 460"
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-    >
-      <path className="wire" d="M 370 95 C 440 95, 450 230, 520 230" />
-      {sourceRows.map((y) => (
-        <path key={y} className="wire" d={`M 690 230 C 760 230, 760 ${y}, 840 ${y}`} />
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block">
+      {paths.map((d) => (
+        <path key={d} className="wire" d={d} />
       ))}
     </svg>
   );
