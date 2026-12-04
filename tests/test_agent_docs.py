@@ -14,3 +14,11 @@ def test_agent_docs_are_served_with_our_url(engine):
     assert "https://plek.test/install.sh" in llms
     assert "https://plek.test/skill.md" in llms
     assert client.get("/install.sh").text.startswith("#!/bin/sh")
+
+
+def test_home_page_has_setup_line(engine):
+    client, _ = make_client(engine, FakeSource())
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "set up plek - https://plek.test/llms.txt" in page.text
+    assert "{PUBLIC_URL}" not in page.text

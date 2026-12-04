@@ -8,7 +8,7 @@ import contextlib
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, Query, Request
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from sqlmodel import Session
 
 from plek import billing
@@ -23,6 +23,7 @@ from plek.sources.millionverifier import MillionVerifier
 from plek.sources.overture import Overture
 
 AGENT_DOCS = Path(__file__).parent / "agent_docs"
+WEB = Path(__file__).parent / "web"
 
 
 def default_enricher():
@@ -91,6 +92,11 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
     def agent_doc(name: str, media_type: str = "text/plain") -> PlainTextResponse:
         text = (AGENT_DOCS / name).read_text().replace("{PUBLIC_URL}", settings.public_url)
         return PlainTextResponse(text, media_type=f"{media_type}; charset=utf-8")
+
+    @app.get("/", include_in_schema=False)
+    def home():
+        html = (WEB / "index.html").read_text().replace("{PUBLIC_URL}", settings.public_url)
+        return HTMLResponse(html)
 
     @app.get("/llms.txt", include_in_schema=False)
     def llms_txt():
