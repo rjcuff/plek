@@ -211,14 +211,14 @@ def cmd_balance(args, client: httpx.Client) -> None:
 
 
 def cmd_search(args, client: httpx.Client) -> None:
-    params = {"q": args.query, "near": args.near, "limit": args.limit}
+    params = {"q": args.query, "near": args.near, "limit": args.limit, "source": args.source}
     result = call(client, "/v1/places", params)
     show_results(args, result, SEARCH_CSV_COLUMNS)
 
 
 def cmd_leads(args, client: httpx.Client) -> None:
     params = {"q": args.query, "near": args.near, "limit": args.limit,
-              "verify": "true" if args.verify else "false"}
+              "verify": "true" if args.verify else "false", "source": args.source}
     result = call(client, "/v1/leads", params)
     show_results(args, result, LEADS_CSV_COLUMNS, lead_row)
 
@@ -244,6 +244,8 @@ def build_parser() -> argparse.ArgumentParser:
         sub.add_argument("query", help="what to look for, e.g. 'dentist'")
         sub.add_argument("--near", required=True, help="where, e.g. 'Phoenix, AZ'")
         sub.add_argument("--limit", type=int, default=limit, help=f"most results (default {limit})")
+        sub.add_argument("--source", choices=["google", "open"], default="google",
+                         help="google: live Google Maps ($0.002/place); open: open data ($0.0005/place)")
         if name == "leads":
             sub.add_argument("--verify", action="store_true", help="check that emails can receive mail")
         output = sub.add_mutually_exclusive_group()

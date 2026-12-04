@@ -244,3 +244,23 @@ def test_version(capsys):
         cli.main(["--version"])
     assert exit_info.value.code == 0
     assert capsys.readouterr().out.startswith("plek ")
+
+
+def test_source_flag_is_sent(tmp_path, monkeypatch):
+    """--source open reaches the API; the default is google."""
+    import httpx
+    from plek.cli import main
+
+    seen = []
+
+    def handler(request):
+        seen.append(dict(request.url.params))
+        return httpx.Response(200, json={"count": 0, "cost_micro": 0, "balance_micro": 1, "places": []})
+
+    monkeypatch.setenv("PLEK_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setenv("PLEK_TOKEN", "plek_test")
+    client = httpx.Client(base_url="https://plek.test", transport=httpx.MockTransport(handler))
+    main(["search", "dentist", "--near", "Phoenix, AZ", "--source", "open"], client=client)
+    main(["leads", "dentist", "--near", "Phoenix, AZ"], client=client)
+    assert seen[0]["source"] == "open"
+    assert seen[1]["source"] == "google"

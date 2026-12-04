@@ -7,6 +7,11 @@ comes in.
 Money rule for every paid function: check the customer can afford the most
 this call could cost *before* we spend anything upstream, then charge only
 for what we actually return.
+
+Two places sources:
+- "google": live Google Maps results through DataForSEO (costs us a little)
+- "open":   Overture Maps open data on our own disk (costs us nothing),
+            so it's priced lower
 """
 
 from dataclasses import dataclass
@@ -16,11 +21,13 @@ from sqlmodel import Session
 
 from plek import billing
 from plek.config import Settings
+from plek.enrich import social_key
 from plek.models import Account, CallRecord
 from plek.places import Place, dedupe
 from plek.sources.dataforseo import SearchResult, SourceError
 
 MAX_LIMIT = 700
+SOURCES = ("google", "open")
 
 
 class PlekError(Exception):
@@ -49,9 +56,10 @@ class Plek:
     """Everything a request needs: settings and the data providers."""
 
     settings: Settings
-    places_source: PlacesSource
+    places_source: PlacesSource  # "google"
     enricher: Enricher
     verifier: Verifier
+    open_source: PlacesSource | None = None  # "open"; None until the data is downloaded
 
     # --- free -------------------------------------------------------------
 
@@ -60,42 +68,40 @@ class Plek:
 
     # --- paid -------------------------------------------------------------
 
-    def places(self, db: Session, account: Account, q: str, near: str, limit: int) -> dict:
+    def places(self, db: Session, account: Account, q: str, near: str, limit: int, source: str = "google") -> dict:
         """Businesses matching `q` near `near`. Charged per place returned."""
-        check_input(q, near, limit)
-        price = self.settings.price_per_place_micro
+        check_input(q, near, limit, source)
+        price = self.place_price(source)
         self.require_balance(account, limit * price)
 
-        found, upstream = self.search(db, account, "/v1/places", q, near, limit)
+        found, upstream = self.search(db, account, "/v1/places", source, q, near, limit)
         cost = len(found) * price
         billing.charge(db, account, cost)
-        log(db, account, "/v1/places", q, near, len(found), cost, upstream, 200)
-        return self.response(q, near, found, cost, account)
+        log(db, account, "/v1/places", source, q, near, len(found), cost, upstream, 200)
+        return self.response(q, near, source, [p.to_dict() for p in found], cost, account)
 
-    def leads(self, db: Session, account: Account, q: str, near: str, limit: int, verify: bool = False) -> dict:
-        """Places plus emails, phones and social links from each website.
+    def leads(self, db: Session, account: Account, q: str, near: str, limit: int, verify: bool = False, source: str = "google") -> dict:
+        """Places plus emails, phones and social links.
 
-        Charged per place, plus extra for each place where we found an
-        email, plus extra per email verified (we verify the best email only).
+        Contacts come from the business's own website, plus any the source
+        already knows (Overture has emails for about half its places).
+        Charged per place, plus extra for each place with an email, plus extra
+        per email verified (we verify the best email only).
         """
-        check_input(q, near, limit)
+        check_input(q, near, limit, source)
         s = self.settings
-        per_place_max = s.price_per_place_micro + s.price_per_email_lead_micro + (s.price_per_verify_micro if verify else 0)
+        per_place_max = self.place_price(source) + s.price_per_email_lead_micro + (s.price_per_verify_micro if verify else 0)
         self.require_balance(account, limit * per_place_max)
 
-        found, upstream = self.search(db, account, "/v1/leads", q, near, limit)
+        found, upstream = self.search(db, account, "/v1/leads", source, q, near, limit)
 
         websites = [p.website for p in found if p.website]
         contacts = self.enricher(websites) if websites else {}
 
         rows, cost = [], 0
         for place in found:
-            row = place.to_dict()
-            c = contacts.get(place.website) if place.website else None
-            row["emails"] = list(c.emails) if c else []
-            row["phones"] = list(c.phones) if c else []
-            row["socials"] = dict(c.socials) if c else {}
-            cost += s.price_per_place_micro
+            row = lead_row(place, contacts.get(place.website) if place.website else None)
+            cost += self.place_price(source)
             if row["emails"]:
                 cost += s.price_per_email_lead_micro
                 if verify:
@@ -106,14 +112,16 @@ class Plek:
             rows.append(row)
 
         billing.charge(db, account, cost)
-        log(db, account, "/v1/leads", q, near, len(rows), cost, upstream, 200)
-        result = self.response(q, near, [], cost, account)
-        result["places"] = rows
-        result["count"] = len(rows)
+        log(db, account, "/v1/leads", source, q, near, len(rows), cost, upstream, 200)
+        result = self.response(q, near, source, rows, cost, account)
         result["with_email"] = sum(1 for r in rows if r["emails"])
         return result
 
     # --- helpers ----------------------------------------------------------
+
+    def place_price(self, source: str) -> int:
+        s = self.settings
+        return s.price_per_open_place_micro if source == "open" else s.price_per_place_micro
 
     def require_balance(self, account: Account, max_cost: int) -> None:
         if account.balance_micro < max_cost:
@@ -125,41 +133,66 @@ class Plek:
                 topup_url=f"{self.settings.public_url}/topup",
             )
 
-    def search(self, db: Session, account: Account, endpoint: str, q: str, near: str, limit: int) -> tuple[list[Place], int]:
+    def search(self, db: Session, account: Account, endpoint: str, source: str, q: str, near: str, limit: int) -> tuple[list[Place], int]:
+        provider = self.open_source if source == "open" else self.places_source
+        if provider is None:
+            raise PlekError(503, "source_unavailable", hint=f"the '{source}' source isn't set up on this server")
         try:
-            result = self.places_source.search(q, near, limit)
+            result = provider.search(q, near, limit)
         except SourceError as error:
-            # Provider failed: log it, charge nothing.
-            log(db, account, endpoint, q, near, 0, 0, 0, 502)
+            # Provider failed (or couldn't find the place): log it, charge nothing.
+            log(db, account, endpoint, source, q, near, 0, 0, 0, 502)
             raise PlekError(502, "upstream_failed", detail=str(error)) from error
         return dedupe(result.places)[:limit], result.upstream_micro
 
-    def response(self, q: str, near: str, found: list[Place], cost: int, account: Account) -> dict:
+    def response(self, q: str, near: str, source: str, rows: list[dict], cost: int, account: Account) -> dict:
         return {
             "query": q,
             "near": near,
-            "count": len(found),
+            "source": source,
+            "count": len(rows),
             "cost_micro": cost,
             "balance_micro": account.balance_micro,
-            "places": [p.to_dict() for p in found],
+            "places": rows,
         }
 
 
-def check_input(q: str, near: str, limit: int) -> None:
+def lead_row(place: Place, contacts) -> dict:
+    """One lead: the place plus every email, phone and social link we know.
+
+    Emails found on the website come first (fresher), then any the source
+    already had. Social links from the source fill gaps the crawl left.
+    """
+    row = place.to_dict()
+    crawled_emails = list(contacts.emails) if contacts else []
+    row["emails"] = list(dict.fromkeys(crawled_emails + place.emails))
+    row["phones"] = list(contacts.phones) if contacts else []
+    socials = dict(contacts.socials) if contacts else {}
+    for link in place.social_links:
+        key = social_key(link)
+        if key and key not in socials:
+            socials[key] = link
+    row["socials"] = socials
+    return row
+
+
+def check_input(q: str, near: str, limit: int, source: str = "google") -> None:
     """Same rules for REST and MCP (FastAPI also checks REST input itself)."""
     if not q.strip() or not near.strip() or len(q) > 200 or len(near) > 200:
         raise PlekError(422, "invalid_input", hint="q and near must be 1-200 characters")
     if not 1 <= limit <= MAX_LIMIT:
         raise PlekError(422, "invalid_input", hint=f"limit must be 1-{MAX_LIMIT}")
+    if source not in SOURCES:
+        raise PlekError(422, "invalid_input", hint=f"source must be one of {', '.join(SOURCES)}")
 
 
-def log(db: Session, account: Account, endpoint: str, q: str, near: str, results: int, charged: int, upstream: int, status: int) -> None:
+def log(db: Session, account: Account, endpoint: str, source: str, q: str, near: str, results: int, charged: int, upstream: int, status: int) -> None:
     db.add(
         CallRecord(
             account_id=account.id,
             endpoint=endpoint,
             query=f"{q} | {near}",
-            source="dataforseo",
+            source="dataforseo" if source == "google" else "overture",
             results=results,
             charged_micro=charged,
             upstream_micro=upstream,

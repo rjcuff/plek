@@ -35,11 +35,11 @@ class NoVerifier:
         raise AssertionError("verify should not be called")
 
 
-def make_client(engine, source, balance_micro=1_000_000, enricher=no_websites, verifier=None):
+def make_client(engine, source, balance_micro=1_000_000, enricher=no_websites, verifier=None, open_source=None):
     with Session(engine) as db:
         account = billing.create_account(db, "agent@example.com", balance_micro)
         key = billing.create_api_key(db, account)
-    app = create_app(SETTINGS, engine=engine, places_source=source, enricher=enricher, verifier=verifier or NoVerifier())
+    app = create_app(SETTINGS, engine=engine, places_source=source, enricher=enricher, verifier=verifier or NoVerifier(), open_source=open_source)
     return TestClient(app), {"X-Plek-Token": key}
 
 

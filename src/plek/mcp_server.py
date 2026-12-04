@@ -13,7 +13,8 @@ from plek import billing
 from plek.service import Plek, PlekError
 
 INSTRUCTIONS = """plek finds local businesses (Google Maps data) and their contact details.
-Prices: places $0.002 each; leads add $0.003 when an email is found and $0.001 per verified email.
+Prices: places $0.002 each from source="google" (live Google Maps) or $0.0005 from source="open" (open data);
+leads add $0.003 when an email is found and $0.001 per verified email.
 Every result includes cost_micro (1 USD = 1,000,000 micro): tell the user what each call cost.
 Ask the user before any call that could cost more than $5. Business (B2B) use only."""
 
@@ -51,22 +52,24 @@ def build_mcp(plek: Plek, engine) -> MCPServer:
         return run(ctx, lambda db, account: plek.balance(account))
 
     @mcp.tool()
-    def search_places(query: str, near: str, ctx: Context, limit: int = 20) -> dict:
+    def search_places(query: str, near: str, ctx: Context, limit: int = 20, source: str = "google") -> dict:
         """Find local businesses, e.g. query='dentist', near='Phoenix, AZ'.
 
-        Returns name, address, phone, website, rating and review count.
-        Costs $0.002 per place returned. limit is 1-700.
+        Returns name, address, phone, website and category; source="google"
+        adds rating and review count. Costs $0.002 per place (google) or
+        $0.0005 per place (open). limit is 1-700.
         """
-        return run(ctx, lambda db, account: plek.places(db, account, query, near, limit))
+        return run(ctx, lambda db, account: plek.places(db, account, query, near, limit, source))
 
     @mcp.tool()
-    def get_leads(query: str, near: str, ctx: Context, limit: int = 20, verify: bool = False) -> dict:
+    def get_leads(query: str, near: str, ctx: Context, limit: int = 20, verify: bool = False, source: str = "google") -> dict:
         """Find local businesses plus emails, phones and social links from their websites.
 
-        Costs $0.002 per place, +$0.003 for each place where an email is found,
-        +$0.001 per verified email when verify=true. limit is 1-700.
-        Slower than search_places: each website is visited.
+        Costs $0.002 per place (google) or $0.0005 (open), +$0.003 for each
+        place where an email is found, +$0.001 per verified email when
+        verify=true. limit is 1-700. Slower than search_places: each
+        website is visited.
         """
-        return run(ctx, lambda db, account: plek.leads(db, account, query, near, limit, verify))
+        return run(ctx, lambda db, account: plek.leads(db, account, query, near, limit, verify, source))
 
     return mcp

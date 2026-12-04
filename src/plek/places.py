@@ -30,9 +30,18 @@ class Place:
     google_place_id: str | None = None
     google_cid: str | None = None
     is_claimed: bool | None = None
+    overture_id: str | None = None
+    # Contacts the source already knows (Overture has emails for about half
+    # its places). Only /v1/leads returns these; /v1/places leaves them out,
+    # because contact details are what leads are priced for.
+    emails: list[str] = field(default_factory=list)
+    social_links: list[str] = field(default_factory=list)
 
-    def to_dict(self) -> dict:
-        return asdict(self)
+    def to_dict(self, with_contacts: bool = False) -> dict:
+        data = asdict(self)
+        if not with_contacts:
+            del data["emails"], data["social_links"]
+        return data
 
 
 def phone_digits(phone: str | None) -> str:

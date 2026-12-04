@@ -19,6 +19,7 @@ from plek.models import Account
 from plek.service import MAX_LIMIT, Plek, PlekError
 from plek.sources.dataforseo import DataForSEO
 from plek.sources.millionverifier import MillionVerifier
+from plek.sources.overture import Overture
 
 AGENT_DOCS = Path(__file__).parent / "agent_docs"
 
@@ -32,7 +33,15 @@ def default_enricher():
     return lambda urls: enrich_many(urls, client)
 
 
-def create_app(settings: Settings | None = None, engine=None, places_source=None, enricher=None, verifier=None) -> FastAPI:
+def default_open_source(settings: Settings):
+    """The Overture source, or None if its data hasn't been downloaded yet."""
+    try:
+        return Overture(settings.overture_dir)
+    except FileNotFoundError:
+        return None
+
+
+def create_app(settings: Settings | None = None, engine=None, places_source=None, enricher=None, verifier=None, open_source=...) -> FastAPI:
     """Build the app. Tests pass their own engine and fake providers."""
     settings = settings or load_settings()
     engine = engine or make_engine(settings.database_url)
@@ -42,6 +51,8 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
         places_source=places_source or DataForSEO(settings.dataforseo_login, settings.dataforseo_password),
         enricher=enricher or default_enricher(),
         verifier=verifier or MillionVerifier(settings.millionverifier_key),
+        # `...` means "not given": tests pass None to mean "no open data".
+        open_source=default_open_source(settings) if open_source is ... else open_source,
     )
 
     mcp = build_mcp(plek, engine)
@@ -106,10 +117,11 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
         q: str = Query(min_length=1, max_length=200, description="What to look for, e.g. 'dentist'"),
         near: str = Query(min_length=1, max_length=200, description="Where, e.g. 'Phoenix, AZ'"),
         limit: int = Query(default=100, ge=1, le=MAX_LIMIT),
+        source: str = Query(default="google", description="'google' (live Maps, $0.002/place) or 'open' (open data, $0.0005/place)"),
         db: Session = Depends(get_db),
         account: Account = Depends(get_account),
     ):
-        return paid(plek.places(db, account, q, near, limit))
+        return paid(plek.places(db, account, q, near, limit, source))
 
     @app.get("/v1/leads")
     def leads(
@@ -117,9 +129,10 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
         near: str = Query(min_length=1, max_length=200),
         limit: int = Query(default=50, ge=1, le=MAX_LIMIT),
         verify: bool = Query(default=False, description="Verify the best email of each lead"),
+        source: str = Query(default="google", description="'google' or 'open'"),
         db: Session = Depends(get_db),
         account: Account = Depends(get_account),
     ):
-        return paid(plek.leads(db, account, q, near, limit, verify))
+        return paid(plek.leads(db, account, q, near, limit, verify, source))
 
     return app

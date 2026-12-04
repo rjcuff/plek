@@ -17,11 +17,20 @@ description: Find local businesses (Google Maps data) and their emails, phones a
 
 Add `--json` to any command for machine-readable output.
 
+## Two sources
+
+- `--source google` (default): live Google Maps results, with ratings and review
+  counts. $0.002 per place.
+- `--source open`: open map data (Overture Maps), refreshed monthly. No ratings,
+  but good phone and website coverage, and many places already have an email.
+  $0.0005 per place (4x cheaper). A good first pass for big lists, or when the
+  human doesn't need ratings.
+
 ## Cost reporting
 
 Every paid command prints a line like `cost $0.0040 · balance $0.9960` to stderr.
 Tell the human what each call cost. Worst case for a call is
-limit × $0.006 (leads with --verify). Do the maths before big pulls.
+limit × $0.006 (google leads with --verify), or limit × $0.0045 with --source open. Do the maths before big pulls.
 
 ## Rules
 
