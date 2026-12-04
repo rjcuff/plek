@@ -1,0 +1,57 @@
+"""The MCP server at /mcp: same prices and rules as the REST API."""
+
+import json
+
+from test_api import FakeSource, make_client
+
+MCP_HEADERS = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+
+
+def rpc(client, headers, method, params=None, id=1):
+    response = client.post("/mcp/", headers={**MCP_HEADERS, **headers}, json={"jsonrpc": "2.0", "id": id, "method": method, "params": params or {}})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def initialize(client, headers):
+    return rpc(client, headers, "initialize", {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {},
+        "clientInfo": {"name": "test", "version": "0"},
+    })
+
+
+def call_tool(client, headers, name, arguments):
+    result = rpc(client, headers, "tools/call", {"name": name, "arguments": arguments}, id=2)["result"]
+    return json.loads(result["content"][0]["text"])
+
+
+def test_mcp_lists_tools_and_searches(engine):
+    client, headers = make_client(engine, FakeSource())
+    with client:  # runs the app lifespan, which starts the MCP session manager
+        initialize(client, headers)
+        tools = {t["name"] for t in rpc(client, headers, "tools/list")["result"]["tools"]}
+        assert {"balance", "search_places", "get_leads"} <= tools
+
+        result = call_tool(client, headers, "search_places", {"query": "dentist", "near": "Phoenix, AZ", "limit": 10})
+        assert result["count"] == 2
+        assert result["cost_micro"] == 4_000
+
+        assert call_tool(client, headers, "balance", {})["balance_micro"] == 996_000
+
+
+def test_mcp_rejects_missing_token(engine):
+    client, _ = make_client(engine, FakeSource())
+    with client:
+        initialize(client, {})
+        result = call_tool(client, {}, "balance", {})
+        assert result["error"] == "invalid_token"
+
+
+def test_mcp_returns_402_body_as_data(engine):
+    client, headers = make_client(engine, FakeSource(), balance_micro=0)
+    with client:
+        initialize(client, headers)
+        result = call_tool(client, headers, "search_places", {"query": "dentist", "near": "Phoenix"})
+        assert result["error"] == "insufficient_balance"
+        assert result["topup_url"] == "https://plek.test/topup"

@@ -1,0 +1,72 @@
+"""The MCP server, mounted at /mcp on the same app as the REST API.
+
+Agents that speak MCP (Claude Code, Cursor, ...) add
+`{PUBLIC_URL}/mcp/` with an `X-Plek-Token` header and get these tools.
+Each tool is a thin wrapper over `Plek` in service.py, so prices and rules
+match the REST API exactly.
+"""
+
+from mcp.server.mcpserver import Context, MCPServer
+from sqlmodel import Session
+
+from plek import billing
+from plek.service import Plek, PlekError
+
+INSTRUCTIONS = """plek finds local businesses (Google Maps data) and their contact details.
+Prices: places $0.002 each; leads add $0.003 when an email is found and $0.001 per verified email.
+Every result includes cost_micro (1 USD = 1,000,000 micro): tell the user what each call cost.
+Ask the user before any call that could cost more than $5. Business (B2B) use only."""
+
+
+def build_mcp(plek: Plek, engine) -> MCPServer:
+    mcp = MCPServer(name="plek", instructions=INSTRUCTIONS)
+
+    def account_and_db(ctx: Context):
+        """Find the caller's account from the X-Plek-Token header of this HTTP request."""
+        request = ctx.request_context.request
+        token = request.headers.get("x-plek-token", "") if request is not None else ""
+        db = Session(engine)
+        account = billing.account_for_key(db, token)
+        if account is None:
+            db.close()
+            raise PlekError(401, "invalid_token", hint="Add your key as the X-Plek-Token header on the MCP connection.")
+        return account, db
+
+    def run(ctx: Context, work) -> dict:
+        """Call into the service and turn plek errors into a dict the agent can read."""
+        try:
+            account, db = account_and_db(ctx)
+        except PlekError as error:
+            return error.body
+        try:
+            return work(db, account)
+        except PlekError as error:
+            return error.body
+        finally:
+            db.close()
+
+    @mcp.tool()
+    def balance(ctx: Context) -> dict:
+        """Show the remaining prepaid balance. Free."""
+        return run(ctx, lambda db, account: plek.balance(account))
+
+    @mcp.tool()
+    def search_places(query: str, near: str, ctx: Context, limit: int = 20) -> dict:
+        """Find local businesses, e.g. query='dentist', near='Phoenix, AZ'.
+
+        Returns name, address, phone, website, rating and review count.
+        Costs $0.002 per place returned. limit is 1-700.
+        """
+        return run(ctx, lambda db, account: plek.places(db, account, query, near, limit))
+
+    @mcp.tool()
+    def get_leads(query: str, near: str, ctx: Context, limit: int = 20, verify: bool = False) -> dict:
+        """Find local businesses plus emails, phones and social links from their websites.
+
+        Costs $0.002 per place, +$0.003 for each place where an email is found,
+        +$0.001 per verified email when verify=true. limit is 1-700.
+        Slower than search_places: each website is visited.
+        """
+        return run(ctx, lambda db, account: plek.leads(db, account, query, near, limit, verify))
+
+    return mcp

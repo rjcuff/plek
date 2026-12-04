@@ -1,0 +1,99 @@
+{
+  "version": "0.1.20230705",
+  "status_code": 20000,
+  "status_message": "Ok.",
+  "time": "3.1 sec.",
+  "cost": 0.002,
+  "tasks_count": 1,
+  "tasks_error": 0,
+  "tasks": [
+    {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "status_code": 20000,
+      "status_message": "Ok.",
+      "time": "3.0 sec.",
+      "cost": 0.002,
+      "result_count": 1,
+      "path": ["v3", "serp", "google", "maps", "live", "advanced"],
+      "data": {"api": "serp", "function": "live", "se": "google", "se_type": "maps", "keyword": "dentist in Phoenix, AZ", "location_code": 2840, "language_code": "en", "depth": 100},
+      "result": [
+        {
+          "keyword": "dentist in Phoenix, AZ",
+          "type": "maps",
+          "se_domain": "google.com",
+          "location_code": 2840,
+          "language_code": "en",
+          "item_types": ["maps_paid_item", "maps_search"],
+          "items_count": 4,
+          "items": [
+            {
+              "type": "maps_paid_item",
+              "rank_group": 1,
+              "rank_absolute": 1,
+              "domain": "ad-dental.example",
+              "title": "Sponsored Dental Group",
+              "url": "https://ad-dental.example/"
+            },
+            {
+              "type": "maps_search",
+              "rank_group": 1,
+              "rank_absolute": 2,
+              "domain": "sunrisedental.example",
+              "title": "Sunrise Family Dental",
+              "url": "https://sunrisedental.example/",
+              "rating": {"rating_type": "Max5", "value": 4.8, "votes_count": 312, "rating_max": null},
+              "address": "100 E Example St, Phoenix, AZ 85004",
+              "address_info": {"borough": null, "address": "100 E Example St", "city": "Phoenix", "zip": "85004", "region": "Arizona", "country_code": "US"},
+              "place_id": "ChIJ_test_sunrise",
+              "phone": "+1 602-555-0101",
+              "category": "Dentist",
+              "additional_categories": ["Cosmetic dentist"],
+              "latitude": 33.4484,
+              "longitude": -112.074,
+              "cid": "111",
+              "is_claimed": true
+            },
+            {
+              "type": "maps_search",
+              "rank_group": 2,
+              "rank_absolute": 3,
+              "domain": null,
+              "title": "Desert Smiles",
+              "url": null,
+              "rating": null,
+              "address": "200 W Sample Ave, Phoenix, AZ 85003",
+              "address_info": {"borough": null, "address": "200 W Sample Ave", "city": "Phoenix", "zip": "85003", "region": "Arizona", "country_code": "US"},
+              "place_id": "ChIJ_test_desert",
+              "phone": null,
+              "category": "Dentist",
+              "additional_categories": null,
+              "latitude": 33.45,
+              "longitude": -112.08,
+              "cid": "222",
+              "is_claimed": false
+            },
+            {
+              "type": "maps_search",
+              "rank_group": 3,
+              "rank_absolute": 4,
+              "domain": "sunrisedental.example",
+              "title": "Sunrise Family Dental",
+              "url": "https://sunrisedental.example/",
+              "rating": {"rating_type": "Max5", "value": 4.8, "votes_count": 312, "rating_max": null},
+              "address": "100 E Example St, Phoenix, AZ 85004",
+              "address_info": {"borough": null, "address": "100 E Example St", "city": "Phoenix", "zip": "85004", "region": "Arizona", "country_code": "US"},
+              "place_id": "ChIJ_test_sunrise",
+              "phone": "+1 602-555-0101",
+              "category": "Dentist",
+              "additional_categories": ["Cosmetic dentist"],
+              "latitude": 33.4484,
+              "longitude": -112.074,
+              "cid": "111",
+              "is_claimed": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+---
+name: plek
+description: Find local businesses (Google Maps data) and their emails, phones and social links, paid per result. Use for local lead lists, competitor maps, and "find every <kind of business> in <place>" tasks.
+---
+
+# plek: local business data
+
+## Core loop
+
+1. Search: `plek search "dentist" --near "Phoenix, AZ" --limit 20`
+   Gives name, phone, website, rating and review count. $0.002 per place.
+2. Leads: `plek leads "dentist" --near "Phoenix, AZ" --limit 100 --csv leads.csv`
+   Adds emails, phones and social links found on each business's website.
+   $0.002 per place, +$0.003 per place where an email is found.
+3. Verified leads: add `--verify` to check the best email of each lead. +$0.001 per email.
+4. Balance: `plek balance` (free)
+
+Add `--json` to any command for machine-readable output.
+
+## Cost reporting
+
+Every paid command prints a line like `cost $0.0040 · balance $0.9960` to stderr.
+Tell the human what each call cost. Worst case for a call is
+limit × $0.006 (leads with --verify). Do the maths before big pulls.
+
+## Rules
+
+- Ask the human before any single call that could cost more than $5, or before going
+  past a budget they gave you. A loop of small calls counts as one big call.
+- Start small (`--limit 20`) to check the results look right, then scale up.
+- Never ask for, print or store provider keys. plek adds them on the server.
+- If plek says the balance is too low, show the human the top-up link and stop.
+  Don't retry.
+- If the data provider failed, the human wasn't charged. Retry once later, then report.
+- Emails are found on public business websites. Treat them as unverified unless
+  `--verify` marked them `valid`. `catch_all` means the mail server accepts
+  everything, so the address may or may not exist.
+- Business-to-business use only. Follow anti-spam law (CAN-SPAM in the US): no
+  consumer lists, honest subject lines, a working unsubscribe.
+
+## Good recipes
+
+- Local leads: `plek leads "<niche>" --near "<city>" --verify --csv leads.csv`, then
+  write a one-line personal opener per business from its name, rating and website.
+- Competitor map: `plek search "<niche>" --near "<area>" --limit 100 --json`, then
+  compare ratings and review counts and list who has no website.
+- No-website finder: search a niche and keep the places with an empty `website`.
+  These are prospects for web designers.

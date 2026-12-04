@@ -1,0 +1,35 @@
+[project]
+name = "plek"
+version = "0.1.0"
+description = "One key for local business data, built for AI agents."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "httpx>=0.28",
+    "mcp>=2.3",
+    # opentelemetry-api 1.46 renamed its logs API and breaks FastAPI 0.165's
+    # built-in telemetry (TypeError in get_logger). Drop this pin once fixed.
+    "opentelemetry-api<1.46",
+    "sqlmodel>=0.0.22",
+    "uvicorn>=0.30",
+]
+
+[project.scripts]
+plek = "plek.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+plek = ["agent_docs/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,125 @@
+"""The HTTP app: REST API, the MCP server at /mcp, and the agent setup files.
+
+Every request carries an `X-Plek-Token` header. Every paid response carries
+`X-Plek-Cost-Micro` so agents can report what each call cost.
+"""
+
+import contextlib
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, Header, Query, Request
+from fastapi.responses import JSONResponse, PlainTextResponse
+from sqlmodel import Session
+
+from plek import billing
+from plek.config import Settings, load_settings
+from plek.db import create_tables, make_engine
+from plek.mcp_server import build_mcp
+from plek.models import Account
+from plek.service import MAX_LIMIT, Plek, PlekError
+from plek.sources.dataforseo import DataForSEO
+from plek.sources.millionverifier import MillionVerifier
+
+AGENT_DOCS = Path(__file__).parent / "agent_docs"
+
+
+def default_enricher():
+    import httpx
+
+    from plek.enrich import enrich_many
+
+    client = httpx.Client(timeout=10, follow_redirects=True)
+    return lambda urls: enrich_many(urls, client)
+
+
+def create_app(settings: Settings | None = None, engine=None, places_source=None, enricher=None, verifier=None) -> FastAPI:
+    """Build the app. Tests pass their own engine and fake providers."""
+    settings = settings or load_settings()
+    engine = engine or make_engine(settings.database_url)
+    create_tables(engine)
+    plek = Plek(
+        settings=settings,
+        places_source=places_source or DataForSEO(settings.dataforseo_login, settings.dataforseo_password),
+        enricher=enricher or default_enricher(),
+        verifier=verifier or MillionVerifier(settings.millionverifier_key),
+    )
+
+    mcp = build_mcp(plek, engine)
+    mcp_app = mcp.streamable_http_app(streamable_http_path="/", stateless_http=True, json_response=True, host="0.0.0.0")
+
+    @contextlib.asynccontextmanager
+    async def lifespan(app: FastAPI):
+        # The MCP server needs its session manager running for the app's lifetime.
+        async with mcp.session_manager.run():
+            yield
+
+    app = FastAPI(title="plek", summary="One key for local business data, built for AI agents.", lifespan=lifespan)
+    app.mount("/mcp", mcp_app)
+
+    @app.exception_handler(PlekError)
+    def handle_plek_error(request: Request, error: PlekError):
+        return JSONResponse(status_code=error.status, content=error.body)
+
+    def get_db():
+        with Session(engine) as db:
+            yield db
+
+    def get_account(db: Session = Depends(get_db), x_plek_token: str = Header(default="")) -> Account:
+        account = billing.account_for_key(db, x_plek_token)
+        if account is None:
+            raise PlekError(401, "invalid_token", hint="Send your key in the X-Plek-Token header.")
+        return account
+
+    def paid(result: dict) -> JSONResponse:
+        return JSONResponse(content=result, headers={"X-Plek-Cost-Micro": str(result["cost_micro"])})
+
+    # --- agent setup files (llms.txt, skill.md, install.sh) ---------------
+
+    def agent_doc(name: str, media_type: str = "text/plain") -> PlainTextResponse:
+        text = (AGENT_DOCS / name).read_text().replace("{PUBLIC_URL}", settings.public_url)
+        return PlainTextResponse(text, media_type=f"{media_type}; charset=utf-8")
+
+    @app.get("/llms.txt", include_in_schema=False)
+    def llms_txt():
+        return agent_doc("llms.txt")
+
+    @app.get("/skill.md", include_in_schema=False)
+    def skill_md():
+        return agent_doc("skill.md", "text/markdown")
+
+    @app.get("/install.sh", include_in_schema=False)
+    def install_sh():
+        return agent_doc("install.sh", "text/x-shellscript")
+
+    # --- API ---------------------------------------------------------------
+
+    @app.get("/health")
+    def health():
+        return {"ok": True}
+
+    @app.get("/v1/balance")
+    def balance(account: Account = Depends(get_account)):
+        return plek.balance(account)
+
+    @app.get("/v1/places")
+    def places(
+        q: str = Query(min_length=1, max_length=200, description="What to look for, e.g. 'dentist'"),
+        near: str = Query(min_length=1, max_length=200, description="Where, e.g. 'Phoenix, AZ'"),
+        limit: int = Query(default=100, ge=1, le=MAX_LIMIT),
+        db: Session = Depends(get_db),
+        account: Account = Depends(get_account),
+    ):
+        return paid(plek.places(db, account, q, near, limit))
+
+    @app.get("/v1/leads")
+    def leads(
+        q: str = Query(min_length=1, max_length=200),
+        near: str = Query(min_length=1, max_length=200),
+        limit: int = Query(default=50, ge=1, le=MAX_LIMIT),
+        verify: bool = Query(default=False, description="Verify the best email of each lead"),
+        db: Session = Depends(get_db),
+        account: Account = Depends(get_account),
+    ):
+        return paid(plek.leads(db, account, q, near, limit, verify))
+
+    return app

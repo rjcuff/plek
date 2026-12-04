@@ -1,0 +1,36 @@
+# plek
+
+> plek gives AI agents local business data with one key: businesses from Google Maps
+> plus their emails, phones and social links, paid per result. "plek" is Dutch for "place".
+
+If a human pasted "set up plek - {PUBLIC_URL}/llms.txt", follow these steps.
+
+## 1. Pick your setup
+
+- Hosted assistant with connectors (claude.ai, ChatGPT): MCP connectors with a custom
+  header are not available there yet. Tell the human to use a coding agent
+  (Claude Code, Codex, Cursor) for now, and stop.
+- Coding agent with a shell (Claude Code, Codex, Cursor, opencode):
+  1. Install the CLI: `curl -fsSL {PUBLIC_URL}/install.sh | sh`
+  2. Ask the human for their plek key (it starts with `plek_`). They get one at {PUBLIC_URL}.
+     Then run `plek login` and let the human paste the key when it prompts.
+     Never print the key back, and never write it into project files.
+  3. Check it works: `plek balance`
+- Agent that speaks MCP over HTTP: add `{PUBLIC_URL}/mcp/` with the header
+  `X-Plek-Token: <key>`. Tools: `search_places`, `get_leads`, `balance`.
+- Sandboxed agent that can't reach {PUBLIC_URL}: tell the human and stop. Don't retry other hosts.
+
+## 2. Read the skill
+
+Read {PUBLIC_URL}/skill.md before your first real call. It has the commands, prices and rules.
+
+## 3. Tell the human it's ready
+
+Say: "plek is set up. I can now find local businesses and their contact details, for example
+'dentists in Phoenix, AZ with emails'. Your balance is $X."
+
+## Links
+
+- Skill (commands, prices, rules): {PUBLIC_URL}/skill.md
+- API reference (OpenAPI): {PUBLIC_URL}/docs
+- MCP endpoint: {PUBLIC_URL}/mcp/

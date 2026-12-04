@@ -1,0 +1,275 @@
+"""The `plek` command: a thin client of the HTTP API in api.py.
+
+Agents run it from a shell, so it keeps stdout for the data (a table, JSON or
+nothing when writing CSV) and puts the money line on stderr, where an agent
+can read what each call cost without it mixing into the results.
+"""
+
+import argparse
+import csv
+import getpass
+import json
+import os
+import sys
+from importlib.metadata import version
+from pathlib import Path
+
+import httpx
+
+DEFAULT_API_URL = "https://plek.to"
+TOKEN_HEADER = "X-Plek-Token"
+MICRO = 1_000_000
+
+SEARCH_CSV_COLUMNS = [
+    "name", "phone", "website", "address", "city", "region", "postal_code",
+    "category", "rating", "review_count", "latitude", "longitude", "google_place_id",
+]
+LEADS_CSV_COLUMNS = [
+    "name", "phone", "website", "email", "all_emails", "address", "city", "region",
+    "postal_code", "rating", "review_count", "facebook", "instagram", "linkedin",
+    "google_place_id",
+]
+
+
+class CliError(Exception):
+    """A message for the user and the exit code to leave with."""
+
+    def __init__(self, message: str, code: int = 1):
+        super().__init__(message)
+        self.code = code
+
+
+# --- settings -------------------------------------------------------------
+
+
+def config_path() -> Path:
+    config_dir = os.environ.get("PLEK_CONFIG_DIR") or Path.home() / ".config" / "plek"
+    return Path(config_dir) / "config.json"
+
+
+def read_config() -> dict:
+    try:
+        return json.loads(config_path().read_text())
+    except FileNotFoundError:
+        return {}
+
+
+def save_config(api_url: str, token: str) -> None:
+    path = config_path()
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    # Create the file as 0600 from the start so the token is never readable by
+    # others, even for a moment. chmod as well in case the file already existed.
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump({"api_url": api_url, "token": token}, f, indent=2)
+    os.chmod(path, 0o600)
+
+
+def resolve_settings() -> tuple[str, str | None]:
+    """(api_url, token): environment first, then the config file, then defaults."""
+    config = read_config()
+    api_url = os.environ.get("PLEK_API_URL") or config.get("api_url") or DEFAULT_API_URL
+    token = os.environ.get("PLEK_TOKEN") or config.get("token")
+    return api_url, token
+
+
+def make_client(api_url: str, token: str | None) -> httpx.Client:
+    headers = {TOKEN_HEADER: token} if token else {}
+    # Lead lookups visit websites and verify emails, so allow slow responses.
+    return httpx.Client(base_url=api_url, headers=headers, timeout=120)
+
+
+# --- talking to the API ---------------------------------------------------
+
+
+def usd(micro: int, places: int = 2) -> str:
+    return f"${micro / MICRO:.{places}f}"
+
+
+def call(client: httpx.Client, path: str, params: dict | None = None, headers: dict | None = None) -> dict:
+    """GET an API path and return its JSON, or raise CliError with a plain message."""
+    try:
+        response = client.get(path, params=params, headers=headers)
+    except httpx.TransportError as error:
+        raise CliError(f"Could not reach {client.base_url}: {error}", 3)
+
+    if response.is_success:
+        return response.json()
+
+    try:
+        body = response.json()
+    except ValueError:
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+
+    if response.status_code == 401:
+        raise CliError("Your key was rejected. Run: plek login", 1)
+    if response.status_code == 402:
+        needed = usd(body.get("needed_micro", 0), 4)
+        left = usd(body.get("balance_micro", 0), 4)
+        raise CliError(f"Balance too low ({needed} needed, {left} left). Top up: {body.get('topup_url', '')}", 2)
+    if response.status_code == 502:
+        raise CliError("The data provider failed; you were not charged.", 3)
+    if response.status_code == 422:
+        raise CliError(f"The API rejected the request: {body.get('detail', response.text)}", 1)
+    raise CliError(f"Unexpected response from the API ({response.status_code}): {response.text[:200]}", 1)
+
+
+def print_cost(result: dict) -> None:
+    # Agents look for this exact line to report spend, so keep its format stable.
+    cost = usd(result.get("cost_micro", 0), 4)
+    balance = usd(result.get("balance_micro", 0), 4)
+    print(f"cost {cost} · balance {balance}", file=sys.stderr)
+
+
+# --- output ---------------------------------------------------------------
+
+
+def cell(value, width: int) -> str:
+    text = "" if value is None else str(value)
+    if len(text) > width:
+        text = text[: width - 1] + "…"
+    return text.ljust(width)
+
+
+def print_table(places: list[dict]) -> None:
+    columns = [("name", "name", 32), ("phone", "phone", 16), ("website", "website", 32),
+               ("rating", "rating", 6), ("reviews", "review_count", 7)]
+    print("  ".join(cell(title, width) for title, _, width in columns).rstrip())
+    for place in places:
+        print("  ".join(cell(place.get(key), width) for _, key, width in columns).rstrip())
+
+
+def write_csv(path: str, columns: list[str], rows: list[dict]) -> None:
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Saved {len(rows)} rows to {path}")
+
+
+def all_emails(place: dict) -> list[str]:
+    """Every email for a lead, plain and verified, without repeats, in order."""
+    found = list(place.get("emails") or [])
+    found += [entry.get("email") for entry in place.get("verified_emails") or [] if entry.get("email")]
+    return list(dict.fromkeys(found))
+
+
+def best_email(place: dict) -> str:
+    # A verified "valid" address beats an unchecked one; otherwise take the first.
+    for entry in place.get("verified_emails") or []:
+        if entry.get("status") == "valid" and entry.get("email"):
+            return entry["email"]
+    emails = all_emails(place)
+    return emails[0] if emails else ""
+
+
+def lead_row(place: dict) -> dict:
+    socials = place.get("socials") or {}
+    return {
+        **place,
+        "email": best_email(place),
+        "all_emails": "; ".join(all_emails(place)),
+        "facebook": socials.get("facebook", ""),
+        "instagram": socials.get("instagram", ""),
+        "linkedin": socials.get("linkedin", ""),
+    }
+
+
+def show_results(args, result: dict, csv_columns: list[str], to_row=dict) -> None:
+    places = result.get("places") or []
+    if args.json:
+        print(json.dumps(result, indent=2))
+    elif args.csv:
+        write_csv(args.csv, csv_columns, [to_row(place) for place in places])
+    else:
+        print_table(places)
+    print_cost(result)
+
+
+# --- commands -------------------------------------------------------------
+
+
+def cmd_login(args, client: httpx.Client | None) -> None:
+    # Browser login (open plek.to, approve, token comes back) comes later.
+    # For now the user pastes a key from `plek.admin create-account`.
+    api_url = args.api_url or resolve_settings()[0]
+    token = args.token or getpass.getpass("plek API key: ").strip()
+    if not token:
+        raise CliError("No key given.", 1)
+    client = client or make_client(api_url, token)
+    # Send the new key explicitly: an existing client may carry an old one.
+    result = call(client, "/v1/balance", headers={TOKEN_HEADER: token})
+    save_config(api_url, token)
+    print(f"Logged in. Balance {usd(result['balance_micro'])}")
+
+
+def cmd_balance(args, client: httpx.Client) -> None:
+    result = call(client, "/v1/balance")
+    print(f"Balance {usd(result['balance_micro'])}")
+
+
+def cmd_search(args, client: httpx.Client) -> None:
+    params = {"q": args.query, "near": args.near, "limit": args.limit}
+    result = call(client, "/v1/places", params)
+    show_results(args, result, SEARCH_CSV_COLUMNS)
+
+
+def cmd_leads(args, client: httpx.Client) -> None:
+    params = {"q": args.query, "near": args.near, "limit": args.limit,
+              "verify": "true" if args.verify else "false"}
+    result = call(client, "/v1/leads", params)
+    show_results(args, result, LEADS_CSV_COLUMNS, lead_row)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="plek", description="Local business data for AI agents.")
+    parser.add_argument("--version", action="version", version=f"plek {version('plek')}")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    login = commands.add_parser("login", help="save your API key")
+    login.add_argument("--token", help="API key (plek_...); asked for if left out")
+    login.add_argument("--api-url", help=f"API address (default {DEFAULT_API_URL})")
+    login.set_defaults(run=cmd_login)
+
+    balance = commands.add_parser("balance", help="show your balance")
+    balance.set_defaults(run=cmd_balance)
+
+    for name, run, limit, help_text in [
+        ("search", cmd_search, 20, "find businesses"),
+        ("leads", cmd_leads, 50, "find businesses with emails and social links"),
+    ]:
+        sub = commands.add_parser(name, help=help_text)
+        sub.add_argument("query", help="what to look for, e.g. 'dentist'")
+        sub.add_argument("--near", required=True, help="where, e.g. 'Phoenix, AZ'")
+        sub.add_argument("--limit", type=int, default=limit, help=f"most results (default {limit})")
+        if name == "leads":
+            sub.add_argument("--verify", action="store_true", help="check that emails can receive mail")
+        output = sub.add_mutually_exclusive_group()
+        output.add_argument("--json", action="store_true", help="print the full JSON response")
+        output.add_argument("--csv", metavar="FILE", help="write results to a CSV file")
+        sub.set_defaults(run=run)
+
+    return parser
+
+
+def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> int:
+    """Run the CLI. Tests pass `client` (an httpx.Client on a MockTransport)."""
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "login":
+            cmd_login(args, client)
+        else:
+            api_url, token = resolve_settings()
+            if not token:
+                raise CliError("Not logged in. Run: plek login", 1)
+            args.run(args, client or make_client(api_url, token))
+    except CliError as error:
+        print(error, file=sys.stderr)
+        return error.code
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
