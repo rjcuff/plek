@@ -69,3 +69,23 @@ def test_mcp_leads_job_tools(engine):
         assert done["status"] == "done"
         assert done["result"]["with_email"] == 1
         assert call_tool(client, headers, "get_job", {"job_id": "job_nope"}) == {"error": "job_not_found"}
+
+
+def test_mcp_topup_tool(engine):
+    from fastapi.testclient import TestClient
+
+    from plek import billing
+    from plek.api import create_app
+    from sqlmodel import Session
+    from test_accounts import PAYMENTS, FakeCheckout
+    from test_api import NoVerifier, no_websites
+
+    with Session(engine) as db:
+        key = billing.create_api_key(db, billing.create_account(db, "ann@agency.com", 0))
+    app = create_app(PAYMENTS, engine=engine, places_source=FakeSource(), enricher=no_websites,
+                     verifier=NoVerifier(), open_source=None, checkout=FakeCheckout())
+    headers = {"X-Plek-Token": key}
+    with TestClient(app) as client:
+        initialize(client, headers)
+        assert call_tool(client, headers, "topup", {"amount_usd": 25}) == {"url": "https://checkout.stripe.test/s/1", "amount_usd": 25}
+        assert call_tool(client, headers, "topup", {"amount_usd": 1})["error"] == "invalid_amount"

@@ -17,10 +17,12 @@ INSTRUCTIONS = """plek finds local businesses (Google Maps data) and their conta
 Prices: places $0.002 each from source="google" (live Google Maps) or $0.0005 from source="open" (open data);
 leads add $0.003 when an email is found and $0.001 per verified email.
 Every result includes cost_micro (1 USD = 1,000,000 micro): tell the user what each call cost.
-Ask the user before any call that could cost more than $5. Business (B2B) use only."""
+Ask the user before any call that could cost more than $5. Business (B2B) use only.
+If the balance runs out, call topup and give the human the link to pay."""
 
 
-def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background) -> MCPServer:
+def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background, make_topup=None) -> MCPServer:
+    """`make_topup(account, amount_usd)` returns a Stripe Checkout link; see accounts.start_topup."""
     mcp = MCPServer(name="plek", instructions=INSTRUCTIONS)
 
     def account_and_db(ctx: Context):
@@ -99,5 +101,13 @@ def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background) -> MCPServe
             return jobs.job_view(job)
 
         return run(ctx, view)
+
+    @mcp.tool()
+    def topup(amount_usd: int, ctx: Context) -> dict:
+        """Get a Stripe payment link that adds amount_usd ($5 to $1,000) to the balance.
+        Give the link to the human; the credit appears a few seconds after they pay."""
+        if make_topup is None:
+            return {"error": "payments_unavailable"}
+        return run(ctx, lambda db, account: make_topup(account, amount_usd))
 
     return mcp

@@ -12,6 +12,7 @@ import json
 import os
 import sys
 import time
+import webbrowser
 from importlib.metadata import version
 from pathlib import Path
 
@@ -91,10 +92,10 @@ def usd(micro: int, places: int = 2) -> str:
     return f"${micro / MICRO:.{places}f}"
 
 
-def call(client: httpx.Client, path: str, params: dict | None = None, headers: dict | None = None, method: str = "GET") -> dict:
+def call(client: httpx.Client, path: str, params: dict | None = None, headers: dict | None = None, method: str = "GET", body: dict | None = None) -> dict:
     """Call an API path and return its JSON, or raise CliError with a plain message."""
     try:
-        response = client.request(method, path, params=params, headers=headers)
+        response = client.request(method, path, params=params, headers=headers, json=body)
     except httpx.TransportError as error:
         raise CliError(f"Could not reach {client.base_url}: {error}", 3)
 
@@ -102,22 +103,24 @@ def call(client: httpx.Client, path: str, params: dict | None = None, headers: d
         return response.json()
 
     try:
-        body = response.json()
+        error = response.json()
     except ValueError:
-        body = {}
-    if not isinstance(body, dict):
-        body = {}
+        error = {}
+    if not isinstance(error, dict):
+        error = {}
 
     if response.status_code == 401:
         raise CliError("Your key was rejected. Run: plek login", 1)
     if response.status_code == 402:
-        needed = usd(body.get("needed_micro", 0), 4)
-        left = usd(body.get("balance_micro", 0), 4)
-        raise CliError(f"Balance too low ({needed} needed, {left} left). Top up: {body.get('topup_url', '')}", 2)
+        needed = usd(error.get("needed_micro", 0), 4)
+        left = usd(error.get("balance_micro", 0), 4)
+        raise CliError(f"Balance too low ({needed} needed, {left} left). Add credit: plek topup 20", 2)
     if response.status_code == 502:
         raise CliError("The data provider failed; you were not charged.", 3)
+    if response.status_code in (422, 429, 503) and error.get("hint"):
+        raise CliError(error["hint"], 1)
     if response.status_code == 422:
-        raise CliError(f"The API rejected the request: {body.get('detail', response.text)}", 1)
+        raise CliError(f"The API rejected the request: {error.get('detail', error.get('error', response.text))}", 1)
     raise CliError(f"Unexpected response from the API ({response.status_code}): {response.text[:200]}", 1)
 
 
@@ -196,9 +199,22 @@ def show_results(args, result: dict, csv_columns: list[str], to_row=dict) -> Non
 # --- commands -------------------------------------------------------------
 
 
+def cmd_signup(args, client: httpx.Client | None) -> None:
+    api_url = args.api_url or resolve_settings()[0]
+    client = client or make_client(api_url, None)
+    result = call(client, "/v1/signup", method="POST", body={"email": args.email})
+    print(f"Your API key is on its way to {result['sent_to']}. Then run: plek login")
+
+
+def cmd_topup(args, client: httpx.Client) -> None:
+    result = call(client, "/v1/topup", method="POST", body={"amount_usd": args.amount})
+    print(f"Pay here to add ${result['amount_usd']}: {result['url']}")
+    if sys.stdout.isatty() and not args.no_browser:
+        webbrowser.open(result["url"])
+
+
 def cmd_login(args, client: httpx.Client | None) -> None:
-    # Browser login (open plek.to, approve, token comes back) comes later.
-    # For now the user pastes a key from `plek.admin create-account`.
+    # The key comes by email after `plek signup` (or the sign-up form on the website).
     api_url = args.api_url or resolve_settings()[0]
     token = args.token or getpass.getpass("plek API key: ").strip()
     if not token:
@@ -251,6 +267,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"plek {version('plek')}")
     commands = parser.add_subparsers(dest="command", required=True)
 
+    signup = commands.add_parser("signup", help="get an API key by email ($1 free credit)")
+    signup.add_argument("email")
+    signup.add_argument("--api-url", help=f"API address (default {DEFAULT_API_URL})")
+    signup.set_defaults(run=cmd_signup)
+
+    topup = commands.add_parser("topup", help="add credit with a card (opens a Stripe page)")
+    topup.add_argument("amount", type=int, help="US dollars, 5 to 1000")
+    topup.add_argument("--no-browser", action="store_true", help="only print the payment link")
+    topup.set_defaults(run=cmd_topup)
+
     login = commands.add_parser("login", help="save your API key")
     login.add_argument("--token", help="API key (plek_...); asked for if left out")
     login.add_argument("--api-url", help=f"API address (default {DEFAULT_API_URL})")
@@ -283,8 +309,8 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None) -> i
     """Run the CLI. Tests pass `client` (an httpx.Client on a MockTransport)."""
     args = build_parser().parse_args(argv)
     try:
-        if args.command == "login":
-            cmd_login(args, client)
+        if args.command in ("login", "signup"):
+            args.run(args, client)
         else:
             api_url, token = resolve_settings()
             if not token:

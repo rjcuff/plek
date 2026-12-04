@@ -1,14 +1,12 @@
-"""Website plumbing: catalog JSON, waitlist, and serving the Next.js build."""
+"""Website plumbing: catalog JSON and serving the Next.js build."""
 
 import json
 from pathlib import Path
 
-from sqlmodel import Session, select
 
 from plek.api import create_app
 from plek.catalog import catalog_json, per_1k
 from plek.config import Settings
-from plek.models import WaitlistEntry
 from test_api import FakeSource, make_client
 from fastapi.testclient import TestClient
 
@@ -36,16 +34,6 @@ def test_website_catalog_file_is_current():
     """web/lib/catalog.json feeds the website. Re-run scripts/export_catalog.py if this fails."""
     saved = json.loads((ROOT / "web" / "lib" / "catalog.json").read_text())
     assert saved == catalog_json(Settings())
-
-
-def test_waitlist_saves_once_and_rejects_bad_email(engine):
-    client, _ = make_client(engine, FakeSource())
-    assert client.post("/waitlist", json={"email": "Ann@Agency.com", "use_case": "roofers"}).json() == {"ok": True}
-    assert client.post("/waitlist", json={"email": "ann@agency.com"}).json() == {"ok": True}  # duplicate, same answer
-    assert client.post("/waitlist", json={"email": "not-an-email"}).status_code == 422
-    with Session(engine) as db:
-        entries = db.exec(select(WaitlistEntry)).all()
-    assert [(e.email, e.use_case) for e in entries] == [("ann@agency.com", "roofers")]
 
 
 def build_app(engine, web_dir):

@@ -61,10 +61,12 @@ class Job(SQLModel, table=True):
     finished_at: datetime | None = None
 
 
-class WaitlistEntry(SQLModel, table=True):
-    """Someone who asked for access before sign-up and Stripe exist."""
+class Payment(SQLModel, table=True):
+    """A Stripe top-up that was paid. The session id is unique, so a webhook
+    Stripe sends twice can only add the credit once."""
 
     id: int | None = Field(default=None, primary_key=True)
-    email: str = Field(index=True, unique=True)
-    use_case: str = ""  # what they want to build, in their words
+    account_id: int = Field(foreign_key="account.id", index=True)
+    stripe_session_id: str = Field(index=True, unique=True)
+    amount_micro: int
     created_at: datetime = Field(default_factory=utcnow)

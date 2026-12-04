@@ -216,7 +216,7 @@ def test_leads_without_verify_sends_false(monkeypatch):
             {"error": "insufficient_balance", "balance_micro": 10_000, "needed_micro": 40_000,
              "topup_url": "https://plek.to/topup"},
             2,
-            "Balance too low ($0.0400 needed, $0.0100 left). Top up: https://plek.to/topup",
+            "Balance too low ($0.0400 needed, $0.0100 left). Add credit: plek topup 20",
         ),
         (502, {"error": "upstream_failed", "detail": "down"}, 3, "The data provider failed; you were not charged."),
     ],
@@ -318,3 +318,36 @@ def test_failed_job_message(tmp_path, monkeypatch, capsys):
     code = cli.main(["leads", "dentist", "--near", "Phoenix", "--limit", "100"], client=client)
     assert code == 3
     assert "refunded" in capsys.readouterr().err
+
+
+def test_signup_posts_email_without_needing_a_key(capsys):
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, json={"ok": True, "sent_to": "ann@agency.com"})
+
+    assert cli.main(["signup", "ann@agency.com"], client=fake_api(handler, token="")) == 0
+    assert seen[0].url.path == "/v1/signup"
+    assert json.loads(seen[0].content) == {"email": "ann@agency.com"}
+    assert "on its way to ann@agency.com" in capsys.readouterr().out
+
+
+def test_topup_prints_the_payment_link(monkeypatch, capsys):
+    monkeypatch.setenv("PLEK_TOKEN", "plek_test")
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, json={"url": "https://checkout.stripe.test/s/1", "amount_usd": 20})
+
+    assert cli.main(["topup", "20", "--no-browser"], client=fake_api(handler)) == 0
+    assert json.loads(seen[0].content) == {"amount_usd": 20}
+    assert "Pay here to add $20: https://checkout.stripe.test/s/1" in capsys.readouterr().out
+
+
+def test_topup_shows_the_server_hint(monkeypatch, capsys):
+    monkeypatch.setenv("PLEK_TOKEN", "plek_test")
+    handler = reply(422, {"error": "invalid_amount", "hint": "Top up between $5 and $1000."})
+    assert cli.main(["topup", "2", "--no-browser"], client=fake_api(handler)) == 1
+    assert "Top up between $5 and $1000." in capsys.readouterr().err

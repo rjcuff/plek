@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlmodel import Session
 
 from plek import billing
+from plek.accounts import Resend, StripeCheckout, accounts_router, start_topup
 from plek.config import Settings, load_settings
 from plek.db import create_tables, make_engine
 from plek import jobs
@@ -43,8 +44,18 @@ def default_open_source(settings: Settings):
         return None
 
 
-def create_app(settings: Settings | None = None, engine=None, places_source=None, enricher=None, verifier=None, open_source=..., job_runner=None) -> FastAPI:
-    """Build the app. Tests pass their own engine, fake providers and a job runner that runs at once."""
+def create_app(
+    settings: Settings | None = None,
+    engine=None,
+    places_source=None,
+    enricher=None,
+    verifier=None,
+    open_source=...,
+    job_runner=None,
+    mailer=None,
+    checkout=None,
+) -> FastAPI:
+    """Build the app. Tests pass their own engine, fake providers, a fake mailer and Stripe, and a job runner that runs at once."""
     settings = settings or load_settings()
     engine = engine or make_engine(settings.database_url)
     create_tables(engine)
@@ -58,7 +69,8 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
     )
 
     job_runner = job_runner or jobs.run_in_background
-    mcp = build_mcp(plek, engine, job_runner)
+    checkout = checkout or StripeCheckout(settings.stripe_secret_key)
+    mcp = build_mcp(plek, engine, job_runner, make_topup=lambda account, amount: start_topup(settings, checkout, account, amount))
     mcp_app = mcp.streamable_http_app(streamable_http_path="/", stateless_http=True, json_response=True, host="0.0.0.0")
 
     @contextlib.asynccontextmanager
@@ -70,6 +82,14 @@ def create_app(settings: Settings | None = None, engine=None, places_source=None
     app = FastAPI(title="plek", summary="One key for local business data, built for AI agents.", lifespan=lifespan)
     app.mount("/mcp", mcp_app)
     app.include_router(site_router(settings, engine))
+    app.include_router(
+        accounts_router(
+            settings,
+            engine,
+            mailer or Resend(settings.resend_api_key, settings.email_from),
+            checkout,
+        )
+    )
 
     @app.exception_handler(PlekError)
     def handle_plek_error(request: Request, error: PlekError):
