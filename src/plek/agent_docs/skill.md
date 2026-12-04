@@ -1,6 +1,23 @@
 ---
 name: plek
-description: Find local businesses (Google Maps data) and their emails, phones and social links, paid per result. Use for local lead lists, competitor maps, and "find every <kind of business> in <place>" tasks.
+description: Find local businesses (Google Maps and open map data) and their emails, phones and social links, paid per result. Use for local lead lists, competitor maps, and "find every <kind of business> in <place>" tasks.
+version: 0.1.0
+metadata:
+  openclaw:
+    emoji: "📍"
+    homepage: {PUBLIC_URL}
+    primaryEnv: PLEK_TOKEN
+    requires:
+      bins:
+        - plek
+    envVars:
+      - name: PLEK_TOKEN
+        required: false
+        description: Your plek API key (plek_...). Not needed after `plek login`.
+    install:
+      - kind: uv
+        package: plek
+        bins: [plek]
 ---
 
 # plek: local business data
@@ -16,7 +33,7 @@ description: Find local businesses (Google Maps data) and their emails, phones a
    prints dots. The worst-case cost is reserved first and the unused part refunded.
    Over MCP: `start_leads_job`, then `get_job` every 10-20 seconds.
 3. Verified leads: add `--verify` to check the best email of each lead. +$0.001 per email.
-4. Balance: `plek balance` (free)
+4. Balance: `plek balance` (free). Add credit: `plek topup 20` prints a Stripe link for the human.
 
 Add `--json` to any command for machine-readable output.
 
@@ -41,8 +58,8 @@ limit × $0.006 (google leads with --verify), or limit × $0.0045 with --source 
   past a budget they gave you. A loop of small calls counts as one big call.
 - Start small (`--limit 20`) to check the results look right, then scale up.
 - Never ask for, print or store provider keys. plek adds them on the server.
-- If plek says the balance is too low, show the human the top-up link and stop.
-  Don't retry.
+- If plek says the balance is too low, run `plek topup 20` (or the amount the human
+  wants) and give them the payment link. Then stop until they say they paid.
 - If the data provider failed, the human wasn't charged. Retry once later, then report.
 - Emails are found on public business websites. Treat them as unverified unless
   `--verify` marked them `valid`. `catch_all` means the mail server accepts

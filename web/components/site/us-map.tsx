@@ -12,7 +12,7 @@ const GLOW = 70; // dots within this many units of the city turn orange
 // Other cities that blink now and then, so the map feels alive.
 const PINGS: [City, number][] = [
   ["seattle", 0], ["chicago", 1.3], ["nyc", 0.6], ["denver", 2.1], ["atlanta", 1.7],
-  ["la", 2.6], ["boston", 3.1], ["minneapolis", 0.9], ["nashville", 2.4], ["slc", 3.4],
+  ["la", 2.6], ["boston", 3.1], ["minneapolis", 0.9], ["nashville", 2.4], ["slc", 3.4], ["sf", 1.1],
 ];
 
 export function UsMap({ city, className }: { city: City; className?: string }) {

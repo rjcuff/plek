@@ -48,6 +48,15 @@ const JOBS: { role: string; agent: string; logo: string; city: City; task: strin
     steps: ["list cafes in Tampa", "group them by zip code", "find zips with none", "rank the gaps"],
     command: 'plek search "cafe" --near "Tampa, FL"',
   },
+  {
+    role: "sales assistant",
+    agent: "OpenClaw",
+    city: "miami",
+    logo: "openclaw",
+    task: "prospecting from chat",
+    steps: ["find med spas in Miami", "read their websites", "check who books online", "send the shortlist"],
+    command: 'plek leads "med spa" --near "Miami, FL"',
+  },
 ];
 const STEP_MS = 900;
 const TICKS_PER_JOB = 4 + 4; // four steps, then a pause to read them
@@ -72,7 +81,10 @@ const AGENTS = [
   { name: "ChatGPT", logo: "chatgpt" },
   { name: "Cursor", logo: "cursor" },
   { name: "Grok", logo: "grok" },
+  { name: "OpenClaw", logo: "openclaw" },
 ];
+// Logos in color look right on dark too; the black ones have a white file for dark.
+const COLOR_LOGOS = new Set(["claude", "openclaw"]);
 
 /** The agents plek works with, as their logos. On dark, the black logos switch to their white files. */
 export function AgentLogos({ dark = false }: { dark?: boolean }) {
@@ -88,7 +100,7 @@ export function AgentLogos({ dark = false }: { dark?: boolean }) {
           )}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/logos/${dark && logo !== "claude" ? `${logo}-white` : logo}.svg`} alt={name} className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+          <img src={`/logos/${dark && !COLOR_LOGOS.has(logo) ? `${logo}-white` : logo}.svg`} alt={name} className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
         </span>
       ))}
     </span>

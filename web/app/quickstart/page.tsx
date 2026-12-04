@@ -7,9 +7,11 @@ import { PUBLIC_URL, SETUP_LINE } from "@/lib/catalog";
 
 const BY_HAND = [
   { title: "Install the CLI", body: "Needs uv or pipx. The script says so if neither is installed.", code: `curl -fsSL ${PUBLIC_URL}/install.sh | sh` },
+  { title: "Get a key", body: "It comes by email, with $1 of free credit. No card needed.", code: "plek signup you@company.com" },
   { title: "Log in with your key", body: "Keys start with plek_. It's saved to ~/.config/plek/config.json, readable only by you.", code: "plek login" },
   { title: "Search", body: "Open data is the cheapest way to look around. Every paid command prints what it cost.", code: `plek search "dentist" --near "Phoenix, AZ" --source open --limit 20` },
   { title: "Get leads", body: "plek reads each website for emails and social links. Over 50 places runs as a background job, and the CLI waits.", code: `plek leads "dentist" --near "Phoenix, AZ" --verify --limit 200 --csv dentists.csv` },
+  { title: "Add credit when you need it", body: "Opens a Stripe page. Credit never expires.", code: "plek topup 20" },
 ];
 
 export default function QuickstartPage() {
@@ -20,14 +22,15 @@ export default function QuickstartPage() {
         intro="Let your agent set plek up, or do it yourself. Both end with a CSV of local businesses and their emails."
       />
 
-      <Section title="Let your agent do it." intro="Paste this into Claude Code, Codex, Cursor or any agent with a shell. It reads the instructions, installs the CLI and asks for your key.">
+      <Section title="Let your agent do it." intro="Paste this into Claude Code, Codex, Cursor, OpenClaw or any agent with a shell. It reads the instructions, installs the CLI and asks for your key. No key yet? It can get you one.">
         <CodeBlock label="paste into your agent" code={SETUP_LINE} />
       </Section>
 
-      <Section title="CLI, MCP or plain HTTP.">
+      <Section title="CLI, OpenClaw, MCP or plain HTTP.">
         <Tabs defaultValue="cli" variant="underline">
           <TabsList>
             <TabsTrigger value="cli">CLI</TabsTrigger>
+            <TabsTrigger value="openclaw">OpenClaw</TabsTrigger>
             <TabsTrigger value="mcp">MCP</TabsTrigger>
             <TabsTrigger value="http">HTTP</TabsTrigger>
           </TabsList>
@@ -47,9 +50,19 @@ export default function QuickstartPage() {
               ))}
             </ol>
           </TabsContent>
+          <TabsContent value="openclaw" className="grid gap-3 pt-6">
+            <p className="text-muted-foreground">
+              Install the plek skill so OpenClaw knows when to use it, then the CLI. Your key goes in with plek login,
+              or as the skill&apos;s apiKey in ~/.openclaw/openclaw.json.
+            </p>
+            <CodeBlock
+              label="terminal"
+              code={`openclaw skills install @plek/plek --global\ncurl -fsSL ${PUBLIC_URL}/install.sh | sh\nplek login`}
+            />
+          </TabsContent>
           <TabsContent value="mcp" className="grid gap-3 pt-6">
             <p className="text-muted-foreground">
-              For agents that speak MCP over HTTP. Tools: search_places, get_leads, start_leads_job, get_job and balance.
+              For agents that speak MCP over HTTP. Tools: search_places, get_leads, start_leads_job, get_job, balance and topup.
             </p>
             <CodeBlock label="terminal" code={`claude mcp add --transport http plek ${PUBLIC_URL}/mcp/ --header "X-Plek-Token: plek_..."`} />
           </TabsContent>

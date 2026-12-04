@@ -18,7 +18,11 @@ def make_engine(url: str):
         )
     if url.startswith("sqlite"):
         return create_engine(url, connect_args={"check_same_thread": False})
-    return create_engine(url)
+    # Neon hands out postgresql:// URLs; use the psycopg 3 driver we install.
+    if url.startswith(("postgresql://", "postgres://")):
+        url = "postgresql+psycopg://" + url.split("://", 1)[1]
+    # Neon closes idle connections, so check each one before use.
+    return create_engine(url, pool_pre_ping=True)
 
 
 def create_tables(engine) -> None:

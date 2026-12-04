@@ -3,7 +3,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Toaster } from "@/components/motion/toast";
 import { Footer } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
-import { WaitlistProvider } from "@/components/site/waitlist";
+import { GetKeyProvider } from "@/components/site/get-key";
 import { PUBLIC_URL } from "@/lib/catalog";
 import "./globals.css";
 
@@ -11,7 +11,7 @@ const sans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], w
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 const DESCRIPTION =
-  "Local business data for AI agents. Find every business in any US city, with emails, phones and social profiles from their own websites. Works with Claude, ChatGPT, Cursor and Grok. Pay per result.";
+  "Local business data for AI agents. Find every business in any US city, with emails, phones and social profiles from their own websites. Works with Claude, ChatGPT, Cursor, Grok and OpenClaw. Pay per result.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_URL),
@@ -42,11 +42,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen">
-        <WaitlistProvider>
+        <GetKeyProvider>
           <Nav />
           <main>{children}</main>
           <Footer />
-        </WaitlistProvider>
+        </GetKeyProvider>
         <Toaster />
       </body>
     </html>

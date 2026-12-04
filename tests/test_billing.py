@@ -38,3 +38,10 @@ def test_charge_never_goes_below_zero(db):
     with pytest.raises(billing.InsufficientBalance):
         billing.charge(db, account, 1_001)
     assert account.balance_micro == 1_000
+
+
+def test_postgres_urls_use_the_psycopg_driver():
+    from plek.db import make_engine
+
+    for url in ("postgresql://u:p@db.example/neondb", "postgres://u:p@db.example/neondb"):
+        assert make_engine(url).url.drivername == "postgresql+psycopg"

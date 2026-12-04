@@ -27,7 +27,11 @@ Real run (2026-12-04): `plek leads "roofer" --near "Dallas, TX" --source open --
 
 Open data setup: `python scripts/download_overture.py --out data` (about 1.4 GB, about 10 minutes).
 
-Waiting on accounts: DataForSEO and MillionVerifier keys, Stripe top-ups and sign-up, hosting with Neon Postgres, the plek.to domain, and publishing to PyPI.
+- **Sign-up and billing:** `POST /v1/signup` emails a key with $1 credit (Resend); `POST /v1/topup` returns a Stripe Checkout link; the Stripe webhook adds the credit once per payment. CLI: `plek signup`, `plek topup`. MCP: `topup`.
+- **OpenClaw:** `/skill.md` has OpenClaw metadata; `skills/plek/SKILL.md` is the ClawHub copy (`python scripts/export_skill.py`); `install.sh` adds the skill when `~/.openclaw` exists.
+- **Deploy:** `fly.toml` for Fly.io.
+
+Going live needs accounts (domain, Fly, Neon, Stripe, Resend, DataForSEO, MillionVerifier, PyPI, ClawHub): see [docs/launch.md](docs/launch.md).
 
 ## Run it
 
@@ -36,7 +40,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/pytest -q                       # all tests use recorded data, no live calls
 
 export DATAFORSEO_LOGIN=... DATAFORSEO_PASSWORD=...   # from app.dataforseo.com/api-access
-.venv/bin/python -m plek.admin create-account you@example.com --credit 5   # prints an API key
+.venv/bin/python -m plek.admin create-account you@example.com --credit 5   # prints an API key (or POST /v1/signup)
 .venv/bin/uvicorn plek.main:app --reload
 
 curl -H "X-Plek-Token: plek_..." "localhost:8000/v1/places?q=dentist&near=Phoenix,%20AZ&limit=20"
@@ -64,6 +68,10 @@ Prices on the site come from `web/lib/catalog.json`. After changing a price, run
 | `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | – | Provider credentials (server only) |
 | `MILLIONVERIFIER_API_KEY` | – | Email verification (server only) |
 | `PLEK_WEB_DIR` | `web/out` | The built website, served at `/` |
+| `RESEND_API_KEY` | – | Emails new API keys. Without it the key is written to the server log |
+| `PLEK_EMAIL_FROM` | `plek <keys@plek.to>` | Sender of key emails |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | – | Top-ups. Without them `/v1/topup` answers 503 |
+| `PLEK_FREE_CREDIT_MICRO` | `1000000` | Free credit for new accounts ($1) |
 | `PLEK_PRICE_PER_EMAIL_LEAD_MICRO` / `PLEK_PRICE_PER_VERIFY_MICRO` | `3000` / `1000` | Lead pricing |
 
 ## Layout
@@ -75,6 +83,7 @@ src/plek/
   mcp_server.py       MCP tools, thin wrappers over service.py
   cli.py              the `plek` command
   enrich.py           finds emails, phones and socials on business websites (respects robots.txt)
+  accounts.py         sign-up by email (Resend), Stripe top-ups and webhook
   billing.py          accounts, API keys, balance (charge/add_credit)
   places.py           the common Place shape and de-duplication
   sources/dataforseo.py       Google Maps via DataForSEO

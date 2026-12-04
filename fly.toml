@@ -1,0 +1,35 @@
+# Fly.io config for plek.to. First deploy: see docs/launch.md.
+app = "plek"
+primary_region = "iad"  # Virginia, next to Neon's us-east-1
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PLEK_PUBLIC_URL = "https://plek.to"
+  PLEK_OVERTURE_DIR = "/data"
+  PLEK_EMAIL_FROM = "plek <keys@plek.to>"
+
+# The Overture open data (about 1.4 GB) lives on this volume.
+[mounts]
+  source = "plek_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  # Background lead jobs run inside the process, so keep one machine awake.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"  # DuckDB scanning Overture files needs room

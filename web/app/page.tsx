@@ -25,7 +25,7 @@ const FAQ = [
   ["Where does the data come from?", "Live Google Maps results through DataForSEO, open map data from Overture Maps (CDLA Permissive 2.0), and each business's own public website. Emails are checked with MillionVerifier. The catalog lists every source."],
   ["Is this allowed?", "plek returns public business information. The crawler names itself and follows robots.txt. Use it business to business only and follow anti-spam law: CAN-SPAM in the US, GDPR in the EU."],
   ["What if a business has no email?", "You pay the place price only. The email premium is charged only when at least one email is found."],
-  ["Which agents work with it?", "Claude, ChatGPT, Cursor, Grok and any other agent that can run a shell command or connect to an MCP server. Shell agents use the CLI, MCP clients add /mcp/, and there's a plain REST API too."],
+  ["Which agents work with it?", "Claude, ChatGPT, Cursor, Grok, OpenClaw and any other agent that can run a shell command or connect to an MCP server. Shell agents use the CLI, OpenClaw has a plek skill, MCP clients add /mcp/, and there's a plain REST API too."],
   ["How do big pulls work?", "Over 50 places, plek runs a background job. It reserves the worst-case cost, does the work, and refunds whatever wasn't used. The CLI waits for it."],
 ];
 
