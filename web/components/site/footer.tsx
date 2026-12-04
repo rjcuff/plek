@@ -9,12 +9,12 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="mt-28 border-t border-border">
+    <footer className="mt-20 border-t border-border md:mt-28">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div>
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-            Local business data for AI agents. <i>Plek</i> is Dutch for &ldquo;place&rdquo;. For business-to-business use; follow anti-spam law.
+            Places, emails and social profiles for any US city, ready for your agent.
           </p>
         </div>
         {COLUMNS.map((column) => (
@@ -34,6 +34,10 @@ export function Footer() {
             </ul>
           </div>
         ))}
+      </div>
+      <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 border-t border-border px-5 py-6 text-xs text-muted-foreground">
+        <span>© {new Date().getFullYear()} plek</span>
+        <span>Pay per result. No subscription.</span>
       </div>
     </footer>
   );
