@@ -49,7 +49,6 @@ export function Footer() {
           <span>
             Built by <a className="link" href="https://ryancuff.com">Ryan Cuff</a>
           </span>
-          <a className="link" href="https://x.com/rcuffhw">X</a>
         </span>
       </div>
     </footer>
