@@ -126,7 +126,7 @@ export function Hero() {
           href="/catalog/"
           className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-card px-4 py-1.5 font-mono text-xs tracking-wide hover:border-foreground sm:px-5 sm:py-2 sm:text-[13px]"
         >
-          18M+ US places<span className="hidden sm:inline"> · 4 sources</span> · pay per result ↗
+          18M+ US places · pay per result ↗
         </a>
         <h1 className="mx-auto mt-5 max-w-4xl font-mono text-[clamp(30px,4.6vw,60px)] font-normal leading-[1.05] tracking-[-0.04em] text-balance md:mt-6">
           Local business leads for your AI agent.
