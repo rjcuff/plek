@@ -241,3 +241,51 @@ def test_enrich_many_returns_one_result_per_url():
     assert results["a.com"].emails == ["hi@a.com"]
     assert results["b.com"].emails == ["hi@b.com"]
     assert results["down.com"].error is not None
+
+
+def test_finds_emails_in_json_ld_and_spelled_out():
+    html = """
+    <script type="application/ld+json">{"@type": "Dentist", "email": "front@smiledental.com"}</script>
+    <script>var tracker = "dev@vendor-cdn.com";</script>
+    <p>Write to billing [at] smiledental [dot] com or lee(at)smiledental.com.</p>
+    <p>Find us at facebook.com and say hi.</p>
+    """
+    result = enrich_website("smiledental.com", fake_site({"https://smiledental.com": html}))
+
+    assert result.emails == ["front@smiledental.com", "billing@smiledental.com", "lee@smiledental.com"]
+
+
+def test_tries_contact_pages_that_are_not_linked_when_no_email_is_found():
+    requested: list[str] = []
+    pages = {
+        "https://smiledental.com": "<p>Book a visit today.</p>",
+        "https://smiledental.com/contact-us": "<p>hello@smiledental.com</p>",
+    }
+    result = enrich_website("smiledental.com", fake_site(pages, requested))
+
+    assert result.emails == ["hello@smiledental.com"]
+    assert "https://smiledental.com/contact" in requested
+    assert result.pages_fetched == 2
+
+
+def test_does_not_guess_pages_when_the_homepage_has_an_email():
+    requested: list[str] = []
+    result = enrich_website("smiledental.com", fake_site({"https://smiledental.com": "<p>hi@smiledental.com</p>"}, requested))
+
+    assert result.emails == ["hi@smiledental.com"]
+    assert not any(url.endswith("/contact") for url in requested)
+
+
+def test_falls_back_to_www_when_the_bare_domain_does_not_answer():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "smiledental.com" and request.url.path != "/robots.txt":
+            raise httpx.ConnectError("no answer")
+        if request.url.host == "www.smiledental.com" and request.url.path == "/":
+            return httpx.Response(200, headers={"content-type": "text/html"}, text="<p>hi@smiledental.com</p>")
+        return httpx.Response(404)
+
+    result = enrich_website("smiledental.com", httpx.Client(transport=httpx.MockTransport(handler)))
+
+    assert result.error is None
+    assert result.website == "https://smiledental.com"
+    assert result.emails == ["hi@smiledental.com"]

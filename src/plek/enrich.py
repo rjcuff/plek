@@ -1,4 +1,6 @@
-"""Finds emails, phones and social profiles on a business website: the homepage plus up to 3 contact pages."""
+"""Finds emails, phones and social profiles on a business website: the homepage plus up to 3 contact pages.
+
+If those have no email, it also tries the usual contact addresses (/contact, /about) directly."""
 
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -18,8 +20,22 @@ MAX_BYTES = 1_000_000  # read at most 1 MB of any page
 MAX_EXTRA_PAGES = 3
 
 # Words in a link's path or text that suggest contact details, best first.
-CONTACT_WORDS = ["contact", "about", "team", "staff", "impressum", "location"]
+CONTACT_WORDS = ["contact", "get-in-touch", "get in touch", "reach", "about", "team", "staff", "impressum", "location"]
+# Tried directly when the pages we found have no email. Many sites have these without linking them clearly.
+GUESSED_PATHS = ["/contact", "/contact-us", "/about", "/about-us"]
 
+# "info [at] smile [dot] com" or "info(at)smile.com": written out to dodge scrapers. Only the
+# bracketed forms count: a plain " at " would turn "find us at smile.com" into an email.
+SPELLED_AT = re.compile(r"\s*(?:\[at\]|\(at\)|\{at\})\s*", re.IGNORECASE)
+SPELLED_DOT = re.compile(r"\s*(?:\[dot\]|\(dot\)|\{dot\})\s*", re.IGNORECASE)
+SPELLED_EMAIL_RE = re.compile(
+    r"[a-z0-9._%+-]+\s*(?:\[at\]|\(at\)|\{at\})\s*[a-z0-9-]+(?:(?:\.|\s*(?:\[dot\]|\(dot\)|\{dot\})\s*)[a-z0-9-]+)+",
+    re.IGNORECASE,
+)
+EMAIL_RE = re.compile(
+    r"[a-z0-9._%+-]+\s*(?:\[at\]|\(at\)|\{at\}|\sat\s)\s*[a-z0-9-]+(?:\s*(?:\.|\[dot\]|\(dot\)|\{dot\}|\sdot\s)\s*[a-z0-9-]+)+",
+    re.IGNORECASE,
+)
 EMAIL_RE = re.compile(r"[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}", re.IGNORECASE)
 # US numbers like (602) 555-0101, 602.555.0101 or +1 602 555 0101. The
 # separator before the last 4 digits is required, so order numbers and other
@@ -66,7 +82,9 @@ class PageParser(HTMLParser):
         self.links: list[tuple[str, str]] = []
         self.text: list[str] = []
         self.cf_emails: list[str] = []
+        self.data: list[str] = []  # JSON-LD blocks, where many site builders put the business email
         self._skip_depth = 0  # inside <script> or <style>
+        self._in_json_ld = False
         self._href: str | None = None  # the <a> we're inside, if any
         self._link_text: list[str] = []
 
@@ -74,6 +92,7 @@ class PageParser(HTMLParser):
         attrs = dict(attrs)
         if tag in ("script", "style", "template"):
             self._skip_depth += 1
+            self._in_json_ld = tag == "script" and (attrs.get("type") or "").lower() == "application/ld+json"
         if attrs.get("data-cfemail"):
             self.cf_emails.append(attrs["data-cfemail"])
         if tag == "a" and attrs.get("href"):
@@ -83,11 +102,14 @@ class PageParser(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("script", "style", "template") and self._skip_depth:
             self._skip_depth -= 1
+            self._in_json_ld = False
         if tag == "a" and self._href is not None:
             self.links.append((self._href, " ".join(self._link_text).strip()))
             self._href = None
 
     def handle_data(self, data):
+        if self._in_json_ld:
+            self.data.append(data)
         if self._skip_depth:
             return
         self.text.append(data)
@@ -167,7 +189,11 @@ def find_emails(page: PageParser) -> list[str]:
         elif "/cdn-cgi/l/email-protection#" in href:
             found.append(decode_cfemail(href.split("#", 1)[1]) or "")
     found.extend(decode_cfemail(h) or "" for h in page.cf_emails)
-    found.extend(EMAIL_RE.findall(" ".join(page.text)))
+    text = " ".join(page.text)
+    found.extend(EMAIL_RE.findall(text))
+    found.extend(EMAIL_RE.findall(" ".join(page.data)))
+    for spelled in SPELLED_EMAIL_RE.findall(text):
+        found.append(SPELLED_DOT.sub(".", SPELLED_AT.sub("@", spelled, count=1)))
     return [e.lower() for e in found if EMAIL_RE.fullmatch(e)]
 
 
@@ -241,6 +267,31 @@ def allowed(robots: RobotFileParser | None, url: str) -> bool:
     return robots is None or robots.can_fetch(USER_AGENT, url)
 
 
+def homepage_candidates(url: str) -> list[str]:
+    """The site as given, then with or without www, then over http: some small sites only answer one way."""
+    parsed = urlparse(url)
+    host = parsed.netloc
+    other_host = host.removeprefix("www.") if host.startswith("www.") else "www." + host
+    candidates = [url, parsed._replace(netloc=other_host).geturl()]
+    if parsed.scheme == "https":
+        candidates.append(parsed._replace(scheme="http").geturl())
+    return candidates
+
+
+def fetch_homepage(client: httpx.Client, url: str) -> tuple[str, str] | None:
+    """Like fetch_html, but tries the other spellings of the address before giving up."""
+    error: Exception | None = None
+    for candidate in homepage_candidates(url):
+        try:
+            return fetch_html(client, candidate)
+        except httpx.HTTPStatusError as status_error:
+            raise status_error  # the server answered: another spelling won't change its mind
+        except (httpx.HTTPError, httpx.InvalidURL) as other:
+            error = error or other
+    assert error is not None
+    raise error
+
+
 def enrich_website(url: str, client: httpx.Client) -> Contacts:
     url = normalize_url(url)
     result = Contacts(website=url, emails=[], phones=[], socials={}, pages_fetched=0)
@@ -250,7 +301,7 @@ def enrich_website(url: str, client: httpx.Client) -> Contacts:
         result.error = "blocked by robots.txt"
         return result
     try:
-        homepage = fetch_html(client, url)
+        homepage = fetch_homepage(client, url)
     except (httpx.HTTPError, httpx.InvalidURL) as error:
         result.error = f"could not fetch homepage: {error}"
         return result
@@ -261,15 +312,23 @@ def enrich_website(url: str, client: httpx.Client) -> Contacts:
     final_url, html = homepage
     first = parse_page(html)
     pages = [(final_url, first)]
-    for link in contact_links(first, final_url):
-        if not allowed(robots, link):
-            continue
-        try:
-            fetched = fetch_html(client, link)
-        except (httpx.HTTPError, httpx.InvalidURL):
-            continue  # a broken secondary page shouldn't lose what we already found
-        if fetched:
-            pages.append((fetched[0], parse_page(fetched[1])))
+    tried = {final_url.rstrip("/")}
+
+    def visit(links: list[str]) -> None:
+        for link in links:
+            if link.rstrip("/") in tried or not allowed(robots, link):
+                continue
+            tried.add(link.rstrip("/"))
+            try:
+                fetched = fetch_html(client, link)
+            except (httpx.HTTPError, httpx.InvalidURL):
+                continue  # a broken secondary page shouldn't lose what we already found
+            if fetched:
+                pages.append((fetched[0], parse_page(fetched[1])))
+
+    visit(contact_links(first, final_url))
+    if not any(find_emails(page) for _, page in pages):
+        visit([urljoin(final_url, path) for path in GUESSED_PATHS][:MAX_EXTRA_PAGES])
 
     emails: list[str] = []
     phones: list[str] = []
