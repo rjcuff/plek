@@ -15,11 +15,6 @@ const SAMPLE = [
   { name: "Elm Fork Restoration", city: "Irving, TX", phone: "(972) 555-0129", email: "—", rating: "4.5", reviews: 37, status: "" },
 ];
 
-// Share of businesses with a website where plek found an email. Measured December 4, 2026:
-// 133 of 176, from 50-place pulls of roofers (Dallas), dentists (Phoenix), med spas (Miami)
-// and plumbers (Denver). Set to null to hide the stat.
-const EMAIL_FOUND_RATE: number | null = 75;
-
 const GITHUB = "https://github.com/rjcuff/plek";
 
 // Where the data comes from, and what each source adds to a row.
@@ -61,12 +56,12 @@ export default function Home() {
       <Hero />
 
       <section className="mx-auto mt-4 max-w-5xl px-5">
-        <dl className={`grid grid-cols-2 gap-y-6 border-y border-border py-6 ${EMAIL_FOUND_RATE === null ? "md:grid-cols-3" : "md:grid-cols-4"}`}>
+        <dl className="grid grid-cols-2 gap-y-6 border-y border-border py-6 md:grid-cols-4">
           {[
-            ["18.3M", "US places in open map data"],
-            ["0.1 s", "to search a whole city"],
-            ...(EMAIL_FOUND_RATE === null ? [] : [[`${EMAIL_FOUND_RATE}%`, "of businesses with a website get an email"]]),
-            ["$0 / month", "you pay per result"],
+            ["18M+", "US places in open map data"],
+            ["4 sources", "places, websites and email checks, in one call"],
+            ["$0", "for a failed provider call"],
+            ["$0 / month", "no plan, you pay per result"],
           ].map(([value, label]) => (
             <div key={label} className="px-3 text-center">
               <dt className="font-mono text-2xl tracking-tight">{value}</dt>
