@@ -4,7 +4,7 @@ import { PageHead, Section } from "@/components/site/section";
 import { SetupLine } from "@/components/site/setup-line";
 
 export const metadata: Metadata = {
-  title: "Use cases",
+  title: "AI agent lead generation prompts and use cases",
   description:
     "Prompts that get local business lists from your AI agent: cold-email leads, local SEO audits, market sizing, site scouting and more, with the cost of each.",
   alternates: { canonical: "/use-cases/" },

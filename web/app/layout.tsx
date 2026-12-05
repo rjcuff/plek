@@ -11,18 +11,18 @@ const sans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], w
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 const DESCRIPTION =
-  "Find local businesses, with emails, phones and social profiles, in any US city. Built for AI agents, priced per result.";
+  "Local business leads for AI agents like Claude, ChatGPT and Cursor. Places from Google Maps and open data, with verified emails, phones and social profiles, in any US city. Pay per result.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_URL),
-  title: { default: "Local business data for AI agents | plek", template: "%s | plek" },
+  title: { default: "Local business leads for AI agents | plek", template: "%s | plek" },
   description: DESCRIPTION,
   applicationName: "plek",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "plek",
-    title: "Local business data for AI agents | plek",
+    title: "Local business leads for AI agents | plek",
     description: DESCRIPTION,
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "plek" }],
   },

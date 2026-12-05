@@ -5,7 +5,7 @@ import { PageHead, Section } from "@/components/site/section";
 import { endpoints, sources } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Catalog",
+  title: "Local business data API pricing and sources",
   description:
     "Every plek endpoint with its price per result: open map data, live Google Maps places, leads with emails and socials, and email verification. Plus every data source and its license.",
   alternates: { canonical: "/catalog/" },

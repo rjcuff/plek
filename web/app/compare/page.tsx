@@ -4,7 +4,7 @@ import { PageHead, Section } from "@/components/site/section";
 import { PRICE, per1k } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Compare",
+  title: "plek vs Outscraper, Apify and Clay for local leads",
   description:
     "How plek compares with Outscraper, Apify, Clay and building your own scraper: price per 1,000 places, emails, agent support and billing.",
   alternates: { canonical: "/compare/" },
