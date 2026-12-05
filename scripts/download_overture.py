@@ -16,7 +16,7 @@ def count(con, path: Path) -> int:
 def download_places(con, release: str, out: Path) -> None:
     started = time.time()
     places = S3.format(release=release, theme="places", type="place")
-    con.sql(f"""
+    con.execute(f"""
         COPY (
             SELECT
                 id,
@@ -42,14 +42,14 @@ def download_places(con, release: str, out: Path) -> None:
               AND coalesce(operating_status, 'open') = 'open'
             ORDER BY latitude, longitude
         ) TO '{out / "places_us.parquet"}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 100000)
-    """)
+    """).fetchall()
     print(f"places_us.parquet: {count(con, out / 'places_us.parquet'):,} places in {time.time() - started:.0f}s")
 
 
 def download_localities(con, release: str, out: Path) -> None:
     started = time.time()
     areas = S3.format(release=release, theme="divisions", type="division_area")
-    con.sql(f"""
+    con.execute(f"""
         COPY (
             SELECT
                 names.primary AS name,
@@ -61,7 +61,7 @@ def download_localities(con, release: str, out: Path) -> None:
               AND subtype IN ('locality', 'localadmin', 'county', 'neighborhood', 'borough')
               AND is_land
         ) TO '{out / "localities_us.parquet"}' (FORMAT parquet, COMPRESSION zstd)
-    """)
+    """).fetchall()
     print(f"localities_us.parquet: {count(con, out / 'localities_us.parquet'):,} areas in {time.time() - started:.0f}s")
 
 
@@ -75,7 +75,8 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     con = duckdb.connect()
-    con.sql("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
+    for statement in ("INSTALL httpfs", "LOAD httpfs", "SET s3_region='us-west-2'"):
+        con.execute(statement).fetchall()
     if not args.skip_places:
         download_places(con, args.release, out)
     download_localities(con, args.release, out)
