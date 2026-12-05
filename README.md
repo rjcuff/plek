@@ -116,7 +116,9 @@ The website is a Next.js static export in `web/` (`pnpm build`), served by the A
 After changing a price run `python scripts/export_catalog.py`; after changing `skill.md` run
 `python scripts/export_skill.py`. Tests fail if either copy is out of date.
 
-| Variable | Default | Meaning |
+Defaults are for running locally; the hosted service sets them in `fly.toml` and Fly secrets.
+
+| Variable | Local default | Meaning |
 |---|---|---|
 | `PLEK_DATABASE_URL` | `sqlite:///plek.db` | SQLite or Postgres |
 | `PLEK_PUBLIC_URL` | `http://localhost:8000` | Base URL used in links and docs |
