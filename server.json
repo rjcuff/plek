@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.useplek/plek",
+  "title": "plek",
+  "description": "Local business leads for AI agents: US places with emails, phones and socials, pay per result.",
+  "websiteUrl": "https://useplek.com",
+  "repository": { "url": "https://github.com/rjcuff/plek", "source": "github" },
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://useplek.com/mcp/",
+      "headers": [
+        {
+          "name": "X-Plek-Token",
+          "description": "Your plek API key. Get one free at https://useplek.com",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
