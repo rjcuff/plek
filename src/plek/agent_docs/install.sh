@@ -5,14 +5,17 @@ set -eu
 # From the public repo. Switch to the PyPI name once it is published there.
 PACKAGE="${PLEK_PACKAGE:-git+https://github.com/rjcuff/plek}"
 
+# uv installs Python tools in their own environment. Get it if neither uv nor pipx is here.
+if ! command -v uv >/dev/null 2>&1 && ! command -v pipx >/dev/null 2>&1; then
+  echo "Installing uv (https://docs.astral.sh/uv/) to install plek..."
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  PATH="$HOME/.local/bin:$PATH"
+fi
+
 if command -v uv >/dev/null 2>&1; then
   uv tool install --force "$PACKAGE"
-elif command -v pipx >/dev/null 2>&1; then
-  pipx install --force "$PACKAGE"
 else
-  echo "plek needs uv or pipx to install."
-  echo "Install uv first:  curl -LsSf https://astral.sh/uv/install.sh | sh"
-  exit 1
+  pipx install --force "$PACKAGE"
 fi
 
 # OpenClaw users: also install the plek skill, so OpenClaw knows when to use it.
@@ -24,3 +27,4 @@ fi
 
 echo
 echo "plek is installed. Next: plek login (no key yet? plek signup you@example.com)"
+command -v plek >/dev/null 2>&1 || echo "If plek isn't found, run: export PATH=\"\$HOME/.local/bin:\$PATH\""
