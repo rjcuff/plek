@@ -1,7 +1,7 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/motion/accordion";
 import { Badge } from "@/components/motion/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/motion/table";
-import { Hero } from "@/components/site/hero";
+import { GetKeyButton } from "@/components/site/get-key";
+import { Hero, SetupBox } from "@/components/site/hero";
 import { PriceCalculator } from "@/components/site/price-calculator";
 import { Section } from "@/components/site/section";
 import { PRICE, PUBLIC_URL, per1k } from "@/lib/catalog";
@@ -20,23 +20,29 @@ const SAMPLE = [
 // and plumbers (Denver). Set to null to hide the stat.
 const EMAIL_FOUND_RATE: number | null = 75;
 
-const PIPELINE = ["Find places", "Read websites", "Verify emails", "Clean rows"];
+const GITHUB = "https://github.com/rjcuff/plek";
 
-const STEPS = [
-  ["Paste one line", "Your agent reads plek's llms.txt, installs the CLI, and asks you for your key. MCP clients add the /mcp/ address instead."],
-  ["Ask for the list", "“Every med spa in Austin with an email.” plek runs the whole pipeline in one call, so your agent doesn't chain a maps tool, a scraper and a verifier."],
-  ["Pay for what comes back", "Each call reports what it cost. Big pulls reserve the worst case up front and refund the rest. If a provider fails, you aren't charged."],
+// Where the data comes from, and what each source adds to a row.
+const SOURCES = [
+  ["Overture Maps", "18M+ US places from open map data. Name, address, phone, website and category."],
+  ["Google Maps", "Live results through DataForSEO. Adds the rating, review count and Google place ID."],
+  ["The business's own website", "plek reads it for emails, extra phones and social profiles. It names itself and follows robots.txt."],
+  ["MillionVerifier", "Checks each email and marks it valid, catch-all, invalid or unknown."],
 ];
 
-const FAQ = [
-  ["Where does the data come from?", "Live Google Maps results through DataForSEO, open map data from Overture Maps (CDLA Permissive 2.0), and each business's own public website. Emails are checked with MillionVerifier. The catalog lists every source."],
-  ["Is this allowed?", "plek returns public business information. The crawler names itself and follows robots.txt. Use it business to business only and follow anti-spam law: CAN-SPAM in the US, GDPR in the EU."],
-  ["What if a business has no email?", "You pay the place price only. The email premium is charged only when at least one email is found."],
-  ["Which agents work with it?", "Claude, ChatGPT, Cursor, Grok, OpenClaw and any other agent that can run a shell command or connect to an MCP server. Shell agents use the CLI, OpenClaw has a plek skill, MCP clients add /mcp/, and there's a plain REST API too."],
-  ["How do big pulls work?", "Over 50 places, plek runs a background job. It reserves the worst-case cost, does the work, and refunds whatever wasn't used. The CLI waits for it."],
+const PAY_AS_YOU_GO = [
+  ["Start with $1 free", "Your key comes by email with $1 of credit. No card needed to try it."],
+  ["Top up when you need to", "Add $5 or more by card. No plan, no seats, no monthly fee."],
+  ["Only pay for what comes back", "Every call reports its cost. Big pulls reserve the worst case and refund the rest. Failed provider calls are free."],
 ];
 
-// Structured data so search engines can show plek as an app with a price and its FAQ.
+const OPEN_SOURCE = [
+  ["Read the code", "Every line that touches your data and your balance is on GitHub."],
+  ["Run it yourself", "Self-host it free with the open map data. The hosted version just saves you the setup."],
+  ["Help shape it", "New sources, new countries, new agent integrations. Open an issue or send a pull request."],
+];
+
+// Structured data so search engines can show plek as an app with a price.
 const JSON_LD = [
   {
     "@context": "https://schema.org",
@@ -47,15 +53,6 @@ const JSON_LD = [
     operatingSystem: "Any",
     description: "Local business data for AI agents. Places, emails, phones and social profiles, paid per result.",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Pay per result, no subscription" },
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQ.map(([question, answer]) => ({
-      "@type": "Question",
-      name: question,
-      acceptedAnswer: { "@type": "Answer", text: answer },
-    })),
   },
 ];
 
@@ -82,9 +79,19 @@ export default function Home() {
       </section>
 
       <Section
-        title="Rows you can use, not a pile of tabs."
-        intro="Every place has the same fields, whichever source it came from. Leads add emails, phones and social links from the business's own site."
+        id="data"
+        title="The data, and what you get."
+        intro="One ask pulls from four sources and hands back one clean row per business, the same shape whichever source it came from."
       >
+        <ul className="mb-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {SOURCES.map(([name, body], i) => (
+            <li key={name} className="rounded-2xl border border-border bg-card p-5">
+              <span className="font-mono text-sm text-accent">{i + 1}</span>
+              <h3 className="mt-2 font-medium">{name}</h3>
+              <p className="mt-1.5 text-sm text-muted-foreground">{body}</p>
+            </li>
+          ))}
+        </ul>
         <ul className="grid gap-3 md:hidden">
           {SAMPLE.map((row) => (
             <li key={row.name} className="rounded-xl border border-border-strong bg-card p-4">
@@ -140,34 +147,20 @@ export default function Home() {
         <p className="mt-3 text-center text-xs text-muted-foreground">Sample rows. Businesses made up, emails masked.</p>
       </Section>
 
-      <Section title="One ask. plek does the rest.">
-        <ol className="mx-auto mb-8 grid max-w-3xl grid-cols-2 gap-2 font-mono text-sm sm:flex sm:flex-wrap sm:items-center sm:justify-center">
-          {PIPELINE.map((stage, i) => (
-            <li key={stage} className="flex items-center justify-center gap-2">
-              <span className="w-full rounded-full border border-border-strong bg-card px-3 py-1.5 text-center sm:w-auto">
-                <span className="text-accent sm:hidden">{i + 1} </span>
-                {stage}
-              </span>
-              {i < PIPELINE.length - 1 ? <span aria-hidden className="hidden text-muted-foreground sm:inline">→</span> : null}
-            </li>
-          ))}
-        </ol>
-        <ol className="grid gap-4 md:grid-cols-3">
-          {STEPS.map(([title, body], i) => (
-            <li key={title} className="rounded-2xl border border-border bg-card p-6 text-center">
-              <span className="mx-auto grid h-9 w-9 place-items-center rounded-full bg-accent/10 font-mono text-sm text-accent">{i + 1}</span>
-              <h3 className="mt-4 font-medium">{title}</h3>
-              <p className="mt-2 text-muted-foreground">{body}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
       <Section
         id="pricing"
-        title="Pay per result. No seats."
-        intro="A prepaid balance, with $1 free to start. The email premium is charged only when an email is actually found."
+        title="Pay as you go. No subscription."
+        intro="A prepaid balance, charged per result. The email price only applies when an email is actually found."
       >
+        <ol className="mb-8 grid gap-3 md:grid-cols-3">
+          {PAY_AS_YOU_GO.map(([title, body], i) => (
+            <li key={title} className="rounded-2xl border border-border bg-card p-5">
+              <span className="font-mono text-sm text-accent">{i + 1}</span>
+              <h3 className="mt-2 font-medium">{title}</h3>
+              <p className="mt-1.5 text-sm text-muted-foreground">{body}</p>
+            </li>
+          ))}
+        </ol>
         <div className="mb-8 overflow-x-auto rounded-xl bg-card border border-border-strong">
           <Table>
             <TableHeader>
@@ -197,17 +190,37 @@ export default function Home() {
         <PriceCalculator />
       </Section>
 
-      <Section title="The usual questions.">
-        <Accordion className="mx-auto max-w-3xl">
-          {FAQ.map(([q, a]) => (
-            <AccordionItem key={q} value={q}>
-              <AccordionTrigger>{q}</AccordionTrigger>
-              <AccordionContent>
-                <p className="text-muted-foreground">{a}</p>
-              </AccordionContent>
-            </AccordionItem>
+      <Section
+        id="open-source"
+        title="Built in the open, with the community."
+        intro="plek is source available on GitHub. It's early, and the best ideas will come from the people using it."
+      >
+        <ul className="grid gap-3 md:grid-cols-3">
+          {OPEN_SOURCE.map(([title, body]) => (
+            <li key={title} className="rounded-2xl border border-border bg-card p-5">
+              <h3 className="font-medium">{title}</h3>
+              <p className="mt-1.5 text-sm text-muted-foreground">{body}</p>
+            </li>
           ))}
-        </Accordion>
+        </ul>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <a href={GITHUB} className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:bg-foreground/90">
+            Star on GitHub
+          </a>
+          <a href={`${GITHUB}/issues/new`} className="rounded-full border border-border-strong bg-card px-5 py-2.5 text-sm font-medium hover:bg-muted">
+            Suggest a feature
+          </a>
+        </div>
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          License FSL-1.1-ALv2. Each release turns Apache 2.0 two years after it ships.
+        </p>
+      </Section>
+
+      <Section title="Give your agent plek." intro="Paste one line into your agent. It installs plek and asks for your key.">
+        <SetupBox />
+        <div className="mt-6 flex justify-center">
+          <GetKeyButton size="lg">Get a free key</GetKeyButton>
+        </div>
       </Section>
     </>
   );

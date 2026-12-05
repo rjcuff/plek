@@ -114,8 +114,8 @@ export function Hero() {
   const { gridRef, agentRef, mapRef, toolsRef, paths } = useWires();
 
   return (
-    <section className="mx-auto max-w-[1320px] px-5 pb-10 pt-10 md:px-10 md:pt-14">
-      <div className="text-center">
+    <section className="mx-auto flex max-w-[1320px] flex-col px-5 pb-10 pt-10 md:px-10 md:pt-14">
+      <div className="order-1 text-center">
         <a
           href="/catalog/"
           className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-card px-4 py-1.5 font-mono text-xs tracking-wide hover:border-foreground sm:px-5 sm:py-2 sm:text-[13px]"
@@ -132,7 +132,7 @@ export function Hero() {
 
       <div
         ref={gridRef}
-        className="relative mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-10"
+        className="relative order-3 mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:order-2 lg:mt-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-10"
       >
         <Wires paths={paths} />
 
@@ -167,7 +167,7 @@ export function Hero() {
 
         <div className="order-1 flex flex-col items-center lg:order-2 lg:mt-12">
           <div ref={mapRef} className="w-full max-w-[240px] sm:max-w-[400px]">
-            <PuzzleCube className="w-full text-[46px] sm:text-[58px] lg:text-[64px]" />
+            <PuzzleCube className="w-full" />
           </div>
           <code className="mt-5 max-w-full whitespace-nowrap rounded-xl border border-border-strong bg-card px-3 py-2.5 font-mono text-[11px] sm:px-5 sm:py-3 sm:text-[13px] lg:max-w-none">
             <AnimatePresence mode="wait" initial={false}>
@@ -219,19 +219,26 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="mx-auto mt-10 max-w-[600px] rounded-[22px] bg-foreground p-2.5 pt-4 text-background lg:mt-8">
-        <p className="flex flex-wrap items-center justify-center gap-3 pb-3.5 font-medium">
-          One line to set up <AgentLogos dark />
-        </p>
-        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.06] p-2 pt-3 sm:flex-row sm:items-center sm:gap-3 sm:py-2 sm:pl-5 sm:pr-2">
-          <code className="scrollbar-hide min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-center font-mono text-[11px] min-[400px]:text-[12px] sm:px-0 sm:text-left sm:text-[15px]">
-            <span className="hidden text-white/50 sm:inline">$ </span>
-            {SETUP_LINE}
-          </code>
-          <CopyButton value={SETUP_LINE} label="Copy" className="w-full justify-center bg-background px-5 text-foreground hover:bg-background/90 sm:w-auto" />
-        </div>
-      </div>
+      <SetupBox className="order-2 mt-8 lg:order-3" />
     </section>
+  );
+}
+
+/** The black "one line to set up" box, with a copy button. */
+export function SetupBox({ className }: { className?: string }) {
+  return (
+    <div className={cn("mx-auto w-full max-w-[600px] rounded-[22px] bg-foreground p-2.5 pt-4 text-background", className)}>
+      <p className="flex flex-wrap items-center justify-center gap-3 pb-3.5 font-medium">
+        One line to set up <AgentLogos dark />
+      </p>
+      <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.06] p-2 pt-3 sm:flex-row sm:items-center sm:gap-3 sm:py-2 sm:pl-5 sm:pr-2">
+        <code className="scrollbar-hide min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-center font-mono text-[11px] min-[400px]:text-[12px] sm:px-0 sm:text-left sm:text-[15px]">
+          <span className="hidden text-white/50 sm:inline">$ </span>
+          {SETUP_LINE}
+        </code>
+        <CopyButton value={SETUP_LINE} label="Copy" className="w-full justify-center bg-background px-5 text-foreground hover:bg-background/90 sm:w-auto" />
+      </div>
+    </div>
   );
 }
 

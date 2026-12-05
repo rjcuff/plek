@@ -107,17 +107,6 @@
 }
 .pulse-in { animation-direction: reverse; }
 @keyframes pulse { from { stroke-dashoffset: 5; } to { stroke-dashoffset: -100; } }
-/* The hero's puzzle cube: 27 cubies, each with six faces. Sizes are in em, set by font-size. */
-.puzzle-scene { perspective: 900px; }
-.puzzle-cube { transform-style: preserve-3d; transform: rotateX(-26deg) rotateY(-36deg); }
-.puzzle-spin { animation: puzzle-spin 24s linear infinite; }
-@keyframes puzzle-spin {
-  from { transform: rotateX(-26deg) rotateY(-36deg); }
-  to { transform: rotateX(-26deg) rotateY(324deg); }
-}
-.puzzle-cubie { transform-style: preserve-3d; }
-.puzzle-face { background: #141414; backface-visibility: hidden; }
-.puzzle-face > span { position: absolute; inset: 0.06em; border-radius: 0.12em; }
 @media (prefers-reduced-motion: reduce) {
   .pulse { display: none; }
 }
