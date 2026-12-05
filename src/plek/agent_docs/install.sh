@@ -2,7 +2,8 @@
 # Installs the plek CLI with uv or pipx: curl -fsSL {PUBLIC_URL}/install.sh | sh
 set -eu
 
-PACKAGE="${PLEK_PACKAGE:-plek}"  # the PyPI package name, once published
+# From the public repo. Switch to the PyPI name once it is published there.
+PACKAGE="${PLEK_PACKAGE:-git+https://github.com/rjcuff/plek}"
 
 if command -v uv >/dev/null 2>&1; then
   uv tool install --force "$PACKAGE"

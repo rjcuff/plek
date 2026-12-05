@@ -62,6 +62,7 @@ def create_app(
         verifier=verifier or MillionVerifier(settings.millionverifier_key),
         # `...` means "not given": tests pass None to mean "no open data".
         open_source=default_open_source(settings) if open_source is ... else open_source,
+        google_ready=places_source is not None or bool(settings.dataforseo_login),
     )
 
     job_runner = job_runner or jobs.run_in_background
@@ -137,7 +138,7 @@ def create_app(
         q: str = Query(min_length=1, max_length=200, description="What to look for, e.g. 'dentist'"),
         near: str = Query(min_length=1, max_length=200, description="Where, e.g. 'Phoenix, AZ'"),
         limit: int = Query(default=100, ge=1, le=MAX_LIMIT),
-        source: str = Query(default="google", description="'google' (live Maps, $0.002/place) or 'open' (open data, $0.0005/place)"),
+        source: str | None = Query(default=None, description="'google' (live Maps, $0.002/place) or 'open' (open data, $0.0005/place). Default: google when available, else open"),
         db: Session = Depends(get_db),
         account: Account = Depends(get_account),
     ):
@@ -149,7 +150,7 @@ def create_app(
         near: str = Query(min_length=1, max_length=200),
         limit: int = Query(default=50, ge=1, le=MAX_LIMIT),
         verify: bool = Query(default=False, description="Verify the best email of each lead"),
-        source: str = Query(default="google", description="'google' or 'open'"),
+        source: str | None = Query(default=None, description="'google' or 'open'"),
         db: Session = Depends(get_db),
         account: Account = Depends(get_account),
     ):
@@ -161,7 +162,7 @@ def create_app(
         near: str = Query(min_length=1, max_length=200),
         limit: int = Query(default=200, ge=1, le=MAX_LIMIT),
         verify: bool = Query(default=False),
-        source: str = Query(default="google"),
+        source: str | None = Query(default=None),
         db: Session = Depends(get_db),
         account: Account = Depends(get_account),
     ):

@@ -10,6 +10,7 @@ from plek.service import Plek, PlekError
 INSTRUCTIONS = """plek finds local businesses (Google Maps data) and their contact details.
 Prices: places $0.002 each from source="google" (live Google Maps) or $0.0005 from source="open" (open data);
 leads add $0.003 when an email is found and $0.001 per verified email.
+Leave source out to get Google when it's available and open data otherwise.
 Every result includes cost_micro (1 USD = 1,000,000 micro): tell the user what each call cost.
 Ask the user before any call that could cost more than $5. Business (B2B) use only.
 If the balance runs out, call topup and give the human the link to pay."""
@@ -49,7 +50,7 @@ def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background, make_topup=
         return run(ctx, lambda db, account: plek.balance(account))
 
     @mcp.tool()
-    def search_places(query: str, near: str, ctx: Context, limit: int = 20, source: str = "google") -> dict:
+    def search_places(query: str, near: str, ctx: Context, limit: int = 20, source: str | None = None) -> dict:
         """Find local businesses, e.g. query='dentist', near='Phoenix, AZ'.
 
         Returns name, address, phone, website and category; source="google"
@@ -59,7 +60,7 @@ def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background, make_topup=
         return run(ctx, lambda db, account: plek.places(db, account, query, near, limit, source))
 
     @mcp.tool()
-    def get_leads(query: str, near: str, ctx: Context, limit: int = 20, verify: bool = False, source: str = "google") -> dict:
+    def get_leads(query: str, near: str, ctx: Context, limit: int = 20, verify: bool = False, source: str | None = None) -> dict:
         """Find local businesses plus emails, phones and social links from their websites.
 
         Costs $0.002 per place (google) or $0.0005 (open), +$0.003 for each
@@ -70,7 +71,7 @@ def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background, make_topup=
         return run(ctx, lambda db, account: plek.leads(db, account, query, near, limit, verify, source))
 
     @mcp.tool()
-    def start_leads_job(query: str, near: str, ctx: Context, limit: int = 200, verify: bool = False, source: str = "google") -> dict:
+    def start_leads_job(query: str, near: str, ctx: Context, limit: int = 200, verify: bool = False, source: str | None = None) -> dict:
         """Start a big leads pull (over ~50 places) in the background.
 
         The worst-case cost is reserved now and the unused part refunded when

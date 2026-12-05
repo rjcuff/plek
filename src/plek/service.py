@@ -47,7 +47,16 @@ class Plek:
     enricher: Enricher
     verifier: Verifier
     open_source: PlacesSource | None = None  # "open"; None until the data is downloaded
+    google_ready: bool = True  # False until DataForSEO is set up; then "open" is the default
     rate_limiter: RateLimiter = field(default_factory=lambda: RateLimiter(REQUESTS_PER_MINUTE, 60))
+
+    def pick_source(self, source: str | None) -> str:
+        """The source to use: the one asked for, or Google when it's set up, else open data."""
+        if not source:
+            return "google" if self.google_ready else "open"
+        if source == "google" and not self.google_ready:
+            raise PlekError(503, "source_unavailable", hint="Google Maps isn't connected yet. Use source=open.")
+        return source
 
     def guard(self, db: Session, account: Account, limit: int) -> None:
         """Per-account rate limit, and a smaller pull size until the account has paid once."""
@@ -67,8 +76,9 @@ class Plek:
 
     # --- paid -------------------------------------------------------------
 
-    def places(self, db: Session, account: Account, q: str, near: str, limit: int, source: str = "google") -> dict:
+    def places(self, db: Session, account: Account, q: str, near: str, limit: int, source: str | None = None) -> dict:
         """Businesses matching `q` near `near`. Charged per place returned."""
+        source = self.pick_source(source)
         check_input(q, near, limit, source)
         self.guard(db, account, limit)
         price = self.place_price(source)
@@ -86,8 +96,9 @@ class Plek:
         per_place = self.place_price(source) + s.price_per_email_lead_micro + (s.price_per_verify_micro if verify else 0)
         return limit * per_place
 
-    def leads(self, db: Session, account: Account, q: str, near: str, limit: int, verify: bool = False, source: str = "google", prepaid: bool = False) -> dict:
+    def leads(self, db: Session, account: Account, q: str, near: str, limit: int, verify: bool = False, source: str | None = None, prepaid: bool = False) -> dict:
         """Places plus emails, phones and social links."""
+        source = self.pick_source(source)
         check_input(q, near, limit, source)
         s = self.settings
         if not prepaid:

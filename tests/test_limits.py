@@ -54,3 +54,17 @@ def test_new_accounts_per_ip_are_capped(engine):
     assert client.post("/v1/signup", json={"email": "a0@agency.com"}).status_code == 200
     # Another network is unaffected.
     assert client.post("/v1/signup", json={"email": "b@agency.com"}, headers={"Fly-Client-IP": "203.0.113.9"}).status_code == 200
+
+
+def test_open_data_is_the_default_until_google_is_set_up():
+    from plek.service import Plek, PlekError
+    from plek.config import Settings
+    import pytest
+
+    plek = Plek(settings=Settings(), places_source=None, enricher=None, verifier=None, google_ready=False)
+    assert plek.pick_source(None) == "open"
+    assert plek.pick_source("open") == "open"
+    with pytest.raises(PlekError) as error:
+        plek.pick_source("google")
+    assert error.value.status == 503
+    assert Plek(settings=Settings(), places_source=None, enricher=None, verifier=None).pick_source(None) == "google"

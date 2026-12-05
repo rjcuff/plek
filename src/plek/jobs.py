@@ -12,8 +12,9 @@ from plek.models import Account, Job
 from plek.service import Plek, PlekError, check_input
 
 
-def create_job(db: Session, plek: Plek, account: Account, q: str, near: str, limit: int, verify: bool, source: str) -> Job:
+def create_job(db: Session, plek: Plek, account: Account, q: str, near: str, limit: int, verify: bool, source: str | None) -> Job:
     """Reserve the worst-case cost and save a queued job. Raises PlekError(402) if they can't afford it."""
+    source = plek.pick_source(source)
     check_input(q, near, limit, source)
     plek.guard(db, account, limit)
     reserve = plek.leads_max_cost(limit, verify, source)

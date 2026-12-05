@@ -247,7 +247,7 @@ def test_version(capsys):
 
 
 def test_source_flag_is_sent(tmp_path, monkeypatch):
-    """--source open reaches the API; the default is google."""
+    """--source open reaches the API; without it the server picks the source."""
     import httpx
     from plek.cli import main
 
@@ -263,7 +263,7 @@ def test_source_flag_is_sent(tmp_path, monkeypatch):
     main(["search", "dentist", "--near", "Phoenix, AZ", "--source", "open"], client=client)
     main(["leads", "dentist", "--near", "Phoenix, AZ"], client=client)
     assert seen[0]["source"] == "open"
-    assert seen[1]["source"] == "google"
+    assert "source" not in seen[1]
 
 
 def test_big_leads_pull_runs_as_a_job(tmp_path, monkeypatch, capsys):
