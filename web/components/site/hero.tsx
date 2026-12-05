@@ -7,7 +7,7 @@ import { CopyButton } from "@/components/motion/copy-button";
 import { SETUP_LINE } from "@/lib/catalog";
 import { EASE_OUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
-import { PuzzleCube } from "./puzzle-cube";
+import { PlekBlock } from "./plek-block";
 
 // The hero plays one example job at a time. The agent card and the command change together.
 const JOBS: { agent: string; logo: string; task: string; steps: string[]; command: string }[] = [
@@ -166,8 +166,8 @@ export function Hero() {
         </div>
 
         <div className="order-1 flex flex-col items-center lg:order-2 lg:mt-12">
-          <div ref={mapRef} className="w-full max-w-[240px] sm:max-w-[400px]">
-            <PuzzleCube className="w-full" />
+          <div ref={mapRef} className="w-full max-w-[220px] sm:max-w-[340px]">
+            <PlekBlock className="w-full" />
           </div>
           <code className="mt-5 max-w-full whitespace-nowrap rounded-xl border border-border-strong bg-card px-3 py-2.5 font-mono text-[11px] sm:px-5 sm:py-3 sm:text-[13px] lg:max-w-none">
             <AnimatePresence mode="wait" initial={false}>

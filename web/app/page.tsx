@@ -43,18 +43,16 @@ const OPEN_SOURCE = [
 ];
 
 // Structured data so search engines can show plek as an app with a price.
-const JSON_LD = [
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "plek",
-    url: PUBLIC_URL,
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "Any",
-    description: "Local business data for AI agents. Places, emails, phones and social profiles, paid per result.",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Pay per result, no subscription" },
-  },
-];
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "plek",
+  url: PUBLIC_URL,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any",
+  description: "Local business data for AI agents. Places, emails, phones and social profiles, paid per result.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Pay per result, no subscription" },
+};
 
 export default function Home() {
   return (

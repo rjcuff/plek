@@ -110,3 +110,12 @@
 @media (prefers-reduced-motion: reduce) {
   .pulse { display: none; }
 }
+
+/* The hero's plek block (components/site/plek-block.tsx). */
+.block-float { animation: block-float 5s ease-in-out infinite; }
+@keyframes block-float { 0%, 100% { transform: none; } 50% { transform: translateY(-8px); } }
+.block-shadow { transform-box: fill-box; transform-origin: center; animation: block-shadow 5s ease-in-out infinite; }
+@keyframes block-shadow { 0%, 100% { transform: none; } 50% { transform: scaleX(0.88); opacity: 0.07; } }
+.block-sheen { animation: block-sheen 6s ease-in-out infinite; }
+@keyframes block-sheen { 0%, 40% { transform: skewX(-18deg) translateX(0); } 75%, 100% { transform: skewX(-18deg) translateX(420px); } }
+.plek-block-still .block-float, .plek-block-still .block-shadow, .plek-block-still .block-sheen { animation: none; }
