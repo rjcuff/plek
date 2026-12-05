@@ -9,11 +9,10 @@ import { EASE_OUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
 import { UsMap, type City } from "./us-map";
 
-// The hero plays one example job at a time. The ask in the headline, the
-// agent card, the city lit up on the map and the command all change together.
-const JOBS: { ask: string; agent: string; logo: string; city: City; task: string; steps: string[]; command: string }[] = [
+// The hero plays one example job at a time. The agent card, the city lit up
+// on the map and the command all change together.
+const JOBS: { agent: string; logo: string; city: City; task: string; steps: string[]; command: string }[] = [
   {
-    ask: "roofer in Dallas",
     agent: "Claude Code",
     city: "dallas",
     logo: "claude",
@@ -22,7 +21,6 @@ const JOBS: { ask: string; agent: string; logo: string; city: City; task: string
     command: 'plek leads "roofer" --near "Dallas, TX"',
   },
   {
-    ask: "coffee shop in Austin",
     agent: "ChatGPT",
     city: "austin",
     logo: "chatgpt",
@@ -31,7 +29,6 @@ const JOBS: { ask: string; agent: string; logo: string; city: City; task: string
     command: 'plek search "coffee shop" --near "Austin, TX"',
   },
   {
-    ask: "gym in Phoenix",
     agent: "Cursor",
     city: "phoenix",
     logo: "cursor",
@@ -40,7 +37,6 @@ const JOBS: { ask: string; agent: string; logo: string; city: City; task: string
     command: 'plek search "gym" --near "Phoenix, AZ"',
   },
   {
-    ask: "cafe in Tampa",
     agent: "Grok",
     city: "tampa",
     logo: "grok",
@@ -49,7 +45,6 @@ const JOBS: { ask: string; agent: string; logo: string; city: City; task: string
     command: 'plek search "cafe" --near "Tampa, FL"',
   },
   {
-    ask: "med spa in Miami",
     agent: "OpenClaw",
     city: "miami",
     logo: "openclaw",
@@ -133,21 +128,8 @@ export function Hero() {
         >
           18M+ US places<span className="hidden sm:inline"> · 4 sources</span> · pay per result ↗
         </a>
-        <h1 className="mx-auto mt-5 min-h-[3.15em] max-w-5xl font-mono text-[clamp(28px,4.2vw,56px)] font-normal leading-[1.05] tracking-[-0.04em] text-balance sm:min-h-[2.1em] md:mt-6">
-          Every{" "}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={job.ask}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.35, ease: "easeInOut" }}
-              className="text-accent"
-            >
-              {job.ask}
-            </motion.span>
-          </AnimatePresence>
-          , with a verified email.
+        <h1 className="mx-auto mt-5 max-w-4xl font-mono text-[clamp(30px,4.6vw,60px)] font-normal leading-[1.05] tracking-[-0.04em] text-balance md:mt-6">
+          Local business leads for your AI agent.
         </h1>
         <p className="mx-auto mt-3 max-w-3xl font-mono text-[clamp(15px,1.5vw,19px)] leading-relaxed text-muted-foreground text-balance md:mt-4">
           One ask from <span className="whitespace-nowrap"><AgentLogos />.</span> plek finds the places, reads their websites, checks the emails and hands back clean rows.
