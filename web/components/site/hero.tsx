@@ -9,11 +9,11 @@ import { EASE_OUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
 import { UsMap, type City } from "./us-map";
 
-// The hero plays one example job at a time. The role in the headline, the
+// The hero plays one example job at a time. The ask in the headline, the
 // agent card, the city lit up on the map and the command all change together.
-const JOBS: { role: string; agent: string; logo: string; city: City; task: string; steps: string[]; command: string }[] = [
+const JOBS: { ask: string; agent: string; logo: string; city: City; task: string; steps: string[]; command: string }[] = [
   {
-    role: "local lead machine",
+    ask: "roofer in Dallas",
     agent: "Claude Code",
     city: "dallas",
     logo: "claude",
@@ -22,7 +22,7 @@ const JOBS: { role: string; agent: string; logo: string; city: City; task: strin
     command: 'plek leads "roofer" --near "Dallas, TX"',
   },
   {
-    role: "local SEO analyst",
+    ask: "coffee shop in Austin",
     agent: "ChatGPT",
     city: "austin",
     logo: "chatgpt",
@@ -31,7 +31,7 @@ const JOBS: { role: string; agent: string; logo: string; city: City; task: strin
     command: 'plek search "coffee shop" --near "Austin, TX"',
   },
   {
-    role: "market researcher",
+    ask: "gym in Phoenix",
     agent: "Cursor",
     city: "phoenix",
     logo: "cursor",
@@ -40,7 +40,7 @@ const JOBS: { role: string; agent: string; logo: string; city: City; task: strin
     command: 'plek search "gym" --near "Phoenix, AZ"',
   },
   {
-    role: "site scout",
+    ask: "cafe in Tampa",
     agent: "Grok",
     city: "tampa",
     logo: "grok",
@@ -49,7 +49,7 @@ const JOBS: { role: string; agent: string; logo: string; city: City; task: strin
     command: 'plek search "cafe" --near "Tampa, FL"',
   },
   {
-    role: "sales assistant",
+    ask: "med spa in Miami",
     agent: "OpenClaw",
     city: "miami",
     logo: "openclaw",
@@ -133,25 +133,24 @@ export function Hero() {
         >
           18M+ US places<span className="hidden sm:inline"> · 4 sources</span> · pay per result ↗
         </a>
-        <h1 className="mt-5 font-mono text-[clamp(32px,4.8vw,64px)] font-normal leading-[1.05] tracking-[-0.04em] text-balance md:mt-6">
-          OpenRouter for local data
+        <h1 className="mx-auto mt-5 min-h-[3.15em] max-w-5xl font-mono text-[clamp(28px,4.2vw,56px)] font-normal leading-[1.05] tracking-[-0.04em] text-balance sm:min-h-[2.1em] md:mt-6">
+          Every{" "}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={job.ask}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.35, ease: "easeInOut" }}
+              className="text-accent"
+            >
+              {job.ask}
+            </motion.span>
+          </AnimatePresence>
+          , with a verified email.
         </h1>
-        <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-mono text-[clamp(17px,2vw,26px)] text-muted-foreground md:mt-4">
-          Turn <AgentLogos /> into a
-          <span className="inline-flex items-center text-foreground">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={job.role}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-                className="whitespace-nowrap"
-              >
-                {job.role}
-              </motion.span>
-            </AnimatePresence>
-          </span>
+        <p className="mx-auto mt-3 max-w-3xl font-mono text-[clamp(15px,1.5vw,19px)] leading-relaxed text-muted-foreground text-balance md:mt-4">
+          One ask from <span className="whitespace-nowrap"><AgentLogos />.</span> plek finds the places, reads their websites, checks the emails and hands back clean rows.
         </p>
       </div>
 
@@ -239,14 +238,14 @@ export function Hero() {
           </div>
           <p className="mt-4 text-center font-mono text-sm text-muted-foreground">Google via DataForSEO · 18M+ open places</p>
           <p className="mt-3 text-center font-mono text-xs text-muted-foreground">
-            <span className="text-success">no scrapers to run</span> · one key
+            <span className="text-success">one call</span> · no tool chaining
           </p>
         </div>
       </div>
 
       <div className="mx-auto mt-10 max-w-[600px] rounded-[22px] bg-foreground p-2.5 pt-4 text-background lg:mt-8">
         <p className="flex flex-wrap items-center justify-center gap-3 pb-3.5 font-medium">
-          Give this to your agent <AgentLogos dark />
+          One line to set up <AgentLogos dark />
         </p>
         <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] py-2 pl-4 pr-2 sm:pl-5">
           <code className="scrollbar-hide min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[13px] sm:text-[15px]">

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { NumberTicker } from "@/components/motion/number-ticker";
 import { RangeSlider } from "@/components/motion/range-slider";
@@ -10,7 +11,7 @@ import { PRICE, money } from "@/lib/catalog";
 // Worst case: every place comes back with an email. Usually it's less,
 // because the email premium is only charged when an email is found.
 
-// Outscraper's all-in price with emails, about $10 per 1,000 (third-party estimate, December 2026).
+// Outscraper's all-in price with emails, about $10 per 1,000: the middle of the $9 to $11 on /compare.
 const OUTSCRAPER_PER_LEAD = 10_000;
 
 export function PriceCalculator() {
@@ -48,7 +49,10 @@ export function PriceCalculator() {
         <span className="text-sm text-muted-foreground">At most</span>
         <NumberTicker value={total} format={(v) => money(v)} className="font-mono text-4xl font-medium tracking-tight" />
         <span className="text-sm text-muted-foreground">
-          Outscraper with emails: about {money(count * OUTSCRAPER_PER_LEAD)}
+          <Link href="/compare/" className="link">
+            Outscraper with emails
+          </Link>
+          : about {money(count * OUTSCRAPER_PER_LEAD)}
         </span>
       </div>
     </div>

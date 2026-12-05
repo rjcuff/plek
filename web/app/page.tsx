@@ -15,9 +15,15 @@ const SAMPLE = [
   { name: "Elm Fork Restoration", city: "Irving, TX", phone: "(972) 555-0129", email: "—", rating: "4.5", reviews: 37, status: "" },
 ];
 
+// TODO(Ryan): replace with the share of businesses with a website where plek found an email,
+// from your own test pulls. The stat stays hidden until it's set.
+const EMAIL_FOUND_RATE: number | null = null;
+
+const PIPELINE = ["Find places", "Read websites", "Verify emails", "Clean rows"];
+
 const STEPS = [
   ["Paste one line", "Your agent reads plek's llms.txt, installs the CLI, and asks you for your key. MCP clients add the /mcp/ address instead."],
-  ["Ask for the list you want", "“Every med spa in Austin with an email.” plek finds the places, reads each business's website for emails, phones and social links, and checks the emails."],
+  ["Ask for the list", "“Every med spa in Austin with an email.” plek runs the whole pipeline in one call, so your agent doesn't chain a maps tool, a scraper and a verifier."],
   ["Pay for what comes back", "Each call reports what it cost. Big pulls reserve the worst case up front and refund the rest. If a provider fails, you aren't charged."],
 ];
 
@@ -59,11 +65,11 @@ export default function Home() {
       <Hero />
 
       <section className="mx-auto mt-4 max-w-5xl px-5">
-        <dl className="grid grid-cols-2 gap-y-6 border-y border-border py-6 md:grid-cols-4">
+        <dl className={`grid grid-cols-2 gap-y-6 border-y border-border py-6 ${EMAIL_FOUND_RATE === null ? "md:grid-cols-3" : "md:grid-cols-4"}`}>
           {[
             ["18.3M", "US places in open map data"],
             ["0.1 s", "to search a whole city"],
-            ["9 of 20", "Dallas roofers had an email in our first test run"],
+            ...(EMAIL_FOUND_RATE === null ? [] : [[`${EMAIL_FOUND_RATE}%`, "of businesses with a website get an email"]]),
             ["$0 / month", "you pay per result"],
           ].map(([value, label]) => (
             <div key={label} className="px-3 text-center">
@@ -116,7 +122,15 @@ export default function Home() {
         <p className="mt-3 text-center text-xs text-muted-foreground">Sample rows. Businesses made up, emails masked.</p>
       </Section>
 
-      <Section title="Ask for a job, not a tool.">
+      <Section title="One ask. plek does the rest.">
+        <ol className="mx-auto mb-8 flex max-w-3xl flex-wrap items-center justify-center gap-x-2 gap-y-2 font-mono text-sm">
+          {PIPELINE.map((stage, i) => (
+            <li key={stage} className="flex items-center gap-2">
+              <span className="rounded-full border border-border-strong bg-card px-3 py-1.5">{stage}</span>
+              {i < PIPELINE.length - 1 ? <span aria-hidden className="text-muted-foreground">→</span> : null}
+            </li>
+          ))}
+        </ol>
         <ol className="grid gap-4 md:grid-cols-3">
           {STEPS.map(([title, body], i) => (
             <li key={title} className="rounded-2xl border border-border bg-card p-6 text-center">

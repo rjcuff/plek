@@ -47,4 +47,6 @@ export function money(microTotal: number): string {
 }
 
 export const PUBLIC_URL = "https://useplek.com";
+// Shown in the footer and on the legal pages. Needs a mailbox or forwarding (Resend only sends).
+export const SUPPORT_EMAIL = "support@useplek.com";
 export const SETUP_LINE = `set up plek - ${PUBLIC_URL}/llms.txt`;

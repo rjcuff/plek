@@ -112,7 +112,7 @@ def call(client: httpx.Client, path: str, params: dict | None = None, headers: d
         raise CliError(f"Balance too low ({needed} needed, {left} left). Add credit: plek topup 20", 2)
     if response.status_code == 502:
         raise CliError("The data provider failed; you were not charged.", 3)
-    if response.status_code in (422, 429, 503) and error.get("hint"):
+    if response.status_code in (403, 422, 429, 503) and error.get("hint"):
         raise CliError(error["hint"], 1)
     if response.status_code == 422:
         raise CliError(f"The API rejected the request: {error.get('detail', error.get('error', response.text))}", 1)

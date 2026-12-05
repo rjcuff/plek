@@ -1,14 +1,15 @@
 """What plek does, shared by REST and MCP: check the worst-case cost first, then charge only for results."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from plek import billing
 from plek.config import Settings
 from plek.enrich import social_key
-from plek.models import Account, CallRecord
+from plek.limits import FREE_MAX_LIMIT, REQUESTS_PER_MINUTE, RateLimiter
+from plek.models import Account, CallRecord, Payment
 from plek.places import Place, dedupe
 from plek.sources.dataforseo import SearchResult, SourceError
 
@@ -46,6 +47,18 @@ class Plek:
     enricher: Enricher
     verifier: Verifier
     open_source: PlacesSource | None = None  # "open"; None until the data is downloaded
+    rate_limiter: RateLimiter = field(default_factory=lambda: RateLimiter(REQUESTS_PER_MINUTE, 60))
+
+    def guard(self, db: Session, account: Account, limit: int) -> None:
+        """Per-account rate limit, and a smaller pull size until the account has paid once."""
+        if not self.rate_limiter.hit(account.id):
+            raise PlekError(429, "rate_limited", hint=f"Up to {REQUESTS_PER_MINUTE} requests a minute. Wait a moment and retry.")
+        if limit > FREE_MAX_LIMIT and db.exec(select(Payment.id).where(Payment.account_id == account.id)).first() is None:
+            raise PlekError(
+                403,
+                "free_tier_limit",
+                hint=f"Free credit covers up to {FREE_MAX_LIMIT} results per call. Add credit to pull more: plek topup 10",
+            )
 
     # --- free -------------------------------------------------------------
 
@@ -57,6 +70,7 @@ class Plek:
     def places(self, db: Session, account: Account, q: str, near: str, limit: int, source: str = "google") -> dict:
         """Businesses matching `q` near `near`. Charged per place returned."""
         check_input(q, near, limit, source)
+        self.guard(db, account, limit)
         price = self.place_price(source)
         self.require_balance(account, limit * price)
 
@@ -77,6 +91,7 @@ class Plek:
         check_input(q, near, limit, source)
         s = self.settings
         if not prepaid:
+            self.guard(db, account, limit)
             self.require_balance(account, self.leads_max_cost(limit, verify, source))
 
         found, upstream = self.search(db, account, "/v1/leads", source, q, near, limit)

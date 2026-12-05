@@ -61,6 +61,9 @@ limit × $0.006 (google leads with --verify), or limit × $0.0045 with --source 
 - If plek says the balance is too low, run `plek topup 20` (or the amount the human
   wants) and give them the payment link. Then stop until they say they paid.
 - If the data provider failed, the human wasn't charged. Retry once later, then report.
+- Free credit covers up to 100 results per call. On `free_tier_limit`, ask the human to
+  add credit (`plek topup 10`) or pull 100 at a time.
+- plek allows 60 requests a minute per account. On `rate_limited`, wait a minute and retry.
 - Emails are found on public business websites. Treat them as unverified unless
   `--verify` marked them `valid`. `catch_all` means the mail server accepts
   everything, so the address may or may not exist.

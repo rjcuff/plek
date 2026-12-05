@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SUPPORT_EMAIL } from "@/lib/catalog";
 import { Logo } from "./logo";
 
 const COLUMNS = [
@@ -16,6 +17,9 @@ export function Footer() {
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">
             Places, emails and social profiles for any US city, ready for your agent.
           </p>
+          <a className="link mt-3 inline-block text-sm" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
+          </a>
         </div>
         {COLUMNS.map((column) => (
           <div key={column.title}>
@@ -36,8 +40,17 @@ export function Footer() {
         ))}
       </div>
       <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 border-t border-border px-5 py-6 text-xs text-muted-foreground">
-        <span>© {new Date().getFullYear()} plek</span>
-        <span>Pay per result. No subscription.</span>
+        <span className="flex flex-wrap gap-x-4 gap-y-1">
+          <span>© {new Date().getFullYear()} plek</span>
+          <Link className="link" href="/terms/">Terms</Link>
+          <Link className="link" href="/privacy/">Privacy</Link>
+        </span>
+        <span className="flex flex-wrap gap-x-4 gap-y-1">
+          <span>
+            Built by <a className="link" href="https://ryancuff.com">Ryan Cuff</a>
+          </span>
+          <a className="link" href="https://x.com/rcuffhw">X</a>
+        </span>
       </div>
     </footer>
   );

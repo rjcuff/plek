@@ -17,6 +17,7 @@ from sqlmodel import Session, func, select
 
 from plek import billing
 from plek.config import Settings
+from plek.limits import SIGNUPS_PER_IP_PER_DAY, RateLimiter, client_ip
 from plek.models import Account, ApiKey, Payment, utcnow
 from plek.service import PlekError
 
@@ -127,6 +128,7 @@ def start_topup(settings: Settings, checkout: StripeCheckout, account: Account, 
 
 def accounts_router(settings: Settings, engine, mailer: Resend, checkout: StripeCheckout) -> APIRouter:
     router = APIRouter()
+    signups_per_ip = RateLimiter(SIGNUPS_PER_IP_PER_DAY, 24 * 3600)
 
     def error(status: int, code: str, **extra) -> JSONResponse:
         return JSONResponse({"error": code, **extra}, status_code=status)
@@ -142,6 +144,8 @@ def accounts_router(settings: Settings, engine, mailer: Resend, checkout: Stripe
             account = db.exec(select(Account).where(Account.email == email)).first()
             new_account = account is None
             if new_account:
+                if not signups_per_ip.hit(client_ip(request)):
+                    return error(429, "too_many_signups", hint="Too many new accounts from this network today. Email support if you need more.")
                 account = billing.create_account(db, email, settings.free_credit_micro)
             else:
                 hour_ago = utcnow() - timedelta(hours=1)

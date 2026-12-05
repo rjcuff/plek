@@ -7,7 +7,7 @@ import { PUBLIC_URL, SETUP_LINE } from "@/lib/catalog";
 
 const BY_HAND = [
   { title: "Install the CLI", body: "Needs uv or pipx. The script says so if neither is installed.", code: `curl -fsSL ${PUBLIC_URL}/install.sh | sh` },
-  { title: "Get a key", body: "It comes by email, with $1 of free credit. No card needed.", code: "plek signup you@company.com" },
+  { title: "Get a key", body: "It comes by email, with $1 of free credit for up to 100 results per call. No card needed.", code: "plek signup you@company.com" },
   { title: "Log in with your key", body: "Keys start with plek_. It's saved to ~/.config/plek/config.json, readable only by you.", code: "plek login" },
   { title: "Search", body: "Open data is the cheapest way to look around. Every paid command prints what it cost.", code: `plek search "dentist" --near "Phoenix, AZ" --source open --limit 20` },
   { title: "Get leads", body: "plek reads each website for emails and social links. Over 50 places runs as a background job, and the CLI waits.", code: `plek leads "dentist" --near "Phoenix, AZ" --verify --limit 200 --csv dentists.csv` },

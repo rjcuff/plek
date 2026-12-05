@@ -1,14 +1,16 @@
 # plek
 
-> plek gives AI agents local business data with one key: businesses from Google Maps
-> plus their emails, phones and social links, paid per result. "plek" is Dutch for "place".
+> plek turns one ask, like "every roofer in Dallas with a verified email", into clean rows.
+> One call finds the places (Google Maps or open map data), reads each website for emails,
+> phones and social links, and checks the emails. Paid per result.
 
 If a human pasted "set up plek - {PUBLIC_URL}/llms.txt", follow these steps.
 
 ## 1. Get a key
 
 Ask the human for their plek key (it starts with `plek_`). If they don't have one, ask for
-their email and get one sent to them (new accounts get $1 of free credit):
+their email and get one sent to them (new accounts get $1 of free credit, good for up
+to 100 results per call until they add credit):
 
     curl -X POST {PUBLIC_URL}/v1/signup -H "Content-Type: application/json" -d '{"email": "<their email>"}'
 
