@@ -1,66 +1,134 @@
-# plek
+<p align="center">
+  <a href="https://useplek.com"><img src="web/public/plek-mark.svg" width="64" alt="plek"></a>
+</p>
 
-Local business data for AI agents. One key, priced per result.
+<h1 align="center">plek</h1>
 
-An agent asks for something like "dentists in Phoenix, AZ" and gets back clean,
-de-duplicated businesses with phones, websites, emails and social profiles.
-plek picks the data source, holds the provider keys on the server, and charges
-a prepaid balance per result.
+<p align="center">
+  <b>Local business leads for your AI agent.</b><br>
+  One ask finds the places, reads their websites, checks the emails and hands back clean rows.
+</p>
 
-Hosted at [useplek.com](https://useplek.com). Point any agent at it:
+<p align="center">
+  <a href="https://useplek.com">Website</a> ·
+  <a href="https://useplek.com/quickstart/">Quickstart</a> ·
+  <a href="https://useplek.com/catalog/">Catalog</a> ·
+  <a href="https://useplek.com/llms.txt">llms.txt</a> ·
+  <a href="https://useplek.com/docs">API reference</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: FSL-1.1-ALv2" src="https://img.shields.io/badge/license-FSL--1.1--ALv2-black"></a>
+  <img alt="MCP server" src="https://img.shields.io/badge/MCP-server-e8551f">
+  <img alt="Pay per result" src="https://img.shields.io/badge/billing-pay%20per%20result-black">
+</p>
+
+![plek: local business leads for your AI agent](docs/assets/plek-hero.png)
+
+## What it does
+
+Ask your agent for "every med spa in Miami with an email" and plek does the whole job in one call:
+
+1. **Find places**: live Google Maps results, or 18M+ US places from Overture Maps open data.
+2. **Read websites**: emails, phones and social profiles from each business's own site (it follows robots.txt).
+3. **Verify emails**: valid, catch-all, invalid or unknown.
+4. **Clean rows**: one de-duplicated format, as JSON or CSV.
+
+No scrapers to run, no provider accounts, no subscription. A prepaid balance, charged per result.
+
+## Quickstart
+
+Paste this into Claude Code, ChatGPT, Cursor, Grok or OpenClaw:
 
 ```
 set up plek - https://useplek.com/llms.txt
 ```
 
-## What it does
+Your agent reads the setup file, installs the CLI and asks for your key. New keys come by email with $1 of free credit.
 
-- **Places:** `/v1/places` from live Google Maps (via DataForSEO) or Overture Maps open data (18M+ US places, queried locally).
-- **Leads:** `/v1/leads` adds emails, phones and social profiles found on each business's website (respects robots.txt), with optional email verification.
-- **Jobs:** `/v1/jobs/leads` for big pulls. The worst-case cost is reserved up front and the rest refunded.
-- **Accounts:** `/v1/signup` emails a key with $1 of free credit; `/v1/topup` returns a Stripe Checkout link.
-- **Agents:** an MCP server at `/mcp/`, a `plek` CLI, `/llms.txt`, `/skill.md` and an OpenClaw skill in `skills/plek`.
+<details>
+<summary><b>CLI</b></summary>
 
-## Run it
+```sh
+curl -fsSL https://useplek.com/install.sh | sh
+plek signup you@company.com          # the key arrives by email
+plek login
+plek search "dentist" --near "Phoenix, AZ"
+plek leads "roofer" --near "Dallas, TX" --verify --csv leads.csv
+plek balance
+plek topup 20
+```
+</details>
+
+<details>
+<summary><b>MCP</b></summary>
+
+```sh
+claude mcp add --transport http plek https://useplek.com/mcp/ --header "X-Plek-Token: plek_..."
+```
+
+Tools: `search_places`, `get_leads`, `start_leads_job`, `get_job`, `balance`, `topup`.
+</details>
+
+<details>
+<summary><b>REST</b></summary>
+
+```sh
+curl -H "X-Plek-Token: plek_..." \
+  "https://useplek.com/v1/leads?q=med%20spa&near=Miami,%20FL&limit=20"
+```
+
+Every paid response carries `X-Plek-Cost-Micro` (1 USD = 1,000,000 micro).
+</details>
+
+<details>
+<summary><b>OpenClaw</b></summary>
+
+```sh
+mkdir -p ~/.openclaw/skills/plek
+curl -fsSL https://useplek.com/skill.md -o ~/.openclaw/skills/plek/SKILL.md
+```
+</details>
+
+## Pricing
+
+| | Per 1,000 |
+|---|---|
+| Place from open map data | $0.50 |
+| Place from live Google Maps | $2.00 |
+| Lead with an email found | + $3.00 |
+| Verified email | + $1.00 |
+| Failed provider call | $0 |
+
+The email price is charged only when an email is found. Big pulls reserve the worst case up front and refund the rest.
+Free credit covers up to 100 results per call; there are 60 requests a minute per account.
+
+## Self-hosting
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/pytest -q                                   # recorded data, no live calls
-
 python scripts/download_overture.py --out data         # open data, about 1.4 GB
 .venv/bin/uvicorn plek.main:app --reload
-curl -X POST localhost:8000/v1/signup -H 'Content-Type: application/json' -d '{"email":"you@example.com"}'
-# Without RESEND_API_KEY the key is printed in the server log.
-curl -H "X-Plek-Token: plek_..." "localhost:8000/v1/places?q=dentist&near=Phoenix,%20AZ&source=open"
 ```
 
-The website is a Next.js static export in `web/`, built with [easeUI](https://easeui.dev) components. The API serves it at `/`:
-
-```sh
-cd web && pnpm install && pnpm build
-```
-
-After changing a price, run `python scripts/export_catalog.py`. After changing `skill.md`, run
+The website is a Next.js static export in `web/` (`pnpm build`), served by the API at `/`.
+After changing a price run `python scripts/export_catalog.py`; after changing `skill.md` run
 `python scripts/export_skill.py`. Tests fail if either copy is out of date.
-
-## Settings
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PLEK_DATABASE_URL` | `sqlite:///plek.db` | Postgres URL in production |
+| `PLEK_DATABASE_URL` | `sqlite:///plek.db` | SQLite or Postgres |
 | `PLEK_PUBLIC_URL` | `http://localhost:8000` | Base URL used in links and docs |
 | `PLEK_OVERTURE_DIR` | `data` | Where the open data lives |
-| `PLEK_WEB_DIR` | `web/out` | The built website |
-| `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | – | Google Maps source |
+| `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | – | Google Maps source (without it, open data is the default) |
 | `MILLIONVERIFIER_API_KEY` | – | Email verification |
 | `RESEND_API_KEY` | – | Emails new API keys |
-| `PLEK_EMAIL_FROM` | `plek <keys@useplek.com>` | Sender of key emails |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | – | Top-ups |
 | `PLEK_FREE_CREDIT_MICRO` | `1000000` | Free credit for new accounts ($1) |
 
-Prices are set with `PLEK_PRICE_*` variables in micro-dollars; see `src/plek/config.py`.
-
-## Layout
+<details>
+<summary><b>Code layout</b></summary>
 
 ```
 src/plek/
@@ -70,21 +138,28 @@ src/plek/
   cli.py              the plek command
   accounts.py         sign-up, Stripe top-ups and webhook
   billing.py          accounts, API keys, balance
+  limits.py           rate limits and the free-tier cap
   enrich.py           contact details from business websites
   jobs.py             background jobs for big pulls
   places.py           the common Place shape and de-duplication
   sources/            DataForSEO, MillionVerifier, Overture
   agent_docs/         llms.txt, skill.md, install.sh
-  catalog.py, site.py endpoint prices, /v1/catalog, the website
-  models.py, db.py    tables and engine (SQLite or Postgres)
 skills/plek/          the OpenClaw skill (MIT-0)
-scripts/              open-data download, catalog and skill export
+scripts/              open-data download, catalog and skill export, Resend setup
 web/                  the website
 tests/                pytest, with recorded provider responses
 ```
+</details>
+
+## Data and fair use
+
+plek returns public business information from Google Maps (through DataForSEO), Overture Maps
+(CDLA Permissive 2.0) and each business's own website. Use it business to business only and follow
+anti-spam law (CAN-SPAM, GDPR). Questions: [ryan.cuff@icloud.com](mailto:ryan.cuff@icloud.com).
 
 ## License
 
-[FSL-1.1-ALv2](LICENSE): use, change and self-host it freely, but don't offer it
-as a competing paid service. Each release becomes Apache 2.0 two years after it ships.
-The skill in `skills/plek` is MIT-0.
+[FSL-1.1-ALv2](LICENSE): use, change and self-host it freely, but don't offer it as a competing paid
+service. Each release becomes Apache 2.0 two years after it ships. The skill in `skills/plek` is MIT-0.
+
+Built by [Ryan Cuff](https://ryancuff.com).
