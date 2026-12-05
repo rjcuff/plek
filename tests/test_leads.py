@@ -69,3 +69,34 @@ def test_leads_402_uses_worst_case_price(engine):
     response = client.get("/v1/leads", params={"q": "d", "near": "P", "limit": 10, "verify": "true"}, headers=headers)
     assert response.status_code == 402
     assert response.json()["needed_micro"] == 60_000
+
+
+class FakeMailCheck:
+    def __init__(self, dead):
+        self.dead = dead
+        self.asked = None
+
+    def dead_domains(self, domains):
+        self.asked = domains
+        return self.dead & domains
+
+
+def test_emails_on_domains_without_mail_are_dropped_and_not_charged(engine):
+    mail_check = FakeMailCheck(dead={"sunrisedental.example", "gmail.com"})
+    client, headers = make_client(engine, FakeSource(), enricher=fake_enricher, mail_check=mail_check)
+
+    body = client.get("/v1/leads", params={"q": "dentist", "near": "Phoenix, AZ"}, headers=headers).json()
+
+    assert mail_check.asked == {"sunrisedental.example", "gmail.com"}
+    assert body["places"][0]["emails"] == []
+    assert body["with_email"] == 0
+    assert body["cost_micro"] == 4_000  # 2 places, no email premium
+
+
+def test_only_dead_domains_lose_their_emails(engine):
+    client, headers = make_client(engine, FakeSource(), enricher=fake_enricher, mail_check=FakeMailCheck(dead={"gmail.com"}))
+
+    body = client.get("/v1/leads", params={"q": "dentist", "near": "Phoenix, AZ"}, headers=headers).json()
+
+    assert body["places"][0]["emails"] == ["hello@sunrisedental.example"]
+    assert body["cost_micro"] == 7_000

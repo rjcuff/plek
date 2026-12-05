@@ -13,6 +13,7 @@ dependencies = [
     # built-in telemetry (TypeError in get_logger). Drop this pin once fixed.
     "opentelemetry-api<1.46",
     "psycopg[binary]>=3.2",  # Postgres driver for production (Neon)
+    "dnspython>=2.6",  # checks that an email's domain can receive mail
     "duckdb>=1.1",  # queries the Overture open data files
     "sqlmodel>=0.0.22",
     "uvicorn>=0.30",

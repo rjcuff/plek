@@ -12,6 +12,7 @@ from plek.accounts import Resend, StripeCheckout, accounts_router, start_topup
 from plek.config import Settings, load_settings
 from plek.db import create_tables, make_engine
 from plek import jobs
+from plek.mailcheck import MailCheck
 from plek.mcp_server import build_mcp
 from plek.models import Account, Job
 from plek.service import MAX_LIMIT, Plek, PlekError
@@ -50,6 +51,7 @@ def create_app(
     job_runner=None,
     mailer=None,
     checkout=None,
+    mail_check=None,
 ) -> FastAPI:
     """Build the app. Tests pass their own engine, fake providers, a fake mailer and Stripe, and a job runner that runs at once."""
     settings = settings or load_settings()
@@ -63,6 +65,8 @@ def create_app(
         # `...` means "not given": tests pass None to mean "no open data".
         open_source=default_open_source(settings) if open_source is ... else open_source,
         google_ready=places_source is not None or bool(settings.dataforseo_login),
+        # Real DNS goes with the real web crawler. Tests that fake the crawler skip it unless they pass one.
+        mail_check=mail_check or (MailCheck() if enricher is None else None),
     )
 
     job_runner = job_runner or jobs.run_in_background

@@ -289,3 +289,20 @@ def test_falls_back_to_www_when_the_bare_domain_does_not_answer():
     assert result.error is None
     assert result.website == "https://smiledental.com"
     assert result.emails == ["hi@smiledental.com"]
+
+
+def test_detects_what_the_homepage_runs_on():
+    html = """
+    <link rel="stylesheet" href="/wp-content/themes/roof/style.css">
+    <script src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>
+    <a href="https://calendly.com/smiledental/visit">Book</a>
+    <p>hello@smiledental.com</p>
+    """
+    result = enrich_website("smiledental.com", fake_site({"https://smiledental.com": html}))
+
+    assert result.tech == ["wordpress", "calendly", "google_analytics"]
+
+
+def test_plain_site_has_no_tech():
+    result = enrich_website("smiledental.com", fake_site({"https://smiledental.com": "<p>hi@smiledental.com</p>"}))
+    assert result.tech == []

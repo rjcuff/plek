@@ -4,7 +4,7 @@ If those have no email, it also tries the usual contact addresses (/contact, /ab
 
 import re
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from urllib.parse import unquote, urljoin, urlparse
 from urllib.robotparser import RobotFileParser
@@ -60,6 +60,40 @@ SOCIAL_HOSTS = {
     "youtube.com": "youtube",
     "tiktok.com": "tiktok",
 }
+# What a homepage runs on, spotted by a telltale address or snippet in its HTML. Agencies use
+# these to pick leads: no booking tool, an old site builder, no ad tracking.
+TECH_SIGNS = {
+    # site builders
+    "wordpress": ["/wp-content/", "/wp-includes/"],
+    "wix": ["static.wixstatic.com", "wix.com website builder"],
+    "squarespace": ["static1.squarespace.com", "squarespace.com"],
+    "shopify": ["cdn.shopify.com"],
+    "godaddy": ["img1.wsimg.com"],
+    "webflow": ["assets.website-files.com", "data-wf-site"],
+    "weebly": ["editmysite.com", "weebly.com"],
+    "duda": ["multiscreensite.com"],
+    # booking and scheduling
+    "calendly": ["calendly.com"],
+    "acuity": ["acuityscheduling.com"],
+    "square_appointments": ["squareup.com/appointments", "app.squareup.com/appointments"],
+    "vagaro": ["vagaro.com"],
+    "mindbody": ["mindbodyonline.com", "healcode.com"],
+    "booksy": ["booksy.com"],
+    "zocdoc": ["zocdoc.com"],
+    "opentable": ["opentable.com"],
+    "housecall_pro": ["housecallpro.com"],
+    "jobber": ["getjobber.com"],
+    "servicetitan": ["servicetitan.com"],
+    # ads, analytics and chat
+    "google_analytics": ["googletagmanager.com/gtag", "google-analytics.com"],
+    "google_ads": ["googleadservices.com", "gtag('config', 'aw-", 'gtag("config", "aw-'],
+    "meta_pixel": ["connect.facebook.net", "fbq("],
+    "podium": ["podium.com"],
+    "birdeye": ["birdeye.com"],
+    "intercom": ["widget.intercom.io"],
+    "tawk": ["embed.tawk.to"],
+}
+
 # Path parts that mean "share this page" or "a single video", not a profile.
 NOT_PROFILE_PARTS = {"sharer", "sharer.php", "share", "share.php", "intent", "dialog", "plugins", "watch", "embed"}
 
@@ -72,6 +106,7 @@ class Contacts:
     socials: dict[str, str]  # facebook, instagram, linkedin, x, youtube, tiktok -> profile URL
     pages_fetched: int
     error: str | None = None  # set when the site couldn't be fetched
+    tech: list[str] = field(default_factory=list)  # what the homepage runs on, see TECH_SIGNS
 
 
 class PageParser(HTMLParser):
@@ -177,6 +212,12 @@ def social_key(url: str) -> str | None:
     if key == "linkedin" and parts[0] not in ("company", "in"):
         return None
     return key
+
+
+def detect_tech(html: str) -> list[str]:
+    """The TECH_SIGNS names found in a page's HTML, in TECH_SIGNS order."""
+    lowered = html.lower()
+    return [name for name, signs in TECH_SIGNS.items() if any(sign in lowered for sign in signs)]
 
 
 def find_emails(page: PageParser) -> list[str]:
@@ -310,6 +351,7 @@ def enrich_website(url: str, client: httpx.Client) -> Contacts:
         return result
 
     final_url, html = homepage
+    result.tech = detect_tech(html)
     first = parse_page(html)
     pages = [(final_url, first)]
     tried = {final_url.rstrip("/")}

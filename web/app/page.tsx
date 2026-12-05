@@ -21,8 +21,8 @@ const GITHUB = "https://github.com/rjcuff/plek";
 const SOURCES = [
   ["Overture Maps", "18M+ US places from open map data. Name, address, phone, website and category."],
   ["Google Maps", "Live results through DataForSEO. Adds the rating, review count and Google place ID."],
-  ["The business's own website", "plek reads it for emails, extra phones and social profiles. It names itself and follows robots.txt."],
-  ["MillionVerifier", "Checks each email and marks it valid, catch-all, invalid or unknown."],
+  ["The business's own website", "plek reads it for emails, phones, social profiles and what the site runs on: WordPress, Wix, Calendly, ad tags. It follows robots.txt."],
+  ["Email checks", "A free mail-server check drops dead emails before you pay. MillionVerifier then marks the rest valid, catch-all, invalid or unknown."],
 ];
 
 const PAY_AS_YOU_GO = [

@@ -28,7 +28,7 @@ SEARCH_CSV_COLUMNS = [
 LEADS_CSV_COLUMNS = [
     "name", "phone", "website", "email", "all_emails", "address", "city", "region",
     "postal_code", "rating", "review_count", "facebook", "instagram", "linkedin",
-    "google_place_id",
+    "tech", "google_place_id",
 ]
 
 
@@ -177,6 +177,7 @@ def lead_row(place: dict) -> dict:
         "facebook": socials.get("facebook", ""),
         "instagram": socials.get("instagram", ""),
         "linkedin": socials.get("linkedin", ""),
+        "tech": "; ".join(place.get("tech") or []),
     }
 
 

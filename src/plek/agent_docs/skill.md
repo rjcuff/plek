@@ -27,7 +27,9 @@ metadata:
 1. Search: `plek search "dentist" --near "Phoenix, AZ" --limit 20`
    Gives name, phone, website, rating and review count. $0.002 per place.
 2. Leads: `plek leads "dentist" --near "Phoenix, AZ" --limit 100 --csv leads.csv`
-   Adds emails, phones and social links found on each business's website.
+   Adds emails, phones and social links found on each business's website, and `tech`: what the
+   site runs on (wordpress, wix, calendly, google_ads, meta_pixel...). Emails on domains that can't
+   receive mail are dropped before you're charged.
    $0.002 per place, +$0.003 per place where an email is found.
    Pulls over 50 places run as a background job: the CLI starts it, waits and
    prints dots. The worst-case cost is reserved first and the unused part refunded.

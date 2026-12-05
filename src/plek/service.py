@@ -38,6 +38,10 @@ class Verifier(Protocol):
 Enricher = Callable[[list[str]], dict]
 
 
+class MailCheck(Protocol):
+    def dead_domains(self, domains: set[str]) -> set[str]: ...
+
+
 @dataclass
 class Plek:
     """Everything a request needs: settings and the data providers."""
@@ -48,6 +52,7 @@ class Plek:
     verifier: Verifier
     open_source: PlacesSource | None = None  # "open"; None until the data is downloaded
     google_ready: bool = True  # False until DataForSEO is set up; then "open" is the default
+    mail_check: MailCheck | None = None  # drops emails whose domain takes no mail (see plek.mailcheck)
     rate_limiter: RateLimiter = field(default_factory=lambda: RateLimiter(REQUESTS_PER_MINUTE, 60))
 
     def pick_source(self, source: str | None) -> str:
@@ -110,9 +115,15 @@ class Plek:
         websites = [p.website for p in found if p.website]
         contacts = self.enricher(websites) if websites else {}
 
-        rows, cost = [], 0
-        for place in found:
-            row = lead_row(place, contacts.get(place.website) if place.website else None)
+        rows = [lead_row(place, contacts.get(place.website) if place.website else None) for place in found]
+        if self.mail_check:
+            # Before charging: an email on a domain that can't receive mail isn't worth anything.
+            dead = self.mail_check.dead_domains({e.split("@")[-1] for row in rows for e in row["emails"]})
+            for row in rows:
+                row["emails"] = [e for e in row["emails"] if e.split("@")[-1].lower() not in dead]
+
+        cost = 0
+        for row in rows:
             cost += self.place_price(source)
             if row["emails"]:
                 cost += s.price_per_email_lead_micro
@@ -121,7 +132,6 @@ class Plek:
                     row["verified_emails"] = [{"email": row["emails"][0], "status": status}]
                     cost += s.price_per_verify_micro
                     upstream += verify_upstream
-            rows.append(row)
 
         if not prepaid:
             billing.charge(db, account, cost)
@@ -171,7 +181,7 @@ class Plek:
 
 
 def lead_row(place: Place, contacts) -> dict:
-    """One lead: the place plus every email, phone and social link we know."""
+    """One lead: the place plus every email, phone and social link we know, and what its website runs on."""
     row = place.to_dict()
     crawled_emails = list(contacts.emails) if contacts else []
     row["emails"] = list(dict.fromkeys(crawled_emails + place.emails))
@@ -182,6 +192,7 @@ def lead_row(place: Place, contacts) -> dict:
         if key and key not in socials:
             socials[key] = link
     row["socials"] = socials
+    row["tech"] = list(getattr(contacts, "tech", []) or [])
     return row
 
 
