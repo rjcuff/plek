@@ -95,7 +95,7 @@
   .link { @apply text-foreground transition-colors hover:text-accent; }
 }
 
-/* Hero: the lines to each source with a pulse running along them, and the map's pings. */
+/* Hero: the lines to each source, with a pulse running along them. */
 .wire { fill: none; stroke: rgb(20 20 20 / 0.12); stroke-width: 1; }
 .pulse {
   fill: none;
@@ -107,25 +107,17 @@
 }
 .pulse-in { animation-direction: reverse; }
 @keyframes pulse { from { stroke-dashoffset: 5; } to { stroke-dashoffset: -100; } }
-.us-dot { transition: fill 0.6s ease, opacity 0.6s ease, r 0.6s ease; }
-.ripple {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.5;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ripple 2.4s ease-out infinite;
+/* The hero's puzzle cube: 27 cubies, each with six faces. Sizes are in em, set by font-size. */
+.puzzle-scene { perspective: 900px; }
+.puzzle-cube { transform-style: preserve-3d; transform: rotateX(-26deg) rotateY(-36deg); }
+.puzzle-spin { animation: puzzle-spin 24s linear infinite; }
+@keyframes puzzle-spin {
+  from { transform: rotateX(-26deg) rotateY(-36deg); }
+  to { transform: rotateX(-26deg) rotateY(324deg); }
 }
-@keyframes ripple { from { transform: scale(0.4); opacity: 0.8; } to { transform: scale(3); opacity: 0; } }
-.ping {
-  fill: var(--accent);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ping 3.6s ease-out infinite;
-}
-@keyframes ping { 0%, 70%, 100% { opacity: 0; transform: scale(0.6); } 78% { opacity: 0.9; transform: scale(1); } }
+.puzzle-cubie { transform-style: preserve-3d; }
+.puzzle-face { background: #141414; backface-visibility: hidden; }
+.puzzle-face > span { position: absolute; inset: 0.06em; border-radius: 0.12em; }
 @media (prefers-reduced-motion: reduce) {
-  .pulse, .ping { display: none; }
-  .ripple { animation: none; opacity: 0.4; }
+  .pulse { display: none; }
 }

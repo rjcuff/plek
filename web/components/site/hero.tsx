@@ -7,14 +7,12 @@ import { CopyButton } from "@/components/motion/copy-button";
 import { SETUP_LINE } from "@/lib/catalog";
 import { EASE_OUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
-import { UsMap, type City } from "./us-map";
+import { PuzzleCube } from "./puzzle-cube";
 
-// The hero plays one example job at a time. The agent card, the city lit up
-// on the map and the command all change together.
-const JOBS: { agent: string; logo: string; city: City; task: string; steps: string[]; command: string }[] = [
+// The hero plays one example job at a time. The agent card and the command change together.
+const JOBS: { agent: string; logo: string; task: string; steps: string[]; command: string }[] = [
   {
     agent: "Claude Code",
-    city: "dallas",
     logo: "claude",
     task: "building a lead list",
     steps: ["find roofers in Dallas", "read their websites", "verify the emails", "save leads.csv"],
@@ -22,7 +20,6 @@ const JOBS: { agent: string; logo: string; city: City; task: string; steps: stri
   },
   {
     agent: "ChatGPT",
-    city: "austin",
     logo: "chatgpt",
     task: "auditing local SEO",
     steps: ["map coffee shops in Austin", "pull ratings and reviews", "rank the weakest five", "draft the audit"],
@@ -30,7 +27,6 @@ const JOBS: { agent: string; logo: string; city: City; task: string; steps: stri
   },
   {
     agent: "Cursor",
-    city: "phoenix",
     logo: "cursor",
     task: "sizing a market",
     steps: ["count gyms around Phoenix", "compare city by city", "check who has a website", "write the report"],
@@ -38,7 +34,6 @@ const JOBS: { agent: string; logo: string; city: City; task: string; steps: stri
   },
   {
     agent: "Grok",
-    city: "tampa",
     logo: "grok",
     task: "scouting a location",
     steps: ["list cafes in Tampa", "group them by zip code", "find zips with none", "rank the gaps"],
@@ -46,7 +41,6 @@ const JOBS: { agent: string; logo: string; city: City; task: string; steps: stri
   },
   {
     agent: "OpenClaw",
-    city: "miami",
     logo: "openclaw",
     task: "prospecting from chat",
     steps: ["find med spas in Miami", "read their websites", "check who books online", "send the shortlist"],
@@ -142,7 +136,7 @@ export function Hero() {
       >
         <Wires paths={paths} />
 
-        <div className="order-2 lg:order-1 lg:mt-14">
+        <div className="order-2 hidden lg:order-1 lg:mt-14 lg:block">
           <Label>Agent</Label>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -172,8 +166,8 @@ export function Hero() {
         </div>
 
         <div className="order-1 flex flex-col items-center lg:order-2 lg:mt-12">
-          <div ref={mapRef} className="w-full max-w-[360px] sm:max-w-[460px]">
-            <UsMap city={job.city} className="w-full" />
+          <div ref={mapRef} className="w-full max-w-[240px] sm:max-w-[400px]">
+            <PuzzleCube className="w-full text-[46px] sm:text-[58px] lg:text-[64px]" />
           </div>
           <code className="mt-5 max-w-full whitespace-nowrap rounded-xl border border-border-strong bg-card px-3 py-2.5 font-mono text-[11px] sm:px-5 sm:py-3 sm:text-[13px] lg:max-w-none">
             <AnimatePresence mode="wait" initial={false}>
@@ -192,7 +186,7 @@ export function Hero() {
           </code>
         </div>
 
-        <div className="order-3 lg:mt-10">
+        <div className="order-3 hidden lg:mt-10 lg:block">
           <div ref={toolsRef} className="grid grid-cols-2 gap-2 sm:gap-3">
             {SOURCES.map((source) => (
               <div
@@ -229,12 +223,12 @@ export function Hero() {
         <p className="flex flex-wrap items-center justify-center gap-3 pb-3.5 font-medium">
           One line to set up <AgentLogos dark />
         </p>
-        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] py-2 pl-4 pr-2 sm:pl-5">
-          <code className="scrollbar-hide min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[13px] sm:text-[15px]">
-            <span className="text-white/50">$ </span>
+        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.06] p-2 pt-3 sm:flex-row sm:items-center sm:gap-3 sm:py-2 sm:pl-5 sm:pr-2">
+          <code className="scrollbar-hide min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-center font-mono text-[11px] min-[400px]:text-[12px] sm:px-0 sm:text-left sm:text-[15px]">
+            <span className="hidden text-white/50 sm:inline">$ </span>
             {SETUP_LINE}
           </code>
-          <CopyButton value={SETUP_LINE} label="Copy" className="bg-background px-5 text-foreground hover:bg-background/90" />
+          <CopyButton value={SETUP_LINE} label="Copy" className="w-full justify-center bg-background px-5 text-foreground hover:bg-background/90 sm:w-auto" />
         </div>
       </div>
     </section>

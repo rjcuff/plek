@@ -85,7 +85,24 @@ export default function Home() {
         title="Rows you can use, not a pile of tabs."
         intro="Every place has the same fields, whichever source it came from. Leads add emails, phones and social links from the business's own site."
       >
-        <div className="overflow-x-auto rounded-xl bg-card border border-border-strong">
+        <ul className="grid gap-3 md:hidden">
+          {SAMPLE.map((row) => (
+            <li key={row.name} className="rounded-xl border border-border-strong bg-card p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-medium">{row.name}</p>
+                  <p className="text-xs text-muted-foreground">{row.city}</p>
+                </div>
+                {row.status ? (
+                  <Badge variant={row.status === "valid" ? "success" : "warning"}>{row.status.replace("_", "-")}</Badge>
+                ) : null}
+              </div>
+              <p className="mt-3 font-mono text-[13px]">{row.phone}</p>
+              <p className="font-mono text-[13px] text-muted-foreground">{row.status ? row.email : "no email"}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-xl bg-card border border-border-strong md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -124,11 +141,14 @@ export default function Home() {
       </Section>
 
       <Section title="One ask. plek does the rest.">
-        <ol className="mx-auto mb-8 flex max-w-3xl flex-wrap items-center justify-center gap-x-2 gap-y-2 font-mono text-sm">
+        <ol className="mx-auto mb-8 grid max-w-3xl grid-cols-2 gap-2 font-mono text-sm sm:flex sm:flex-wrap sm:items-center sm:justify-center">
           {PIPELINE.map((stage, i) => (
-            <li key={stage} className="flex items-center gap-2">
-              <span className="rounded-full border border-border-strong bg-card px-3 py-1.5">{stage}</span>
-              {i < PIPELINE.length - 1 ? <span aria-hidden className="text-muted-foreground">→</span> : null}
+            <li key={stage} className="flex items-center justify-center gap-2">
+              <span className="w-full rounded-full border border-border-strong bg-card px-3 py-1.5 text-center sm:w-auto">
+                <span className="text-accent sm:hidden">{i + 1} </span>
+                {stage}
+              </span>
+              {i < PIPELINE.length - 1 ? <span aria-hidden className="hidden text-muted-foreground sm:inline">→</span> : null}
             </li>
           ))}
         </ol>
