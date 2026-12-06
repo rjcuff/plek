@@ -308,3 +308,36 @@ def test_detects_what_the_homepage_runs_on():
 def test_plain_site_has_no_tech():
     result = enrich_website("smiledental.com", fake_site({"https://smiledental.com": "<p>hi@smiledental.com</p>"}))
     assert result.tech == []
+
+
+def test_site_health_of_a_dated_site():
+    html = """
+    <a href="tel:+16025550101">Call us</a>
+    <p>hi@smiledental.com</p>
+    <footer>&copy; 2014 - 2019 Smile Dental. All rights reserved.</footer>
+    """
+    result = enrich_website("smiledental.com", fake_site({"https://smiledental.com": html}))
+
+    assert result.site == {
+        "https": True, "mobile_ready": False, "copyright_year": 2019, "contact_form": False, "click_to_call": True,
+    }
+
+
+def test_site_health_sees_viewport_and_a_form_on_the_contact_page():
+    home = """
+    <meta name="viewport" content="width=device-width">
+    <a href="/contact">Contact</a>
+    <p>Copyright 2026 Smile Dental</p>
+    """
+    contact = '<form><input type="email" name="from"><textarea></textarea></form><p>hi@smiledental.com</p>'
+    result = enrich_website("smiledental.com", fake_site({"https://smiledental.com": home, "https://smiledental.com/contact": contact}))
+
+    assert result.site["mobile_ready"] is True
+    assert result.site["copyright_year"] == 2026
+    assert result.site["contact_form"] is True
+    assert result.site["click_to_call"] is False
+
+
+def test_site_without_a_copyright_line_has_no_year():
+    result = enrich_website("smiledental.com", fake_site({"https://smiledental.com": "<p>hi@smiledental.com</p>"}))
+    assert result.site["copyright_year"] is None

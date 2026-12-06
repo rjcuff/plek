@@ -28,7 +28,9 @@ metadata:
    Gives name, phone, website, rating and review count. $0.002 per place.
 2. Leads: `plek leads "dentist" --near "Phoenix, AZ" --limit 100 --csv leads.csv`
    Adds emails, phones and social links found on each business's website, and `tech`: what the
-   site runs on (wordpress, wix, calendly, google_ads, meta_pixel...). Emails on domains that can't
+   site runs on (wordpress, wix, calendly, google_ads, meta_pixel...), and `site`: its health
+   (https, mobile_ready, copyright_year, contact_form, click_to_call). An old copyright year, no
+   mobile view or no booking tool is a pitch. Emails on domains that can't
    receive mail are dropped before you're charged. Healthcare leads (dentists, chiropractors, med
    spas...) also get `npi`: the practice's NPI number, legal name, specialty and its authorized
    official, usually the owner, with title and phone. Free.

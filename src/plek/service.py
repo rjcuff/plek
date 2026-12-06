@@ -191,7 +191,7 @@ class Plek:
 
 
 def lead_row(place: Place, contacts) -> dict:
-    """One lead: the place plus every email, phone and social link we know, and what its website runs on."""
+    """One lead: the place plus every email, phone and social link we know, what its website runs on and how healthy it is."""
     row = place.to_dict()
     crawled_emails = list(contacts.emails) if contacts else []
     row["emails"] = list(dict.fromkeys(crawled_emails + place.emails))
@@ -203,6 +203,7 @@ def lead_row(place: Place, contacts) -> dict:
             socials[key] = link
     row["socials"] = socials
     row["tech"] = list(getattr(contacts, "tech", []) or [])
+    row["site"] = dict(getattr(contacts, "site", {}) or {})
     return row
 
 

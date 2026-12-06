@@ -22,7 +22,8 @@ const EXAMPLE = `{
   "rating": null, "review_count": null,   // filled with source=google
   "emails": ["office@trinityridge.example"],
   "socials": {"facebook": "https://facebook.com/…"},
-  "tech": ["wordpress"]
+  "tech": ["wordpress"],
+  "site": {"https": true, "mobile_ready": false, "copyright_year": 2019, "contact_form": true, "click_to_call": true}
 }`;
 
 export default function CatalogPage() {

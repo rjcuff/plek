@@ -110,6 +110,7 @@ class Contacts:
     pages_fetched: int
     error: str | None = None  # set when the site couldn't be fetched
     tech: list[str] = field(default_factory=list)  # what the homepage runs on, see TECH_SIGNS
+    site: dict = field(default_factory=dict)  # website health, see site_health
 
 
 class PageParser(HTMLParser):
@@ -215,6 +216,29 @@ def social_key(url: str) -> str | None:
     if key == "linkedin" and parts[0] not in ("company", "in"):
         return None
     return key
+
+
+# "© 2019", "&copy; 2015-2021" or "Copyright 2018": the last year is when the site was last touched.
+COPYRIGHT_RE = re.compile(r"(?:©|\(c\)|copyright)\s*(?:\d{4}\s*[-–—]\s*)?((?:19|20)\d{2})", re.IGNORECASE)
+VIEWPORT_RE = re.compile(r"<meta[^>]+name\s*=\s*[\"']?viewport", re.IGNORECASE)
+FORM_FIELD_RE = re.compile(r"<textarea|<input[^>]+type\s*=\s*[\"']?email", re.IGNORECASE)
+
+
+def site_health(final_url: str, homepage_html: str, homepage: "PageParser", all_html: list[str]) -> dict:
+    """What a web or marketing agency would pitch on, from pages we fetch anyway. Free.
+
+    https: the site ends up on https. mobile_ready: the homepage sets a viewport, so it fits phones.
+    copyright_year: the latest year in a copyright line (None if there's none, or a script writes it).
+    contact_form: a page has a message box or an email field. click_to_call: the homepage links a tel: number.
+    """
+    years = [int(y) for y in COPYRIGHT_RE.findall(" ".join(homepage.text))]
+    return {
+        "https": final_url.startswith("https://"),
+        "mobile_ready": bool(VIEWPORT_RE.search(homepage_html)),
+        "copyright_year": max(years) if years else None,
+        "contact_form": any(FORM_FIELD_RE.search(html) for html in all_html),
+        "click_to_call": any(href.lower().startswith("tel:") for href, _ in homepage.links),
+    }
 
 
 def detect_tech(html: str) -> list[str]:
@@ -357,6 +381,7 @@ def enrich_website(url: str, client: httpx.Client) -> Contacts:
     result.tech = detect_tech(html)
     first = parse_page(html)
     pages = [(final_url, first)]
+    raw_pages = [html]
     tried = {final_url.rstrip("/")}
 
     def visit(links: list[str]) -> None:
@@ -370,6 +395,7 @@ def enrich_website(url: str, client: httpx.Client) -> Contacts:
                 continue  # a broken secondary page shouldn't lose what we already found
             if fetched:
                 pages.append((fetched[0], parse_page(fetched[1])))
+                raw_pages.append(fetched[1])
 
     visit(contact_links(first, final_url))
     if not any(find_emails(page) for _, page in pages):
@@ -398,6 +424,7 @@ def enrich_website(url: str, client: httpx.Client) -> Contacts:
     result.emails = sorted(emails, key=lambda e: not on_own_domain(e, site_host))
     result.phones = phones
     result.pages_fetched = len(pages)
+    result.site = site_health(final_url, html, first, raw_pages)
     return result
 
 

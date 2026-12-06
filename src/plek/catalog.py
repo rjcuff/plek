@@ -32,7 +32,7 @@ class Source:
 SOURCES = [
     Source("Google Maps via DataForSEO", "Live Maps results: ratings, review counts, categories", "Commercial API", "https://dataforseo.com/apis/serp-api/google-maps-api"),
     Source("Overture Maps", "18M+ US places: names, addresses, phones, websites, many emails", "CDLA Permissive 2.0", "https://overturemaps.org"),
-    Source("Business websites", "Emails, phones, social profiles and site tech from each business's own site (robots.txt respected)", "Public web pages", ""),
+    Source("Business websites", "Emails, phones, social profiles, site tech and site health from each business's own site (robots.txt respected)", "Public web pages", ""),
     Source("NPI Registry", "Healthcare practices: NPI number, legal name, specialty and the authorized official (often the owner)", "US government public data", "https://npiregistry.cms.hhs.gov"),
     Source("MillionVerifier", "Email verification (coming soon)", "Commercial API", "https://www.millionverifier.com"),
 ]

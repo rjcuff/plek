@@ -1,4 +1,4 @@
-import { CircleSlash, Code2, Globe, Layers, Mail, Map, MapPin, Phone, ServerCog, Star, Stethoscope, UserRound } from "lucide-react";
+import { CircleSlash, Code2, Gauge, Globe, Layers, Mail, Map, MapPin, Phone, ServerCog, Star, Stethoscope, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Claim, SectionHeader, Split, Window } from "@/components/site/blocks";
 import { GetKeyButton } from "@/components/site/get-key";
@@ -39,6 +39,7 @@ const DATA: { group: string; items: [LucideIcon, string, string][] }[] = [
       [Globe, "Social profiles", "Facebook, Instagram, LinkedIn..."],
       [UserRound, "Owner or manager", "healthcare, from the NPI Registry"],
       [Code2, "Website tech", "WordPress, Wix, Calendly, ad tags"],
+      [Gauge, "Website health", "mobile, HTTPS, last updated, contact form"],
     ],
   },
   {
@@ -61,6 +62,7 @@ const ROW: [string, string][] = [
   ["socials", '{ "facebook": "…", "instagram": "…" }'],
   ["rating", "4.9  (312 reviews)"],
   ["tech", '["wordpress", "calendly"]'],
+  ["site", '{ "mobile_ready": false, "copyright_year": 2019 }'],
 ];
 
 const PRICES: [string, string][] = [

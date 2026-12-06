@@ -28,7 +28,8 @@ SEARCH_CSV_COLUMNS = [
 LEADS_CSV_COLUMNS = [
     "name", "phone", "website", "email", "all_emails", "address", "city", "region",
     "postal_code", "rating", "review_count", "facebook", "instagram", "linkedin",
-    "tech", "owner_name", "owner_title", "npi", "google_place_id",
+    "tech", "https", "mobile_ready", "copyright_year", "contact_form", "click_to_call",
+    "owner_name", "owner_title", "npi", "google_place_id",
 ]
 
 
@@ -178,6 +179,7 @@ def lead_row(place: dict) -> dict:
         "instagram": socials.get("instagram", ""),
         "linkedin": socials.get("linkedin", ""),
         "tech": "; ".join(place.get("tech") or []),
+        **{key: "" if value is None else value for key, value in (place.get("site") or {}).items()},
         "owner_name": ((place.get("npi") or {}).get("official") or {}).get("name") or "",
         "owner_title": ((place.get("npi") or {}).get("official") or {}).get("title") or "",
         "npi": (place.get("npi") or {}).get("number") or "",
