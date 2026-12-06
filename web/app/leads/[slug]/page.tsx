@@ -60,6 +60,16 @@ export default async function LocalLeadsPage({ params }: Props) {
         ))}
       </ul>
 
+      <h2 className="mt-14 text-2xl font-medium tracking-tight">A few of them</h2>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+        {page.samples.map((name) => (
+          <li key={name} className="rounded-xl border border-border bg-card px-4 py-3 text-sm">{name}</li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Your agent gets each one as a row: address, phone, website, and the emails and social profiles on their site.
+      </p>
+
       <h2 className="mt-14 text-2xl font-medium tracking-tight">Ask your agent</h2>
       <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-border-strong bg-card p-4 sm:flex-row sm:items-center">
         <p className="flex-1 font-mono text-sm">{prompt}</p>

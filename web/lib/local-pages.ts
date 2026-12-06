@@ -10,6 +10,7 @@ export type LocalPage = {
   total: number;
   website: number;
   phone: number;
+  samples: string[];
 };
 
 export const localPages: LocalPage[] = data;

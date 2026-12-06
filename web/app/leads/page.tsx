@@ -5,7 +5,7 @@ import { localPages, title } from "@/lib/local-pages";
 export const metadata: Metadata = {
   title: "Local business lead lists by city for AI agents",
   description:
-    "Lead lists for roofers, plumbers, dentists, lawyers, restaurants and more in 30 US cities, ready for your AI agent to pull with emails and phones.",
+    "Lead lists for roofers, plumbers, dentists, lawyers, med spas and more in Houston, Dallas, Phoenix, Atlanta and Miami, ready for your AI agent to pull with emails and phones.",
   alternates: { canonical: "/leads/" },
 };
 

@@ -12,24 +12,15 @@ from pathlib import Path
 
 from plek.sources.overture import Overture, category_matches
 
-# (query plek searches for, plural shown on the page)
+# (query plek searches for, plural shown on the page). Trades and practices that buy leads most.
 KINDS = [
-    ("roofer", "roofers"), ("plumber", "plumbers"), ("electrician", "electricians"), ("hvac", "HVAC companies"),
-    ("landscaping", "landscapers"), ("contractor", "contractors"), ("auto repair", "auto repair shops"),
-    ("dentist", "dentists"), ("chiropractor", "chiropractors"), ("med spa", "med spas"),
-    ("veterinarian", "veterinarians"), ("lawyer", "lawyers"), ("accountant", "accountants"),
-    ("insurance agency", "insurance agencies"), ("real estate agent", "real estate agents"),
-    ("restaurant", "restaurants"), ("cafe", "cafes"), ("gym", "gyms"), ("hair salon", "hair salons"),
-    ("nail salon", "nail salons"),
+    ("roofer", "roofers"), ("plumber", "plumbers"), ("hvac", "HVAC companies"), ("landscaping", "landscapers"),
+    ("auto repair", "auto repair shops"), ("dentist", "dentists"), ("chiropractor", "chiropractors"),
+    ("med spa", "med spas"), ("lawyer", "lawyers"), ("real estate agent", "real estate agents"),
 ]
 
-CITIES = [
-    "New York, NY", "Los Angeles, CA", "Chicago, IL", "Houston, TX", "Phoenix, AZ", "Philadelphia, PA",
-    "San Antonio, TX", "San Diego, CA", "Dallas, TX", "Austin, TX", "Jacksonville, FL", "Fort Worth, TX",
-    "Columbus, OH", "Charlotte, NC", "Indianapolis, IN", "San Francisco, CA", "Seattle, WA", "Denver, CO",
-    "Nashville, TN", "Las Vegas, NV", "Atlanta, GA", "Miami, FL", "Tampa, FL", "Orlando, FL",
-    "Boston, MA", "Portland, OR", "Minneapolis, MN", "Raleigh, NC", "Salt Lake City, UT", "Kansas City, MO",
-]
+CITIES = ["Houston, TX", "Dallas, TX", "Phoenix, AZ", "Atlanta, GA", "Miami, FL"]
+SAMPLES = 6  # business names shown on each page
 
 
 def slug(text: str) -> str:
@@ -50,7 +41,18 @@ def count(overture: Overture, query: str, near: str) -> dict:
             """,
             [overture.places_path, ymin, ymax, xmin, xmax, cats, cats, f"%{query}%"],
         ).fetchone()
-    return {"total": total, "website": website, "phone": phone, "email": email}
+        names = con.execute(
+            """
+            SELECT name FROM read_parquet(?)
+            WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?
+              AND (category IN (SELECT unnest(?::VARCHAR[])) OR taxonomy IN (SELECT unnest(?::VARCHAR[])))
+              AND website IS NOT NULL
+            ORDER BY confidence DESC, id
+            LIMIT ?
+            """,
+            [overture.places_path, ymin, ymax, xmin, xmax, cats, cats, SAMPLES],
+        ).fetchall()
+    return {"total": total, "website": website, "phone": phone, "email": email, "samples": [n[0] for n in names]}
 
 
 def main() -> None:
