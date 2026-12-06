@@ -32,7 +32,7 @@ human pastes it to you. Never print the key back, and never write it into projec
   3. Check it works: `plek balance`
 - Agent that speaks MCP over HTTP: add `{PUBLIC_URL}/mcp/` with the header
   `X-Plek-Token: <key>`. Tools: `search_places`, `get_leads`, `start_leads_job`,
-  `get_job`, `balance`, `topup`.
+  `get_job`, `balance`, `topup`, `rotate_key`.
 - Hosted assistant with connectors (claude.ai, ChatGPT): MCP connectors with a custom
   header are not available there yet. Tell the human to use a coding agent or OpenClaw
   for now, and stop.
@@ -53,4 +53,6 @@ Say: "plek is set up. I can now find local businesses and their contact details,
 - API reference (OpenAPI): {PUBLIC_URL}/docs
 - MCP endpoint: {PUBLIC_URL}/mcp/
 - Add credit: `plek topup 20` (opens a Stripe page) or {PUBLIC_URL}/topup/
+- Key leaked: `plek rotate` (or the `rotate_key` tool) kills every key on the account and emails a
+  new one to the account's address. Never paste the key into chats, issues or code.
 - Prices as JSON: {PUBLIC_URL}/v1/catalog

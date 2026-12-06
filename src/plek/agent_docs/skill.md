@@ -39,6 +39,7 @@ metadata:
 3. Verified leads (coming soon): `--verify` will check the best email of each lead for +$0.001.
    Email verification isn't live yet: `--verify` returns `unknown` and costs nothing.
 4. Balance: `plek balance` (free). Add credit: `plek topup 20` prints a Stripe link for the human.
+5. Leaked key: `plek rotate` revokes every key on the account and emails a new one. Then `plek login`.
 
 Add `--json` to any command for machine-readable output.
 

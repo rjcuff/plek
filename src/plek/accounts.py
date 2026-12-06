@@ -41,7 +41,9 @@ class Resend:
 
     def send(self, to: str, subject: str, text: str) -> None:
         if not self.api_key:
-            log.warning("RESEND_API_KEY not set; email to %s not sent:\n%s", to, text)
+            # The body may hold an API key, so it never goes to the logs. Locally, make a key
+            # with `python -m plek.admin create-account EMAIL` instead.
+            log.warning("RESEND_API_KEY not set; email %r to %s not sent", subject, to)
             return
         response = self.client.post(
             "https://api.resend.com/emails",
@@ -107,6 +109,35 @@ def key_email(settings: Settings, key: str, new_account: bool) -> str:
     )
 
 
+def rotated_email(settings: Settings, key: str, revoked: int) -> str:
+    return (
+        f"Your old plek keys ({revoked}) no longer work. Here is your new key:\n\n    {key}\n\n"
+        "Your balance is unchanged. Give the new key to your agent, or run:\n\n"
+        "    plek login\n\n"
+        f"If you didn't ask for this, someone has one of your keys: the old ones are dead now,\n"
+        f"and only this email has the new one. Questions: reply or see {settings.public_url}.\n"
+    )
+
+
+def keys_made_last_hour(db: Session, account: Account) -> int:
+    hour_ago = utcnow() - timedelta(hours=1)
+    return db.exec(
+        select(func.count()).select_from(ApiKey).where(ApiKey.account_id == account.id, ApiKey.created_at > hour_ago)
+    ).one()
+
+
+def rotate_keys(settings: Settings, mailer, db: Session, account: Account) -> dict:
+    """For a leaked key: revoke every key on the account and email a new one to its address.
+    The new key never goes back to the caller, so a stolen key can't be used to get it.
+    Shared by REST and MCP."""
+    if keys_made_last_hour(db, account) >= KEYS_PER_HOUR:
+        raise PlekError(429, "too_many_keys", hint="Check your inbox for the keys already sent, or try again in an hour.")
+    revoked = billing.revoke_keys(db, account)
+    key = billing.create_api_key(db, account)
+    mailer.send(account.email, "Your new plek API key", rotated_email(settings, key, revoked))
+    return {"ok": True, "revoked": revoked, "sent_to": account.email}
+
+
 def start_topup(settings: Settings, checkout: StripeCheckout, account: Account, amount_usd) -> dict:
     """A Stripe Checkout link that adds `amount_usd` to the account. Shared by REST and MCP."""
     try:
@@ -148,17 +179,25 @@ def accounts_router(settings: Settings, engine, mailer: Resend, checkout: Stripe
                     return error(429, "too_many_signups", hint="Too many new accounts from this network today. Email support if you need more.")
                 account = billing.create_account(db, email, settings.free_credit_micro)
             else:
-                hour_ago = utcnow() - timedelta(hours=1)
-                recent = db.exec(
-                    select(func.count()).select_from(ApiKey).where(ApiKey.account_id == account.id, ApiKey.created_at > hour_ago)
-                ).one()
-                if recent >= KEYS_PER_HOUR:
+                if keys_made_last_hour(db, account) >= KEYS_PER_HOUR:
                     return error(429, "too_many_keys", hint="Check your inbox for the keys already sent, or try again in an hour.")
             key = billing.create_api_key(db, account)
 
         mailer.send(email, "Your plek API key", key_email(settings, key, new_account))
         # Same answer for new and existing accounts, so this can't be used to probe emails.
         return {"ok": True, "sent_to": email}
+
+    @router.post("/v1/keys/rotate")
+    async def rotate_keys_route(x_plek_token: str = Header(default="")):
+        """For a leaked key: revoke every key on the account and email a new one to the account's address."""
+        with Session(engine) as db:
+            account = billing.account_for_key(db, x_plek_token)
+            if account is None:
+                return error(401, "invalid_token", hint="Send your key in the X-Plek-Token header.")
+            try:
+                return rotate_keys(settings, mailer, db, account)
+            except PlekError as failure:
+                return JSONResponse(failure.body, status_code=failure.status)
 
     @router.post("/v1/topup")
     async def topup(request: Request, x_plek_token: str = Header(default="")):

@@ -38,6 +38,16 @@ def create_api_key(db: Session, account: Account) -> str:
     return raw_key
 
 
+def revoke_keys(db: Session, account: Account) -> int:
+    """Revoke every live key of an account (after a leak). Returns how many."""
+    keys = db.exec(select(ApiKey).where(ApiKey.account_id == account.id, ApiKey.revoked == False)).all()  # noqa: E712
+    for key in keys:
+        key.revoked = True
+        db.add(key)
+    db.commit()
+    return len(keys)
+
+
 def account_for_key(db: Session, raw_key: str) -> Account | None:
     """Return the account a key belongs to, or None if the key is unknown or revoked."""
     if not raw_key or not raw_key.startswith(KEY_PREFIX):

@@ -8,8 +8,17 @@ import { toast } from "@/components/motion/toast";
 import { PageHead } from "@/components/site/section";
 import { useGetKey } from "@/components/site/get-key";
 import { PRICE } from "@/lib/catalog";
+import { Lock } from "lucide-react";
 
 const AMOUNTS = ["10", "25", "50", "100"];
+
+// Each line is true of the code: see accounts.py, billing.py and api.py.
+const SAFETY = [
+  "Your key goes over HTTPS to plek's own server, only to start the payment. This page doesn't save it.",
+  "plek stores only a SHA-256 fingerprint of each key, never the key itself.",
+  "Stripe takes your card. plek never sees card details.",
+  "No trackers or third-party scripts run on this site.",
+];
 
 // The key goes straight to the plek API (POST /v1/topup), which answers with
 // a Stripe Checkout link. Stripe takes the card; the credit lands by webhook.
@@ -40,9 +49,9 @@ export default function TopupPage() {
   }
 
   return (
-    <>
+    <div className="pb-20 md:pb-28">
       <PageHead title="Add credit." intro="Pay with a card through Stripe. Credit never expires, and you only spend it on results." />
-      <form onSubmit={submit} className="mx-auto mt-12 grid max-w-md gap-5 rounded-2xl border border-border-strong bg-card p-6">
+      <form onSubmit={submit} className="mx-5 mt-12 grid max-w-md gap-5 sm:mx-auto rounded-2xl border border-border-strong bg-card p-6">
         <label className="grid gap-2 text-sm">
           <span className="font-medium">Your API key</span>
           <Input name="key" type="password" required autoComplete="off" placeholder="plek_..." aria-label="API key" />
@@ -70,6 +79,21 @@ export default function TopupPage() {
           </button>
         </p>
       </form>
-    </>
+
+      <section className="mx-5 mt-6 max-w-md rounded-2xl sm:mx-auto border border-border p-6 text-sm">
+        <h2 className="flex items-center gap-2 font-medium">
+          <Lock className="h-4 w-4" strokeWidth={1.8} /> How your key stays safe
+        </h2>
+        <ul className="mt-3 grid gap-2 text-muted-foreground">
+          {SAFETY.map((line) => (
+            <li key={line}>› {line}</li>
+          ))}
+        </ul>
+        <p className="mt-4 text-muted-foreground">
+          Think a key leaked? Run <code className="font-mono text-foreground">plek rotate</code>. Every key on your account stops working
+          at once, and a new one goes to your email.
+        </p>
+      </section>
+    </div>
   );
 }

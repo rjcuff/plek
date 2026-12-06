@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Payment received", robots: { index: 
 
 export default function TopupDonePage() {
   return (
-    <>
+    <div className="pb-20 md:pb-28">
       <PageHead
         title="Thanks, you're topped up."
         intro="Your credit shows up within a few seconds. Ask your agent to run plek balance to see it."
@@ -16,6 +16,6 @@ export default function TopupDonePage() {
           Back to the quickstart
         </Link>
       </p>
-    </>
+    </div>
   );
 }

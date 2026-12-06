@@ -17,7 +17,7 @@ export function LegalPage({ title, sections, intro }: { title: string; sections:
           </>
         }
       />
-      <div className="mx-auto mt-12 grid max-w-2xl gap-8 px-5">
+      <div className="mx-auto mt-12 grid max-w-2xl gap-8 px-5 pb-20 md:pb-28">
         {sections.map(([heading, body]) => (
           <section key={heading}>
             <h2 className="text-lg font-medium">{heading}</h2>

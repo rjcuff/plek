@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlmodel import Session
 
 from plek import billing
-from plek.accounts import Resend, StripeCheckout, accounts_router, start_topup
+from plek.accounts import Resend, StripeCheckout, accounts_router, rotate_keys, start_topup
 from plek.config import Settings, load_settings
 from plek.db import create_tables, make_engine
 from plek import jobs
@@ -24,6 +24,21 @@ from plek.sources.npi import NPI
 from plek.sources.overture import Overture
 
 AGENT_DOCS = Path(__file__).parent / "agent_docs"
+
+# The website only loads its own files. Next.js puts small inline scripts in each page, hence
+# 'unsafe-inline' for scripts; no other site can run code here or frame the pages.
+CONTENT_SECURITY_POLICY = "; ".join([
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+])
 
 
 def default_enricher():
@@ -77,7 +92,12 @@ def create_app(
 
     job_runner = job_runner or jobs.run_in_background
     checkout = checkout or StripeCheckout(settings.stripe_secret_key)
-    mcp = build_mcp(plek, engine, job_runner, make_topup=lambda account, amount: start_topup(settings, checkout, account, amount))
+    mailer = mailer or Resend(settings.resend_api_key, settings.email_from)
+    mcp = build_mcp(
+        plek, engine, job_runner,
+        make_topup=lambda account, amount: start_topup(settings, checkout, account, amount),
+        rotate=lambda db, account: rotate_keys(settings, mailer, db, account),
+    )
     mcp_app = mcp.streamable_http_app(streamable_http_path="/", stateless_http=True, json_response=True, host="0.0.0.0")
 
     @contextlib.asynccontextmanager
@@ -93,10 +113,24 @@ def create_app(
         accounts_router(
             settings,
             engine,
-            mailer or Resend(settings.resend_api_key, settings.email_from),
+            mailer,
             checkout,
         )
     )
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        response = await call_next(request)
+        headers = response.headers
+        headers.setdefault("Strict-Transport-Security", "max-age=63072000; includeSubDomains")
+        headers.setdefault("X-Content-Type-Options", "nosniff")
+        headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        headers.setdefault("X-Frame-Options", "DENY")
+        headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        # The API reference (/docs) loads Swagger from a CDN, so it keeps the default policy.
+        if not request.url.path.startswith(("/docs", "/redoc")):
+            headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+        return response
 
     @app.exception_handler(PlekError)
     def handle_plek_error(request: Request, error: PlekError):

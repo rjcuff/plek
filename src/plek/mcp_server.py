@@ -16,7 +16,7 @@ Ask the user before any call that could cost more than $5. Business (B2B) use on
 If the balance runs out, call topup and give the human the link to pay."""
 
 
-def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background, make_topup=None) -> MCPServer:
+def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background, make_topup=None, rotate=None) -> MCPServer:
     """`make_topup(account, amount_usd)` returns a Stripe Checkout link; see accounts.start_topup."""
     mcp = MCPServer(name="plek", instructions=INSTRUCTIONS)
 
@@ -104,5 +104,14 @@ def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background, make_topup=
         if make_topup is None:
             return {"error": "payments_unavailable"}
         return run(ctx, lambda db, account: make_topup(account, amount_usd))
+
+    @mcp.tool()
+    def rotate_key(ctx: Context) -> dict:
+        """Only if the human says their key leaked: every key on the account stops working
+        and a new one is emailed to the account's address. This connection's key dies too,
+        so tell the human to put the new key in their MCP settings. Free; balance unchanged."""
+        if rotate is None:
+            return {"error": "rotation_unavailable"}
+        return run(ctx, rotate)
 
     return mcp

@@ -89,3 +89,27 @@ def test_mcp_topup_tool(engine):
         initialize(client, headers)
         assert call_tool(client, headers, "topup", {"amount_usd": 25}) == {"url": "https://checkout.stripe.test/s/1", "amount_usd": 25}
         assert call_tool(client, headers, "topup", {"amount_usd": 1})["error"] == "invalid_amount"
+
+
+def test_mcp_rotate_key_tool_emails_the_new_key_and_kills_the_old(engine):
+    from fastapi.testclient import TestClient
+
+    from plek import billing
+    from plek.api import create_app
+    from sqlmodel import Session
+    from test_accounts import FakeMailer
+    from test_api import SETTINGS, NoVerifier, no_websites
+
+    with Session(engine) as db:
+        key = billing.create_api_key(db, billing.create_account(db, "ann@agency.com", 0))
+    mailer = FakeMailer()
+    app = create_app(SETTINGS, engine=engine, places_source=FakeSource(), enricher=no_websites,
+                     verifier=NoVerifier(), open_source=None, mailer=mailer)
+    headers = {"X-Plek-Token": key}
+    with TestClient(app) as client:
+        initialize(client, headers)
+        result = call_tool(client, headers, "rotate_key", {})
+        assert result == {"ok": True, "revoked": 1, "sent_to": "ann@agency.com"}
+        assert "plek_" not in json.dumps(result)  # the new key only goes by email
+        assert mailer.key() != key
+        assert call_tool(client, headers, "balance", {})["error"] == "invalid_token"

@@ -351,3 +351,17 @@ def test_topup_shows_the_server_hint(monkeypatch, capsys):
     handler = reply(422, {"error": "invalid_amount", "hint": "Top up between $5 and $1000."})
     assert cli.main(["topup", "2", "--no-browser"], client=fake_api(handler)) == 1
     assert "Top up between $5 and $1000." in capsys.readouterr().err
+
+
+def test_rotate_posts_and_says_where_the_new_key_went(capsys, monkeypatch):
+    monkeypatch.setenv("PLEK_TOKEN", "plek_test")
+    seen = []
+
+    def handler(request):
+        seen.append((request.method, request.url.path, request.headers["X-Plek-Token"]))
+        return httpx.Response(200, json={"ok": True, "revoked": 2, "sent_to": "ann@agency.com"})
+
+    assert cli.main(["rotate"], client=fake_api(handler)) == 0
+    assert seen == [("POST", "/v1/keys/rotate", "plek_test")]
+    out = capsys.readouterr().out
+    assert "Revoked 2 key(s)" in out and "ann@agency.com" in out

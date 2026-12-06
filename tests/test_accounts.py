@@ -175,3 +175,51 @@ def test_signature_check_rejects_old_timestamps():
     assert stripe_signature_ok(body, headers["Stripe-Signature"], WEBHOOK_SECRET)
     assert not stripe_signature_ok(body, headers["Stripe-Signature"], "")
     assert not stripe_signature_ok(body, "garbage", WEBHOOK_SECRET)
+
+
+# --- key rotation and safety -----------------------------------------------------
+
+
+def test_rotate_revokes_every_key_and_emails_a_new_one(engine):
+    client, mailer, _ = app_client(engine)
+    client.post("/v1/signup", json={"email": "ann@agency.com"})
+    first = mailer.key()
+    client.post("/v1/signup", json={"email": "ann@agency.com"})
+    second = mailer.key()
+
+    response = client.post("/v1/keys/rotate", headers={"X-Plek-Token": first})
+    assert response.json() == {"ok": True, "revoked": 2, "sent_to": "ann@agency.com"}
+    assert "plek_" not in response.text  # the new key only goes by email
+    new = mailer.key()
+    assert mailer.sent[-1][0] == "ann@agency.com"
+
+    for old in (first, second):
+        assert client.get("/v1/balance", headers={"X-Plek-Token": old}).status_code == 401
+    assert client.get("/v1/balance", headers={"X-Plek-Token": new}).json()["balance_micro"] == 1_000_000
+
+
+def test_rotate_needs_a_live_key(engine):
+    client, mailer, _ = app_client(engine)
+    assert client.post("/v1/keys/rotate").status_code == 401
+    assert client.post("/v1/keys/rotate", headers={"X-Plek-Token": "plek_nope"}).status_code == 401
+    assert mailer.sent == []
+
+
+def test_unsent_key_email_is_not_logged(caplog):
+    from plek.accounts import Resend
+
+    with caplog.at_level("WARNING"):
+        Resend("", "plek <keys@plek.test>").send("ann@agency.com", "Your plek API key", "key: plek_secret123")
+    assert "plek_secret123" not in caplog.text
+    assert "not sent" in caplog.text
+
+
+def test_responses_carry_security_headers(engine):
+    client, _, _ = app_client(engine)
+    headers = client.get("/health").headers
+    assert headers["X-Frame-Options"] == "DENY"
+    assert headers["X-Content-Type-Options"] == "nosniff"
+    assert "max-age" in headers["Strict-Transport-Security"]
+    assert "frame-ancestors 'none'" in headers["Content-Security-Policy"]
+    # The API reference loads Swagger from a CDN, so it keeps no strict policy.
+    assert "Content-Security-Policy" not in client.get("/docs").headers

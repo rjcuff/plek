@@ -60,6 +60,7 @@ plek search "dentist" --near "Phoenix, AZ"
 plek leads "roofer" --near "Dallas, TX" --csv leads.csv
 plek balance
 plek topup 20
+plek rotate                          # key leaked? all keys die, a new one is emailed
 ```
 </details>
 
@@ -70,7 +71,7 @@ plek topup 20
 claude mcp add --transport http plek https://useplek.com/mcp/ --header "X-Plek-Token: plek_..."
 ```
 
-Tools: `search_places`, `get_leads`, `start_leads_job`, `get_job`, `balance`, `topup`.
+Tools: `search_places`, `get_leads`, `start_leads_job`, `get_job`, `balance`, `topup`, `rotate_key`.
 Also in the [official MCP registry](https://registry.modelcontextprotocol.io) as `com.useplek/plek` and on [Glama](https://glama.ai/mcp/connectors/com.useplek/plek).
 </details>
 

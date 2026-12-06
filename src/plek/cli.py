@@ -225,6 +225,12 @@ def cmd_login(args, client: httpx.Client | None) -> None:
     print(f"Logged in. Balance {usd(result['balance_micro'])}")
 
 
+def cmd_rotate(args, client: httpx.Client) -> None:
+    # For a leaked key: every key on the account stops working, and a new one goes to its email.
+    result = call(client, "/v1/keys/rotate", method="POST", body={})
+    print(f"Revoked {result['revoked']} key(s). A new key is on its way to {result['sent_to']}. Then run: plek login")
+
+
 def cmd_balance(args, client: httpx.Client) -> None:
     result = call(client, "/v1/balance")
     print(f"Balance {usd(result['balance_micro'])}")
@@ -284,6 +290,9 @@ def build_parser() -> argparse.ArgumentParser:
     login.add_argument("--token", help="API key (plek_...); asked for if left out")
     login.add_argument("--api-url", help=f"API address (default {DEFAULT_API_URL})")
     login.set_defaults(run=cmd_login)
+
+    rotate = commands.add_parser("rotate", help="key leaked? revoke all your keys and email a new one")
+    rotate.set_defaults(run=cmd_rotate)
 
     balance = commands.add_parser("balance", help="show your balance")
     balance.set_defaults(run=cmd_balance)
