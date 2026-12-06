@@ -51,6 +51,10 @@ export function Footer() {
           </span>
         </span>
       </div>
+      {/* The big pixel wordmark along the bottom edge, cut off by the page end. */}
+      <div aria-hidden className="pointer-events-none mx-auto h-[13vw] max-w-6xl select-none overflow-hidden px-5 md:h-[120px]">
+        <p className="font-pixel text-[26vw] leading-[0.8] text-foreground/[0.06] md:text-[240px]">plek</p>
+      </div>
     </footer>
   );
 }

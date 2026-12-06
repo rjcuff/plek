@@ -40,8 +40,9 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-plex-sans);
-  --font-mono: var(--font-plex-mono);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-dm-mono);
+  --font-pixel: var(--font-geist-pixel);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
@@ -83,7 +84,7 @@
 @layer base {
   * { @apply border-border; }
   html { scroll-padding-top: 5rem; }
-  body { @apply bg-background text-foreground font-sans antialiased; font-feature-settings: "ss02"; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-feature-settings: "cv11"; letter-spacing: -0.005em; }
   ::selection { background: rgb(232 85 31 / 0.18); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
@@ -119,3 +120,36 @@
 .block-sheen { animation: block-sheen 6s ease-in-out infinite; }
 @keyframes block-sheen { 0%, 40% { transform: skewX(-18deg) translateX(0); } 75%, 100% { transform: skewX(-18deg) translateX(420px); } }
 .plek-block-still .block-float, .plek-block-still .block-shadow, .plek-block-still .block-sheen { animation: none; }
+
+/* Drifting color clouds behind sections (components/site/aura.tsx). */
+.aura { transform: translate(-50%, -50%); animation: aura-drift 18s ease-in-out infinite alternate; filter: blur(8px); }
+.aura-light {
+  background:
+    radial-gradient(ellipse 34% 30% at 50% 52%, rgb(255 214 186 / 0.55), transparent 70%),
+    radial-gradient(ellipse 28% 30% at 74% 58%, rgb(196 222 238 / 0.45), transparent 70%),
+    radial-gradient(ellipse 26% 28% at 26% 58%, rgb(232 226 196 / 0.55), transparent 70%);
+}
+.aura-dark {
+  background:
+    radial-gradient(ellipse 34% 30% at 50% 60%, rgb(232 85 31 / 0.16), transparent 70%),
+    radial-gradient(ellipse 28% 30% at 76% 40%, rgb(120 160 200 / 0.14), transparent 70%),
+    radial-gradient(ellipse 26% 28% at 24% 42%, rgb(200 190 140 / 0.10), transparent 70%);
+}
+@keyframes aura-drift {
+  from { transform: translate(calc(-50% - 24px), calc(-50% + 12px)) scale(0.98); }
+  to { transform: translate(calc(-50% + 24px), calc(-50% - 12px)) scale(1.04); }
+}
+
+/* Logo strip (components/site/marquee.tsx). */
+.marquee { animation: marquee-slide 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes marquee-slide { to { transform: translateX(calc(-50% - 6px)); } }
+.marquee-mask { mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
+
+/* A chip that was just picked pops (lead picker). */
+.pick-pop { animation: pick-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes pick-pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .aura, .marquee, .pick-pop { animation: none; }
+}

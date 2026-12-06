@@ -3,6 +3,9 @@ import { CardGroup, DataCard, Eyebrow, Split, Window } from "@/components/site/b
 import { GetKeyButton } from "@/components/site/get-key";
 import { Hero, SetupBox } from "@/components/site/hero";
 import { LeadPicker } from "@/components/site/lead-picker";
+import { Aura } from "@/components/site/aura";
+import { Marquee } from "@/components/site/marquee";
+import { Reveal } from "@/components/site/reveal";
 import { PriceCalculator } from "@/components/site/price-calculator";
 import { PRICE, PUBLIC_URL, per1k } from "@/lib/catalog";
 
@@ -26,6 +29,9 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <Hero />
+      <div className="mx-auto max-w-6xl px-5">
+        <Marquee />
+      </div>
 
       <section id="data" className="mx-auto max-w-6xl scroll-mt-24 px-5 pb-20 pt-16 md:pb-28">
         <Eyebrow>The data · 5 sources · one call</Eyebrow>
@@ -119,8 +125,9 @@ export default function Home() {
         </div>
       </Split>
 
-      <section className="bg-foreground px-5 py-20 text-background md:py-28">
-        <div className="mx-auto max-w-3xl text-center">
+      <section className="relative isolate overflow-hidden bg-foreground px-5 py-20 text-background md:py-28">
+        <Aura dark />
+        <Reveal className="mx-auto max-w-3xl text-center">
           <h2 className="text-4xl font-medium tracking-tight text-balance md:text-5xl">Give your agent local leads.</h2>
           <p className="mx-auto mt-5 max-w-xl text-lg text-background/60">
             One line in your agent, and it can find the businesses, read their sites and hand back clean rows, with a bill you
@@ -140,7 +147,7 @@ export default function Home() {
             <span><b className="font-medium text-background">18M+</b> US places</span>
             <span><b className="font-medium text-background">pay per result</b> · no seats</span>
           </p>
-        </div>
+        </Reveal>
       </section>
     </>
   );

@@ -7,6 +7,7 @@ import { CopyButton } from "@/components/motion/copy-button";
 import { SETUP_LINE } from "@/lib/catalog";
 import { EASE_OUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
+import { Aura } from "./aura";
 import { PlekBlock } from "./plek-block";
 
 // The hero plays one example job at a time. The agent card and the command change together.
@@ -114,7 +115,8 @@ export function Hero() {
   const { gridRef, agentRef, mapRef, toolsRef, paths } = useWires();
 
   return (
-    <section className="mx-auto flex max-w-[1320px] flex-col px-5 pb-10 pt-10 md:px-10 md:pt-14">
+    <section className="relative isolate mx-auto flex max-w-[1320px] flex-col px-5 pb-10 pt-10 md:px-10 md:pt-14">
+      <Aura />
       <div className="order-1 text-center">
         <a
           href="/catalog/"

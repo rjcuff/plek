@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { Reveal } from "@/components/site/reveal";
 import { cn } from "@/lib/utils";
 
 // Building blocks for the home page sections.
@@ -12,13 +13,13 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 /** A heading with a thin rule running to the right, over a grid of cards. */
 export function CardGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mt-8 first:mt-0 sm:mt-10">
+    <Reveal className="mt-8 first:mt-0 sm:mt-10">
       <div className="mb-4 flex items-center gap-4">
         <h3 className="shrink-0 text-lg font-medium tracking-tight">{title}</h3>
         <span className="h-px flex-1 bg-border" />
       </div>
       <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">{children}</ul>
-    </div>
+    </Reveal>
   );
 }
 
@@ -55,7 +56,7 @@ export function Split({ id, title, body, bullets, panel, flip = false, children 
   return (
     <section id={id} className="mx-auto max-w-6xl scroll-mt-24 border-t border-border px-5 py-14 md:py-28">
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <div className={cn(flip && "lg:order-2")}>
+        <Reveal className={cn(flip && "lg:order-2")}>
           <h2 className="text-4xl font-medium tracking-tight text-balance md:text-5xl md:leading-[1.05]">{title}</h2>
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground [&_b]:font-medium [&_b]:text-foreground">{body}</p>
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-muted-foreground">
@@ -64,8 +65,8 @@ export function Split({ id, title, body, bullets, panel, flip = false, children 
             ))}
           </ul>
           {children}
-        </div>
-        <div className={cn("min-w-0", flip && "lg:order-1")}>{panel}</div>
+        </Reveal>
+        <Reveal delay={0.12} className={cn("min-w-0", flip && "lg:order-1")}>{panel}</Reveal>
       </div>
     </section>
   );
