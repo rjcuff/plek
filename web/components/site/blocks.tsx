@@ -1,74 +1,61 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Reveal } from "@/components/site/reveal";
 import { cn } from "@/lib/utils";
 
-// Building blocks for the home page sections.
+// Building blocks for the home page, following the landing page layout rules:
+// the canvas (in app/layout.tsx) sets the width, sections fill it, hairlines divide them.
 
-/** Small spaced-out label above a section. */
-export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="text-center font-mono text-[11px] uppercase tracking-[0.25em] text-muted-foreground">{children}</p>;
-}
-
-/** A heading with a thin rule running to the right, over a grid of cards. */
-export function CardGroup({ title, children }: { title: string; children: ReactNode }) {
+/** The same small pill above every section heading. */
+export function Pill({ children }: { children: ReactNode }) {
   return (
-    <Reveal className="mt-8 first:mt-0 sm:mt-10">
-      <div className="mb-4 flex items-center gap-4">
-        <h3 className="shrink-0 text-lg font-medium tracking-tight">{title}</h3>
-        <span className="h-px flex-1 bg-border" />
-      </div>
-      <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">{children}</ul>
-    </Reveal>
+    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-muted-foreground">
+      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+      {children}
+    </span>
   );
 }
 
-/** One card in a group: an icon or logo, a name and one short mono line. */
-export function DataCard({ name, note, icon: Icon, logo }: { name: string; note: string; icon?: LucideIcon; logo?: string }) {
+/** Centered header over a full-width body, with a rule under it. */
+export function SectionHeader({ pill, title, intro }: { pill: string; title: ReactNode; intro?: ReactNode }) {
   return (
-    <li className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-3 transition duration-200 hover:-translate-y-0.5 hover:border-border-strong motion-reduce:transform-none sm:flex-row sm:items-center sm:gap-3.5 sm:px-4 sm:py-4">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border bg-background sm:h-10 sm:w-10 sm:rounded-xl">
-        {logo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/logos/${logo}.svg`} alt="" className="h-5 w-5" />
-        ) : Icon ? (
-          <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
-        ) : null}
-      </span>
-      <span className="min-w-0">
-        <span className="block text-sm font-medium leading-tight sm:text-base">{name}</span>
-        <span className="mt-1 block font-mono text-[11px] leading-snug text-muted-foreground sm:truncate sm:text-xs">{note}</span>
-      </span>
-    </li>
+    <div className="w-full border-b border-border px-6 py-16 md:p-24" data-reveal-group>
+      <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
+        <span data-reveal><Pill>{pill}</Pill></span>
+        <h2 data-reveal className="text-3xl font-medium tracking-tighter text-balance md:text-4xl lg:text-6xl">{title}</h2>
+        {intro ? <p data-reveal className="max-w-lg text-base leading-7 text-muted-foreground text-balance">{intro}</p> : null}
+      </div>
+    </div>
   );
 }
 
-/** A two-column row: heading, text and bullets on one side, a panel on the other. */
-export function Split({ id, title, body, bullets, panel, flip = false, children }: {
-  id?: string;
-  title: ReactNode;
-  body: ReactNode;
-  bullets: string[];
-  panel: ReactNode;
-  flip?: boolean;
-  children?: ReactNode;
-}) {
+/**
+ * A 2/4 split on a six column grid: the claim on the left stays put while the
+ * evidence on the right goes past. The divider sits on the second cell, so on a
+ * phone it turns into a top border.
+ */
+export function Split({ claim, children }: { claim: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} className="mx-auto max-w-6xl scroll-mt-24 border-t border-border px-5 py-14 md:py-28">
-      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <Reveal className={cn(flip && "lg:order-2")}>
-          <h2 className="text-4xl font-medium tracking-tight text-balance md:text-5xl md:leading-[1.05]">{title}</h2>
-          <p className="mt-5 text-lg leading-relaxed text-muted-foreground [&_b]:font-medium [&_b]:text-foreground">{body}</p>
-          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-muted-foreground">
-            {bullets.map((bullet) => (
-              <li key={bullet}>› {bullet}</li>
-            ))}
-          </ul>
-          {children}
-        </Reveal>
-        <Reveal delay={0.12} className={cn("min-w-0", flip && "lg:order-1")}>{panel}</Reveal>
+    <div className="grid grid-cols-1 md:grid-cols-6">
+      <div className="p-8 md:sticky md:top-20 md:col-span-2 md:self-start md:p-10 lg:p-14" data-reveal-group>
+        {claim}
       </div>
-    </section>
+      <div className="min-w-0 border-t border-border md:col-span-4 md:border-l md:border-t-0">{children}</div>
+    </div>
+  );
+}
+
+/** The claim column: a block title, a short paragraph and mono bullets. */
+export function Claim({ title, body, bullets, children }: { title: ReactNode; body: ReactNode; bullets: string[]; children?: ReactNode }) {
+  return (
+    <>
+      <h3 data-reveal className="text-3xl font-medium tracking-tighter text-balance lg:text-4xl">{title}</h3>
+      <p data-reveal className="mt-4 text-base leading-7 text-muted-foreground [&_b]:font-medium [&_b]:text-foreground">{body}</p>
+      <ul data-reveal className="mt-6 grid gap-1.5 font-mono text-xs text-muted-foreground">
+        {bullets.map((bullet) => (
+          <li key={bullet}>› {bullet}</li>
+        ))}
+      </ul>
+      {children ? <div data-reveal className="mt-8">{children}</div> : null}
+    </>
   );
 }
 

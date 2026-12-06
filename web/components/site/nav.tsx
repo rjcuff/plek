@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -74,66 +73,54 @@ export function Nav() {
     </header>
 
     {/* Phone menu: a drawer from the right. Outside the header, whose blur would trap a fixed element. */}
-    <AnimatePresence>
-      {open ? (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <motion.div
-            className="absolute inset-0 bg-foreground/30"
-            onClick={close}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          />
-          <motion.nav
-            aria-label="Menu"
-            className="absolute inset-y-0 right-0 flex w-[84%] max-w-[360px] flex-col border-l border-border bg-background px-6 pb-8 pt-4"
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", stiffness: 420, damping: 40 }}
-          >
-            <div className="flex h-12 items-center justify-between">
-              <Logo />
-              <button type="button" aria-label="Close menu" onClick={close} className="-mr-2 grid h-10 w-10 place-items-center rounded-md">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <ul className="mt-8 grid gap-1">
-              {LINKS.map((link, i) => (
-                <motion.li
-                  key={link.href}
-                  initial={{ opacity: 0, x: 16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 + i * 0.04, duration: 0.25 }}
-                >
-                  <Link
-                    href={link.href}
-                    onClick={close}
-                    className={cn(
-                      "flex items-center justify-between border-b border-border py-4 text-2xl tracking-tight",
-                      path === link.href ? "text-foreground" : "text-foreground/80",
-                    )}
-                  >
-                    {link.label}
-                    <ArrowUpRight className="h-5 w-5 text-muted-foreground" />
-                  </Link>
-                </motion.li>
-              ))}
-            </ul>
-            <div className="mt-auto grid gap-4">
-              <div onClick={close} className="[&>button]:w-full">
-                <GetKeyButton size="lg">Start free</GetKeyButton>
-              </div>
-              <div className="flex justify-between font-mono text-xs text-muted-foreground">
-                <a href="https://github.com/rjcuff/plek">GitHub</a>
-                <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-              </div>
-            </div>
-          </motion.nav>
+    {/* Always mounted so it can slide out as well as in; inert while closed. */}
+    <div className={cn("fixed inset-0 z-50 md:hidden", !open && "pointer-events-none")} inert={!open}>
+      <div
+        className={cn("absolute inset-0 bg-foreground/30 transition-opacity duration-200", open ? "opacity-100" : "opacity-0")}
+        onClick={close}
+      />
+      <nav
+        aria-label="Menu"
+        className={cn(
+          "absolute inset-y-0 right-0 flex w-[84%] max-w-[360px] flex-col border-l border-border bg-background px-6 pb-8 pt-4",
+          "transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+          open ? "translate-x-0" : "translate-x-full",
+        )}
+      >
+        <div className="flex h-12 items-center justify-between">
+          <Logo />
+          <button type="button" aria-label="Close menu" onClick={close} className="-mr-2 grid h-10 w-10 place-items-center rounded-md">
+            <X className="h-5 w-5" />
+          </button>
         </div>
-      ) : null}
-    </AnimatePresence>
+        <ul className="mt-8 grid gap-1">
+          {LINKS.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                onClick={close}
+                className={cn(
+                  "flex items-center justify-between border-b border-border py-4 text-2xl tracking-tight",
+                  path === link.href ? "text-foreground" : "text-foreground/80",
+                )}
+              >
+                {link.label}
+                <ArrowUpRight className="h-5 w-5 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto grid gap-4">
+          <div onClick={close} className="[&>button]:w-full">
+            <GetKeyButton size="lg">Start free</GetKeyButton>
+          </div>
+          <div className="flex justify-between font-mono text-xs text-muted-foreground">
+            <a href="https://github.com/rjcuff/plek">GitHub</a>
+            <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+          </div>
+        </div>
+      </nav>
+    </div>
     </>
   );
 }

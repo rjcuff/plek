@@ -4,9 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { NumberTicker } from "@/components/motion/number-ticker";
 import { RangeSlider } from "@/components/motion/range-slider";
-import { Switch } from "@/components/motion/switch";
-import { Tabs, TabsList, TabsTrigger } from "@/components/motion/tabs";
 import { PRICE, money } from "@/lib/catalog";
+import { cn } from "@/lib/utils";
+
+const SOURCES = [
+  ["google", "Google Maps"],
+  ["open", "Open data"],
+] as const;
 
 // Worst case: every place comes back with an email. Usually it's less,
 // because the email premium is only charged when an email is found.
@@ -17,9 +21,8 @@ const OUTSCRAPER_PER_LEAD = 10_000;
 export function PriceCalculator() {
   const [count, setCount] = useState(1000);
   const [source, setSource] = useState<"google" | "open">("google");
-  const [verify, setVerify] = useState(false);
 
-  const perLead = PRICE[source] + PRICE.email + (verify ? PRICE.verify : 0);
+  const perLead = PRICE[source] + PRICE.email;
   const total = count * perLead;
 
   return (
@@ -32,17 +35,22 @@ export function PriceCalculator() {
           </span>
           <RangeSlider value={count} onValueChange={setCount} min={100} max={20000} step={100} aria-label="Number of leads" />
         </label>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <Tabs value={source} onValueChange={(v) => setSource(v as "google" | "open")} variant="segment">
-            <TabsList>
-              <TabsTrigger value="google">Google Maps</TabsTrigger>
-              <TabsTrigger value="open">Open data</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          <label className="flex items-center gap-2.5 text-sm">
-            <Switch checked={verify} onCheckedChange={setVerify} size="sm" />
-            Verify emails
-          </label>
+        <div role="radiogroup" aria-label="Source" className="inline-flex w-fit rounded-full bg-muted p-1 text-sm">
+          {SOURCES.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={source === value}
+              onClick={() => setSource(value)}
+              className={cn(
+                "rounded-full px-4 py-1.5 transition-colors duration-150",
+                source === value ? "bg-card text-foreground shadow-[0_0_0_1px_var(--border)]" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
       <div className="grid content-center gap-1 border-t border-border bg-muted/60 p-6 md:border-l md:border-t-0">

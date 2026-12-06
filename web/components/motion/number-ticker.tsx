@@ -1,10 +1,7 @@
 "use client";
 // easeui.dev/components/motion/number-ticker
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
-
-const EASE = [0.23, 1, 0.32, 1] as const;
 
 export interface NumberTickerProps {
   /** The number to display. Changing it rolls each digit to its new value. */
@@ -18,12 +15,11 @@ const defaultFormat = (value: number) => Math.round(value).toLocaleString("en-US
 
 /**
  * A number that rolls to a new value like an odometer: each character that
- * changes slides up and out while its replacement slides up into place.
+ * changes slides up into place (CSS only: a new key remounts the character).
  * Characters keep their slot counting from the right, so a comma or a new
  * leading digit never disturbs the ones already on screen.
  */
 export function NumberTicker({ value, format = defaultFormat, className }: NumberTickerProps) {
-  const reduce = useReducedMotion();
   const text = format(value);
   const characters = text.split("");
 
@@ -37,18 +33,9 @@ export function NumberTicker({ value, format = defaultFormat, className }: Numbe
             className="relative inline-block overflow-hidden"
           >
             <span className="invisible">{char}</span>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={char}
-                initial={reduce ? false : { y: "70%", opacity: 0 }}
-                animate={{ y: "0%", opacity: 1 }}
-                exit={reduce ? undefined : { y: "-70%", opacity: 0 }}
-                transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
-                className="absolute inset-0"
-              >
-                {char}
-              </motion.span>
-            </AnimatePresence>
+            <span key={char} className="tick-in absolute inset-0">
+              {char}
+            </span>
           </span>
         ))}
       </span>

@@ -1,25 +1,19 @@
 "use client";
 // easeui.dev/components/motion/button
 
-import { type HTMLMotionProps, motion, useReducedMotion } from "motion/react";
-import { forwardRef, type ReactNode } from "react";
+import { type ButtonHTMLAttributes, forwardRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
-export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children"> {
+export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   /** Visual style. Default "primary". */
   variant?: ButtonVariant;
   /** Height and padding. "icon" is a square button for a single icon. Default "md". */
   size?: ButtonSize;
   children?: ReactNode;
 }
-
-// A quick press confirms the tap before the action finishes.
-const PRESS = { scale: 0.97 };
-const NO_PRESS = { scale: 1 };
-const PRESS_TRANSITION = { duration: 0.15, ease: [0.23, 1, 0.32, 1] } as const;
 
 // Hairline rings are drawn with box-shadow so they blend with any background.
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
@@ -43,18 +37,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   { variant = "primary", size = "md", type = "button", className, children, ...props },
   ref,
 ) {
-  const reduce = useReducedMotion();
-
   return (
-    <motion.button
+    <button
       ref={ref}
       type={type}
-      // Always pass a gesture so the server and client render the same attributes.
-      whileTap={reduce ? NO_PRESS : PRESS}
-      transition={PRESS_TRANSITION}
       className={cn(
-        "group relative inline-flex shrink-0 touch-manipulation select-none items-center justify-center rounded-full font-medium outline-none will-change-transform",
-        "transition-[background-color,color,box-shadow] duration-150 ease-out",
+        "group relative inline-flex shrink-0 touch-manipulation select-none items-center justify-center rounded-full font-medium outline-none",
+        // A quick press confirms the tap before the action finishes. Plain CSS, no animation library.
+        "transition-[background-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:active:scale-100",
         "focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:pointer-events-none disabled:opacity-50",
         VARIANT_CLASS[variant],
@@ -64,6 +54,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...props}
     >
       {children}
-    </motion.button>
+    </button>
   );
 });

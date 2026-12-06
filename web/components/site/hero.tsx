@@ -1,14 +1,10 @@
 "use client";
 
 import { AtSign, Check, Globe, MailCheck, Map, type LucideIcon } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { CopyButton } from "@/components/motion/copy-button";
 import { SETUP_LINE } from "@/lib/catalog";
-import { EASE_OUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
-import { Aura } from "./aura";
-import { PlekBlock } from "./plek-block";
 
 // The hero plays one example job at a time. The agent card and the command change together.
 const JOBS: { agent: string; logo: string; task: string; steps: string[]; command: string }[] = [
@@ -50,9 +46,6 @@ const JOBS: { agent: string; logo: string; task: string; steps: string[]; comman
 ];
 const STEP_MS = 900;
 const TICKS_PER_JOB = 4 + 4; // four steps, then a pause to read them
-
-// One soft fade-and-slide for everything that changes between jobs.
-const SWAP = { duration: 0.45, ease: EASE_OUT };
 
 type SourceTile = { name: string; logo?: string; icon?: LucideIcon; soon?: boolean };
 
@@ -99,8 +92,15 @@ export function AgentLogos({ dark = false }: { dark?: boolean }) {
 
 /** Which job is showing and how many of its steps are done. With reduced motion: the first job, finished, standing still. */
 function useJob() {
-  const reduce = useReducedMotion();
+  const [reduce, setReduce] = useState(false);
   const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduce(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   useEffect(() => {
     if (reduce) return;
     const timer = setInterval(() => setTick((t) => (t + 1) % (JOBS.length * TICKS_PER_JOB)), STEP_MS);
@@ -115,9 +115,8 @@ export function Hero() {
   const { gridRef, agentRef, mapRef, toolsRef, paths } = useWires();
 
   return (
-    <section className="relative isolate mx-auto flex max-w-[1320px] flex-col px-5 pb-10 pt-10 md:px-10 md:pt-14">
-      <Aura />
-      <div className="order-1 text-center">
+    <section className="relative isolate flex w-full flex-col px-5 pb-12 pt-12 md:px-10 md:pb-16 md:pt-20">
+      <div className="hero-pool relative order-1 text-center">
         <a
           href="/catalog/"
           className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-card px-4 py-1.5 font-mono text-xs tracking-wide hover:border-foreground sm:px-5 sm:py-2 sm:text-[13px]"
@@ -140,14 +139,8 @@ export function Hero() {
 
         <div className="order-2 hidden lg:order-1 lg:mt-14 lg:block">
           <Label>Agent</Label>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={job.agent}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={SWAP}
-            >
+          {/* A new key remounts the column, which replays the CSS fade. */}
+          <div key={job.agent} className="swap-in">
               <div ref={agentRef} className="flex items-center gap-4 rounded-2xl border border-border-strong bg-card px-5 py-5">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-border">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -163,29 +156,23 @@ export function Hero() {
                   <Step key={step} text={step} done={i < done} />
                 ))}
               </ul>
-            </motion.div>
-          </AnimatePresence>
+          </div>
         </div>
 
-        <div className="order-1 flex flex-col items-center lg:order-2 lg:mt-12">
-          <div ref={mapRef} className="w-full max-w-[220px] sm:max-w-[340px]">
-            <PlekBlock className="w-full" />
+        <div className="order-1 hidden flex-col items-center lg:order-2 lg:mt-24 lg:flex">
+          <div ref={mapRef} className="w-full max-w-[360px] overflow-hidden rounded-2xl border border-border-strong bg-card shadow-[0_1px_0_rgb(0_0_0/0.03),0_12px_32px_-16px_rgb(0_0_0/0.18)]">
+            <p className="flex items-center gap-2 border-b border-border px-4 py-2.5 font-mono text-xs text-muted-foreground">
+              <span className="h-2 w-2 rounded-full bg-accent" />
+              plek · one call
+            </p>
+            <code key={job.command} className="swap-in block px-4 py-4 font-mono text-[13px] leading-6">
+              <span className="text-muted-foreground">$ </span>
+              {job.command}
+              <span className={cn("block text-success transition-opacity duration-500", done >= 1 ? "opacity-100" : "opacity-0")}>
+                ✓ 200 · rows ready
+              </span>
+            </code>
           </div>
-          <code className="mt-5 max-w-full whitespace-nowrap rounded-xl border border-border-strong bg-card px-3 py-2.5 font-mono text-[11px] sm:px-5 sm:py-3 sm:text-[13px] lg:max-w-none">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={job.command}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
-              >
-                <span className="text-muted-foreground">$ </span>
-                {job.command}
-              </motion.span>
-            </AnimatePresence>
-            <span className={cn("text-success transition-opacity duration-500", done >= 1 ? "opacity-100" : "opacity-0")}> ✓ 200</span>
-          </code>
         </div>
 
         <div className="order-3 hidden lg:mt-10 lg:block">
