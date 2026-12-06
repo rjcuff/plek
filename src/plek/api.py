@@ -1,6 +1,7 @@
 """The HTTP app: REST API, MCP at /mcp and the agent setup files. Paid responses carry X-Plek-Cost-Micro."""
 
 import contextlib
+import threading
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, Query, Request
@@ -35,11 +36,13 @@ def default_enricher():
 
 
 def default_open_source(settings: Settings):
-    """The Overture source, or None if its data hasn't been downloaded yet."""
+    """The Overture source, or None if its data hasn't been downloaded yet. Warms up in the background."""
     try:
-        return Overture(settings.overture_dir)
+        overture = Overture(settings.overture_dir)
     except FileNotFoundError:
         return None
+    threading.Thread(target=overture.warm_up, daemon=True).start()
+    return overture
 
 
 def create_app(

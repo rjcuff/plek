@@ -58,6 +58,8 @@ def test_junk_emails_are_dropped():
     assert is_junk_email("you@example.com")
     assert is_junk_email("name@domain.com")
     assert is_junk_email("abc123@sentry.io")
+    assert is_junk_email("matthew@pbhs.com")  # the dental website vendor, not the practice
+    assert not is_junk_email("office@smiledental.com")
     assert is_junk_email("abc@sentry-next.wixpress.com")
     assert is_junk_email("noreply@smiledental.com")
     assert is_junk_email("no-reply@smiledental.com")

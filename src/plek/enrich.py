@@ -48,6 +48,9 @@ ASSET_ENDINGS = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico", ".css
 JUNK_DOMAINS = {
     "example.com", "example.org", "example.net", "domain.com", "email.com",
     "yourdomain.com", "yoursite.com", "sentry.io", "wixpress.com", "sentry-next.wixpress.com",
+    # Website builders and agencies that put their own address on the sites they host.
+    "wix.com", "squarespace.com", "godaddy.com", "weebly.com", "sitelock.com", "pbhs.com", "prosites.com",
+    "officite.com", "roya.com", "scorpion.co", "hibu.com", "yodle.com", "thryv.com",
 }
 JUNK_LOCAL_PARTS = {"noreply", "no-reply", "donotreply", "do-not-reply"}
 
