@@ -121,6 +121,12 @@
       "url": "https://npiregistry.cms.hhs.gov"
     },
     {
+      "name": "Texas TDLR licenses",
+      "what": "Texas HVAC, electrical, salon and appliance licenses: number, holder and expiry",
+      "license": "Texas open data",
+      "url": "https://data.texas.gov/d/7358-krk7"
+    },
+    {
       "name": "MillionVerifier",
       "what": "Email verification (coming soon)",
       "license": "Commercial API",

@@ -21,6 +21,7 @@ from plek.site import mount_website, site_router
 from plek.sources.dataforseo import DataForSEO
 from plek.sources.millionverifier import MillionVerifier
 from plek.sources.npi import NPI
+from plek.sources.tdlr import TexasLicenses
 from plek.sources.overture import Overture
 
 AGENT_DOCS = Path(__file__).parent / "agent_docs"
@@ -72,6 +73,7 @@ def create_app(
     checkout=None,
     mail_check=None,
     npi=None,
+    licenses=None,
 ) -> FastAPI:
     """Build the app. Tests pass their own engine, fake providers, a fake mailer and Stripe, and a job runner that runs at once."""
     settings = settings or load_settings()
@@ -88,6 +90,7 @@ def create_app(
         # Real DNS goes with the real web crawler. Tests that fake the crawler skip it unless they pass one.
         mail_check=mail_check or (MailCheck() if enricher is None else None),
         npi=npi or (NPI() if enricher is None else None),
+        licenses=licenses or (TexasLicenses() if enricher is None else None),
     )
 
     job_runner = job_runner or jobs.run_in_background

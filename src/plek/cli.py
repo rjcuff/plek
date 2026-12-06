@@ -29,7 +29,7 @@ LEADS_CSV_COLUMNS = [
     "name", "phone", "website", "email", "all_emails", "address", "city", "region",
     "postal_code", "rating", "review_count", "facebook", "instagram", "linkedin",
     "tech", "https", "mobile_ready", "copyright_year", "contact_form", "click_to_call",
-    "owner_name", "owner_title", "npi", "google_place_id",
+    "owner_name", "owner_title", "npi", "license", "license_holder", "license_expires", "google_place_id",
 ]
 
 
@@ -183,6 +183,9 @@ def lead_row(place: dict) -> dict:
         "owner_name": ((place.get("npi") or {}).get("official") or {}).get("name") or "",
         "owner_title": ((place.get("npi") or {}).get("official") or {}).get("title") or "",
         "npi": (place.get("npi") or {}).get("number") or "",
+        "license": (place.get("license") or {}).get("number") or "",
+        "license_holder": (place.get("license") or {}).get("holder") or "",
+        "license_expires": (place.get("license") or {}).get("expires") or "",
     }
 
 

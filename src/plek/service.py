@@ -58,6 +58,7 @@ class Plek:
     google_ready: bool = True  # False until DataForSEO is set up; then "open" is the default
     mail_check: MailCheck | None = None  # drops emails whose domain takes no mail (see plek.mailcheck)
     npi: Registry | None = None  # adds the practice and its owner to healthcare leads (see plek.sources.npi)
+    licenses: Registry | None = None  # adds the state license to Texas trade leads (see plek.sources.tdlr)
     rate_limiter: RateLimiter = field(default_factory=lambda: RateLimiter(REQUESTS_PER_MINUTE, 60))
 
     def pick_source(self, source: str | None) -> str:
@@ -128,6 +129,8 @@ class Plek:
                 row["emails"] = [e for e in row["emails"] if e.split("@")[-1].lower() not in dead]
         if self.npi:
             self.npi.add_to(rows, q)
+        if self.licenses:
+            self.licenses.add_to(rows, q)
 
         cost = 0
         for row in rows:

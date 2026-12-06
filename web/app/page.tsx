@@ -1,4 +1,4 @@
-import { CircleSlash, Code2, Gauge, Globe, Layers, Mail, Map, MapPin, Phone, ServerCog, Star, Stethoscope, UserRound } from "lucide-react";
+import { BadgeCheck, CircleSlash, Code2, Gauge, Globe, Layers, Mail, Map, MapPin, Phone, ServerCog, Star, Stethoscope, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Claim, SectionHeader, Split, Window } from "@/components/site/blocks";
 import { GetKeyButton } from "@/components/site/get-key";
@@ -38,6 +38,7 @@ const DATA: { group: string; items: [LucideIcon, string, string][] }[] = [
       [Mail, "Emails from websites", `+${per1k(PRICE.email)} / 1,000, only when found`],
       [Globe, "Social profiles", "Facebook, Instagram, LinkedIn..."],
       [UserRound, "Owner or manager", "healthcare, from the NPI Registry"],
+      [BadgeCheck, "State licenses", "Texas trades: holder and expiry"],
       [Code2, "Website tech", "WordPress, Wix, Calendly, ad tags"],
       [Gauge, "Website health", "mobile, HTTPS, last updated, contact form"],
     ],

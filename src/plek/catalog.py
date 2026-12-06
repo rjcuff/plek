@@ -34,6 +34,7 @@ SOURCES = [
     Source("Overture Maps", "18M+ US places: names, addresses, phones, websites, many emails", "CDLA Permissive 2.0", "https://overturemaps.org"),
     Source("Business websites", "Emails, phones, social profiles, site tech and site health from each business's own site (robots.txt respected)", "Public web pages", ""),
     Source("NPI Registry", "Healthcare practices: NPI number, legal name, specialty and the authorized official (often the owner)", "US government public data", "https://npiregistry.cms.hhs.gov"),
+    Source("Texas TDLR licenses", "Texas HVAC, electrical, salon and appliance licenses: number, holder and expiry", "Texas open data", "https://data.texas.gov/d/7358-krk7"),
     Source("MillionVerifier", "Email verification (coming soon)", "Commercial API", "https://www.millionverifier.com"),
 ]
 

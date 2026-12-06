@@ -33,7 +33,9 @@ Ask your agent for "every med spa in Miami with an email" and plek does the whol
 2. **Read websites**: emails, phones, social profiles and website tech from each business's own site. It follows robots.txt ([plekbot](https://useplek.com/bot/)).
 3. **Drop dead emails**: a free DNS check removes emails whose domain can't receive mail.
 4. **Add owner names for healthcare**: the NPI Registry's authorized official (often the owner or practice manager), free.
-5. **Clean rows**: one de-duplicated format, as JSON or CSV.
+5. **Add state licenses for Texas trades**: HVAC, electrical, salon and appliance licenses with the holder and expiry, from Texas open data, free.
+6. **Score each website**: https, mobile-ready, last-updated year, contact form and click-to-call, free.
+7. **Clean rows**: one de-duplicated format, as JSON or CSV.
 
 Email verification (valid, catch-all, invalid) is coming soon. Until then `verify=true` returns `unknown` and costs nothing.
 
@@ -166,7 +168,7 @@ src/plek/
   mailcheck.py        free DNS check that a domain takes mail
   jobs.py             background jobs for big pulls
   places.py           the common Place shape and de-duplication
-  sources/            DataForSEO, Overture, NPI Registry, MillionVerifier
+  sources/            DataForSEO, Overture, NPI Registry, Texas licenses, MillionVerifier
   agent_docs/         llms.txt, skill.md, install.sh
 skills/plek/          the OpenClaw skill (MIT-0)
 scripts/              open-data download, catalog and skill export, Resend setup

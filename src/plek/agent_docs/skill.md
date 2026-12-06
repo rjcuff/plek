@@ -33,7 +33,9 @@ metadata:
    mobile view or no booking tool is a pitch. Emails on domains that can't
    receive mail are dropped before you're charged. Healthcare leads (dentists, chiropractors, med
    spas...) also get `npi`: the practice's NPI number, legal name, specialty and its authorized
-   official, usually the owner, with title and phone. Free.
+   official, usually the owner, with title and phone. Texas HVAC companies, electricians, salons
+   and appliance installers get `license`: the state license number, holder, expiry and `active`.
+   An expired license or a named holder is a good opener. Free.
    $0.002 per place, +$0.003 per place where an email is found.
    Pulls over 50 places run as a background job: the CLI starts it, waits and
    prints dots. The worst-case cost is reserved first and the unused part refunded.
