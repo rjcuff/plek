@@ -13,6 +13,12 @@ def count(con, path: Path) -> int:
     return con.execute(f"SELECT count(*) FROM '{path}'").fetchone()[0]
 
 
+# Sorted by half-degree map tile, in row groups of 25,000: a city search then reads only the few
+# row groups that cover it, instead of every place at that latitude across the country.
+TILE_ORDER = "floor(latitude * 2), floor(longitude * 2), latitude, longitude"
+ROW_GROUP = 25_000
+
+
 def download_places(con, release: str, out: Path) -> None:
     started = time.time()
     places = S3.format(release=release, theme="places", type="place")
@@ -40,8 +46,8 @@ def download_places(con, release: str, out: Path) -> None:
             FROM read_parquet('{places}', hive_partitioning = 1)
             WHERE addresses[1].country = 'US'
               AND coalesce(operating_status, 'open') = 'open'
-            ORDER BY latitude, longitude
-        ) TO '{out / "places_us.parquet"}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 100000)
+            ORDER BY {TILE_ORDER}
+        ) TO '{out / "places_us.parquet"}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE {ROW_GROUP})
     """).fetchall()
     print(f"places_us.parquet: {count(con, out / 'places_us.parquet'):,} places in {time.time() - started:.0f}s")
 

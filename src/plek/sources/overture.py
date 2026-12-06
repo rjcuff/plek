@@ -174,7 +174,7 @@ class Overture:
                   AND (category IN (SELECT unnest(?::VARCHAR[]))
                        OR taxonomy IN (SELECT unnest(?::VARCHAR[]))
                        OR name ILIKE ?)
-                ORDER BY confidence DESC
+                ORDER BY confidence DESC, id
                 LIMIT ?
                 """,
                 [self.places_path, ymin, ymax, xmin, xmax, cats, cats, f"%{query}%", limit],
