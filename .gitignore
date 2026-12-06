@@ -12,3 +12,4 @@ data/
 web/node_modules/
 web/.next/
 web/out/
+docs/launch-posts.md
