@@ -95,9 +95,9 @@ export default function Home() {
         <p className="inline-flex min-h-20 items-center justify-center px-8 text-center text-sm text-muted-foreground lg:col-span-2">
           Works in any agent. Pulls from open data, Google Maps and the business&apos;s own website.
         </p>
-        <ul className="grid grid-cols-4 gap-px bg-border lg:col-span-4 lg:border-l lg:border-border" data-reveal-group>
+        <ul className="grid grid-cols-4 gap-px bg-border lg:col-span-4 lg:border-l lg:border-border">
           {LOGOS.map(({ name, logo, icon: Icon }) => (
-            <li key={name} data-reveal className="flex h-24 flex-col items-center justify-center gap-2 bg-background px-1 text-center md:h-32 md:gap-2.5">
+            <li key={name} className="flex h-24 flex-col items-center justify-center gap-2 bg-background px-1 text-center md:h-32 md:gap-2.5">
               {logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={`/logos/${logo}.svg`} alt="" width={24} height={24} className="h-6 w-6" />

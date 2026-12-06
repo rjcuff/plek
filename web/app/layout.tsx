@@ -34,9 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen">
         <GetKeyProvider>
-          <Nav />
-          {/* The canvas: one width for the whole site, with hairline sides. Sections fill it. */}
+          {/* The canvas: one width for the whole site, nav included, with hairline sides. Sections fill it. */}
           <div className="mx-auto w-full max-w-7xl border-x border-border">
+            <Nav />
             <main>{children}</main>
             <Footer />
           </div>

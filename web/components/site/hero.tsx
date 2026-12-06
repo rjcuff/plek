@@ -1,10 +1,11 @@
 "use client";
 
 import { AtSign, Check, Globe, MailCheck, Map, type LucideIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { CopyButton } from "@/components/motion/copy-button";
 import { SETUP_LINE } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import { DotSphere } from "./dot-sphere";
 
 // The hero plays one example job at a time. The agent card and the command change together.
 const JOBS: { agent: string; logo: string; task: string; steps: string[]; command: string }[] = [
@@ -112,7 +113,6 @@ function useJob() {
 
 export function Hero() {
   const { job, done } = useJob();
-  const { gridRef, agentRef, mapRef, toolsRef, paths } = useWires();
 
   return (
     <section className="relative isolate flex w-full flex-col px-5 pb-12 pt-12 md:px-10 md:pb-16 md:pt-20">
@@ -132,16 +132,13 @@ export function Hero() {
       </div>
 
       <div
-        ref={gridRef}
         className="relative order-3 mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:order-2 lg:mt-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-10"
       >
-        <Wires paths={paths} />
-
         <div className="order-2 hidden lg:order-1 lg:mt-14 lg:block">
           <Label>Agent</Label>
           {/* A new key remounts the column, which replays the CSS fade. */}
           <div key={job.agent} className="swap-in">
-              <div ref={agentRef} className="flex items-center gap-4 rounded-2xl border border-border-strong bg-card px-5 py-5">
+              <div className="flex items-center gap-4 rounded-2xl border border-border-strong bg-card px-5 py-5">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-border">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/logos/${job.logo}.svg`} alt="" className="h-7 w-7" />
@@ -159,24 +156,17 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="order-1 hidden flex-col items-center lg:order-2 lg:mt-24 lg:flex">
-          <div ref={mapRef} className="w-full max-w-[360px] overflow-hidden rounded-2xl border border-border-strong bg-card shadow-[0_1px_0_rgb(0_0_0/0.03),0_12px_32px_-16px_rgb(0_0_0/0.18)]">
-            <p className="flex items-center gap-2 border-b border-border px-4 py-2.5 font-mono text-xs text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-accent" />
-              plek · one call
-            </p>
-            <code key={job.command} className="swap-in block px-4 py-4 font-mono text-[13px] leading-6">
-              <span className="text-muted-foreground">$ </span>
-              {job.command}
-              <span className={cn("block text-success transition-opacity duration-500", done >= 1 ? "opacity-100" : "opacity-0")}>
-                ✓ 200 · rows ready
-              </span>
-            </code>
-          </div>
+        <div className="order-1 hidden flex-col items-center lg:order-2 lg:mt-8 lg:flex">
+          <DotSphere className="w-full max-w-[340px]" />
+          <p key={job.command} className="swap-in mt-2 font-mono text-[13px]">
+            <span className="text-muted-foreground">$ </span>
+            {job.command}
+            <span className={cn("text-success transition-opacity duration-500", done >= 1 ? "opacity-100" : "opacity-0")}> ✓ 200</span>
+          </p>
         </div>
 
         <div className="order-3 hidden lg:mt-10 lg:block">
-          <div ref={toolsRef} className="grid grid-cols-2 gap-2 sm:gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
             {SOURCES.map((source) => (
               <div
                 key={source.name}
@@ -265,63 +255,5 @@ function Step({ text, done }: { text: string; done: boolean }) {
         )}
       />
     </li>
-  );
-}
-
-/** Curves from the agent card to the map and from the map to each tile, measured from the layout. */
-function useWires() {
-  const grid = useRef<HTMLDivElement>(null);
-  const agent = useRef<HTMLDivElement>(null);
-  const map = useRef<HTMLDivElement>(null);
-  const tools = useRef<HTMLDivElement>(null);
-  const [paths, setPaths] = useState<string[]>([]);
-
-  useEffect(() => {
-    const measure = () => {
-      if (!grid.current || !agent.current || !map.current || !tools.current) return;
-      const origin = grid.current.getBoundingClientRect();
-      const box = (el: Element) => {
-        const r = el.getBoundingClientRect();
-        return { left: r.left - origin.left, right: r.right - origin.left, mid: r.top - origin.top + r.height / 2 };
-      };
-      const curve = (x1: number, y1: number, x2: number, y2: number) => {
-        const bend = (x2 - x1) / 2;
-        return `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
-      };
-      const card = box(agent.current);
-      const center = box(map.current);
-      const tiles = [...tools.current.querySelectorAll("[data-tile]")].map(box).filter((_, i) => i % 2 === 0);
-      const into = center.left + (center.right - center.left) * 0.04;
-      const out = center.left + (center.right - center.left) * 0.96;
-      setPaths([
-        curve(card.right, card.mid, into, center.mid),
-        ...tiles.flatMap((t) => [curve(out, center.mid, t.left, t.mid - 8), curve(out, center.mid, t.left, t.mid + 8)]),
-      ]);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    if (grid.current) observer.observe(grid.current);
-    return () => observer.disconnect();
-  }, []);
-
-  return { gridRef: grid, agentRef: agent, mapRef: map, toolsRef: tools, paths };
-}
-
-/** The curves, each with an orange pulse running along it. Wide screens only. */
-function Wires({ paths }: { paths: string[] }) {
-  return (
-    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block">
-      {paths.map((d, i) => (
-        <g key={`${i}-${d}`}>
-          <path className="wire" d={d} />
-          <path
-            className={cn("pulse", i > 0 && "pulse-in")}
-            d={d}
-            pathLength={100}
-            style={{ animationDelay: `${(i * 0.37) % 2.4}s` }}
-          />
-        </g>
-      ))}
-    </svg>
   );
 }

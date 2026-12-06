@@ -38,7 +38,7 @@ export function Nav() {
 
   return (
     <>
-    <header className="sticky top-0 z-40 bg-background/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
       <div className="flex h-16 items-center justify-between gap-6 px-5 md:h-[72px] md:px-8">
         <Logo />
         <nav aria-label="Main" className="flex items-center gap-1">

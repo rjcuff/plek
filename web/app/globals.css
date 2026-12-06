@@ -95,22 +95,6 @@
   .link { @apply text-foreground transition-colors hover:text-accent; }
 }
 
-/* Hero: the lines to each source, with a pulse running along them. */
-.wire { fill: none; stroke: rgb(20 20 20 / 0.12); stroke-width: 1; }
-.pulse {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 5 200;
-  animation: pulse 2.4s linear infinite;
-}
-.pulse-in { animation-direction: reverse; }
-@keyframes pulse { from { stroke-dashoffset: 5; } to { stroke-dashoffset: -100; } }
-@media (prefers-reduced-motion: reduce) {
-  .pulse { display: none; }
-}
-
 /* Hero: a tight warm pool behind the headline so the eye lands there. */
 .hero-pool::before {
   content: ""; position: absolute; z-index: -1; inset: -10% 15%;
