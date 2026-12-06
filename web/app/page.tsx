@@ -29,7 +29,7 @@ const DATA: { group: string; items: [LucideIcon, string, string][] }[] = [
       [MapPin, "Google Maps places", `${per1k(PRICE.google)} / 1,000, live`],
       [Map, "Open map places", `${per1k(PRICE.open)} / 1,000, 18M+ US`],
       [Star, "Ratings and reviews", "with Google Maps"],
-      [Phone, "Address, phone, website", "on every place"],
+      [Phone, "Address, phone, website", "when listed"],
     ],
   },
   {
@@ -37,7 +37,7 @@ const DATA: { group: string; items: [LucideIcon, string, string][] }[] = [
     items: [
       [Mail, "Emails from websites", `+${per1k(PRICE.email)} / 1,000, only when found`],
       [Globe, "Social profiles", "Facebook, Instagram, LinkedIn..."],
-      [UserRound, "Owner names", "healthcare, from the NPI Registry"],
+      [UserRound, "Owner or manager", "healthcare, from the NPI Registry"],
       [Code2, "Website tech", "WordPress, Wix, Calendly, ad tags"],
     ],
   },
@@ -45,7 +45,7 @@ const DATA: { group: string; items: [LucideIcon, string, string][] }[] = [
     group: "Checks",
     items: [
       [ServerCog, "Mail-server check", "free, drops dead emails first"],
-      [Layers, "Duplicates merged", "free"],
+      [Layers, "Duplicates removed", "free"],
       [CircleSlash, "Failed calls", "$0, always"],
     ],
   },
@@ -114,7 +114,7 @@ export default function Home() {
         <SectionHeader
           pill="The data"
           title="Every source, one call."
-          intro="One ask finds the places, reads each business's website and checks the emails, then hands back clean rows."
+          intro="One ask finds the places, reads each business's website, drops emails that can't receive mail, then hands back clean rows."
         />
         <Split
           claim={

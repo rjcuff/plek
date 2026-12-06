@@ -7,7 +7,7 @@ import { endpoints, sources } from "@/lib/catalog";
 export const metadata: Metadata = {
   title: "Local business data API pricing and sources",
   description:
-    "Every plek endpoint with its price per result: open map data, live Google Maps places, leads with emails and socials, and email verification. Plus every data source and its license.",
+    "Every plek endpoint with its price per result: open map data, live Google Maps places and leads with emails and socials. Plus every data source and its license.",
   alternates: { canonical: "/catalog/" },
 };
 
@@ -22,7 +22,7 @@ const EXAMPLE = `{
   "rating": null, "review_count": null,   // filled with source=google
   "emails": ["office@trinityridge.example"],
   "socials": {"facebook": "https://facebook.com/…"},
-  "verified_emails": [{"email": "office@trinityridge.example", "status": "valid"}]   // with verify=true
+  "tech": ["wordpress"]
 }`;
 
 export default function CatalogPage() {

@@ -7,9 +7,9 @@ from plek import billing, jobs
 from plek.models import Job
 from plek.service import Plek, PlekError
 
-INSTRUCTIONS = """plek finds local businesses (Google Maps data) and their contact details.
+INSTRUCTIONS = """plek finds local businesses (live Google Maps or open map data) and their contact details.
 Prices: places $0.002 each from source="google" (live Google Maps) or $0.0005 from source="open" (open data);
-leads add $0.003 when an email is found and $0.001 per verified email.
+leads add $0.003 when an email is found. Email verification (verify=true) is coming soon: for now it returns "unknown" and costs nothing.
 Leave source out to get Google when it's available and open data otherwise.
 Every result includes cost_micro (1 USD = 1,000,000 micro): tell the user what each call cost.
 Ask the user before any call that could cost more than $5. Business (B2B) use only.
@@ -64,8 +64,8 @@ def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background, make_topup=
         """Find local businesses plus emails, phones and social links from their websites.
 
         Costs $0.002 per place (google) or $0.0005 (open), +$0.003 for each
-        place where an email is found, +$0.001 per verified email when
-        verify=true. limit is 1-700. Slower than search_places: each
+        place where an email is found. verify=true is coming soon: it
+        returns "unknown" for now and costs nothing. limit is 1-700. Slower than search_places: each
         website is visited.
         """
         return run(ctx, lambda db, account: plek.leads(db, account, query, near, limit, verify, source))

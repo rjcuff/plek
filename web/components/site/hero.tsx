@@ -55,7 +55,7 @@ const SOURCES: SourceTile[] = [
   { name: "Google Maps", logo: "googlemaps" },
   { name: "Overture", icon: Map },
   { name: "Websites", icon: Globe },
-  { name: "Email checks", icon: MailCheck },
+  { name: "Mail-server check", icon: MailCheck },
   { name: "Foursquare", logo: "foursquare", soon: true },
   { name: "Social profiles", icon: AtSign },
 ];

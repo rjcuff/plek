@@ -52,7 +52,7 @@
     },
     {
       "id": "leads.verify",
-      "title": "Email verification",
+      "title": "Email verification (coming soon)",
       "method": "GET",
       "path": "/v1/leads",
       "params": "verify=true",
@@ -60,7 +60,7 @@
       "price_micro": 1000,
       "unit": "verified email",
       "returns": "status per best email: valid, catch_all, invalid, unknown",
-      "cli": "plek leads \"roofer\" --near \"Dallas, TX\" --verify",
+      "cli": "plek leads \"roofer\" --near \"Dallas, TX\" --verify  # coming soon",
       "mcp_tool": "get_leads",
       "sources": [
         "MillionVerifier"
@@ -98,7 +98,7 @@
   "sources": [
     {
       "name": "Google Maps via DataForSEO",
-      "what": "Live Maps results: ratings, review counts, hours, categories",
+      "what": "Live Maps results: ratings, review counts, categories",
       "license": "Commercial API",
       "url": "https://dataforseo.com/apis/serp-api/google-maps-api"
     },
@@ -122,7 +122,7 @@
     },
     {
       "name": "MillionVerifier",
-      "what": "Checks whether an email address can receive mail",
+      "what": "Email verification (coming soon)",
       "license": "Commercial API",
       "url": "https://www.millionverifier.com"
     }

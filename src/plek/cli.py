@@ -299,7 +299,7 @@ def build_parser() -> argparse.ArgumentParser:
         sub.add_argument("--source", choices=["google", "open"], default=None,
                          help="google: live Google Maps ($0.002/place); open: open data ($0.0005/place)")
         if name == "leads":
-            sub.add_argument("--verify", action="store_true", help="check that emails can receive mail")
+            sub.add_argument("--verify", action="store_true", help="verify the best email (coming soon: returns unknown, free for now)")
         output = sub.add_mutually_exclusive_group()
         output.add_argument("--json", action="store_true", help="print the full JSON response")
         output.add_argument("--csv", metavar="FILE", help="write results to a CSV file")

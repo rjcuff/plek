@@ -29,9 +29,12 @@ export default async function LocalLeadsPage({ params }: Props) {
   if (!page) notFound();
 
   const place = `${page.city}, ${page.state}`;
-  const prompt = `Find every ${page.query} in ${place} with an email and save them to ${page.slug}.csv.`;
+  // One call returns up to 700, so big cities say "up to 700".
+  const count = Math.min(page.total, 700);
+  const which = page.total > 700 ? `up to 700 ${page.query}` : `every ${page.query}`;
+  const prompt = `Use plek open data to find ${which} in ${place} with an email and save them to ${page.slug}.csv.`;
   // Worst case: every place, plus an email found on every one.
-  const atMost = money(page.total * (PRICE.open + PRICE.email));
+  const atMost = money(count * (PRICE.open + PRICE.email));
   const sameKind = localPages.filter((p) => p.query === page.query && p.slug !== page.slug);
   const sameCity = localPages.filter((p) => p.city === page.city && p.slug !== page.slug);
 
@@ -79,8 +82,8 @@ export default async function LocalLeadsPage({ params }: Props) {
         <CopyButton value={prompt} label="Copy" className="self-start sm:self-center" />
       </div>
       <p className="mt-3 text-sm text-muted-foreground">
-        Places cost {per1k(PRICE.open)} per 1,000, and emails {per1k(PRICE.email)} per 1,000 only when one is found. All{" "}
-        {page.total.toLocaleString("en-US")} would cost at most {atMost}. Failed calls are free.
+        Places cost {per1k(PRICE.open)} per 1,000, and emails {per1k(PRICE.email)} per 1,000 only when one is found. {page.total > 700 ? "The first" : "All"}{" "}
+        {count.toLocaleString("en-US")} would cost at most {atMost}. Failed calls are free.
       </p>
 
       <h2 className="mt-14 text-2xl font-medium tracking-tight">Set up plek</h2>

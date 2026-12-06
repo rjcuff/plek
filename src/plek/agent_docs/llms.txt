@@ -1,8 +1,8 @@
 # plek
 
-> plek turns one ask, like "every roofer in Dallas with a verified email", into clean rows.
+> plek turns one ask, like "every roofer in Dallas with an email", into clean rows.
 > One call finds the places (Google Maps or open map data), reads each website for emails,
-> phones and social links, and checks the emails. Paid per result.
+> phones and social links, and drops emails whose domain takes no mail. Paid per result.
 
 If a human pasted "set up plek - {PUBLIC_URL}/llms.txt", follow these steps.
 

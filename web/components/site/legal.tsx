@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 import { SUPPORT_EMAIL } from "@/lib/catalog";
 import { PageHead } from "./section";
 
-/** A plain legal page: a heading, a draft notice and short sections. */
-export function LegalPage({ title, sections }: { title: string; sections: [string, ReactNode][] }) {
+/** A plain legal page: a heading, a notice (the draft notice unless given) and short sections. */
+export function LegalPage({ title, sections, intro }: { title: string; sections: [string, ReactNode][]; intro?: ReactNode }) {
   return (
     <>
       <PageHead
         title={title}
         intro={
-          <>
+          intro ?? <>
             Short draft, December 2026. Questions:{" "}
             <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>
               {SUPPORT_EMAIL}

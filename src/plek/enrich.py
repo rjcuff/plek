@@ -13,7 +13,7 @@ import httpx
 
 from plek.places import phone_digits
 
-USER_AGENT = "plekbot/0.1 (+https://useplek.com/bot)"
+USER_AGENT = "plekbot/0.1 (+https://useplek.com/bot/)"
 HEADERS = {"User-Agent": USER_AGENT}
 TIMEOUT = 10  # seconds per request
 MAX_BYTES = 1_000_000  # read at most 1 MB of any page

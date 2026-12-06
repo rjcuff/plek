@@ -18,7 +18,7 @@ const CASES = [
   { who: "Web designers", prompt: "List hair salons in Tampa, FL that have no website at all. Sort by review count.", uses: "places, Google Maps", per1k: "$2" },
   { who: "Local SEO agencies", prompt: "Map every coffee shop in Austin with rating and review count. Which five are weakest within 2 miles of downtown?", uses: "places, Google Maps", per1k: "$2" },
   { who: "Franchise and site selection", prompt: "Count gyms in each Phoenix-area city and show where there are the fewest.", uses: "places, open data", per1k: "$0.50" },
-  { who: "Directory sites", prompt: "Build a list of every chiropractor in Ohio with phone, website and address for my directory.", uses: "places, open data", per1k: "$0.50" },
+  { who: "Directory sites", prompt: "Build a list of every chiropractor in Columbus, OH with phone, website and address for my directory.", uses: "places, open data", per1k: "$0.50" },
   { who: "Recruiters", prompt: "Find dental clinics in Denver with an email address. I'm placing dental hygienists.", uses: "leads, open data", per1k: "$3.50" },
   { who: "AI receptionists and voice agents", prompt: "Find med spas in Miami with a phone number and a website. Note which list after-hours numbers.", uses: "leads, open data", per1k: "$3.50" },
   { who: "Market research", prompt: "How many plumbers are there in Tampa vs Orlando? Show the share with a website and with an email.", uses: "leads, open data", per1k: "$3.50" },

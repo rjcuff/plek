@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 // Competitor prices checked December 2026. Link to each pricing page so readers can check today's numbers.
 const ROWS = [
-  { name: "plek", us: true, places: `${per1k(PRICE.open)} open data, ${per1k(PRICE.google)} Google Maps`, emails: `+${per1k(PRICE.email)}, only when an email is found`, agents: "CLI, MCP and llms.txt", billing: "Prepaid, no subscription" },
+  { name: "plek", us: true, places: `${per1k(PRICE.open)} open data, ${per1k(PRICE.google)} Google Maps`, emails: `${per1k(PRICE.open + PRICE.email)} to ${per1k(PRICE.google + PRICE.email)} all-in; the email part only when one is found`, agents: "CLI, MCP and llms.txt", billing: "Prepaid, no subscription" },
   { name: "Outscraper", url: "https://outscraper.com/google-maps-scraper/pricing", places: "$3 (first 500 free, $1 over 100K)", emails: "About $9 to $11 all-in (third-party estimate)", agents: "API and web app", billing: "Pay as you go" },
   { name: "Apify Maps scrapers", url: "https://apify.com/store", places: "About $1.50 to $7, by actor and plan", emails: "Separate actor or add-on", agents: "Partly, actors over MCP", billing: "Platform plan plus usage" },
   { name: "Clay", places: "Maps source plus enrichment, billed in credits", emails: "Waterfall enrichment, in credits", agents: "Spreadsheet app", billing: "Monthly plan" },

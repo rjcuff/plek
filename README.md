@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Local business leads for your AI agent.</b><br>
-  One ask finds the places, reads their websites, checks the emails and hands back clean rows.
+  One ask finds the places, reads their websites for contacts and hands back clean rows.
 </p>
 
 <p align="center">
@@ -29,16 +29,19 @@
 
 Ask your agent for "every med spa in Miami with an email" and plek does the whole job in one call:
 
-1. **Find places**: live Google Maps results, or 18M+ US places from Overture Maps open data.
-2. **Read websites**: emails, phones and social profiles from each business's own site (it follows robots.txt).
-3. **Verify emails**: valid, catch-all, invalid or unknown.
-4. **Clean rows**: one de-duplicated format, as JSON or CSV.
+1. **Find places**: live Google Maps results (ratings, review counts), or 18M+ US places from Overture Maps open data.
+2. **Read websites**: emails, phones, social profiles and website tech from each business's own site. It follows robots.txt ([plekbot](https://useplek.com/bot/)).
+3. **Drop dead emails**: a free DNS check removes emails whose domain can't receive mail.
+4. **Add owner names for healthcare**: the NPI Registry's authorized official (often the owner or practice manager), free.
+5. **Clean rows**: one de-duplicated format, as JSON or CSV.
+
+Email verification (valid, catch-all, invalid) is coming soon. Until then `verify=true` returns `unknown` and costs nothing.
 
 No scrapers to run, no provider accounts, no subscription. A prepaid balance, charged per result.
 
 ## Quickstart
 
-Paste this into Claude Code, ChatGPT, Cursor, Grok or OpenClaw:
+Paste this into any agent with a shell or MCP: Claude Code, Codex, Cursor, OpenClaw and others.
 
 ```
 set up plek - https://useplek.com/llms.txt
@@ -54,7 +57,7 @@ curl -fsSL https://useplek.com/install.sh | sh
 plek signup you@company.com          # the key arrives by email
 plek login
 plek search "dentist" --near "Phoenix, AZ"
-plek leads "roofer" --near "Dallas, TX" --verify --csv leads.csv
+plek leads "roofer" --near "Dallas, TX" --csv leads.csv
 plek balance
 plek topup 20
 ```
@@ -68,6 +71,7 @@ claude mcp add --transport http plek https://useplek.com/mcp/ --header "X-Plek-T
 ```
 
 Tools: `search_places`, `get_leads`, `start_leads_job`, `get_job`, `balance`, `topup`.
+Also in the [official MCP registry](https://registry.modelcontextprotocol.io) as `com.useplek/plek` and on [Glama](https://glama.ai/mcp/connectors/com.useplek/plek).
 </details>
 
 <details>
@@ -97,7 +101,7 @@ curl -fsSL https://useplek.com/skill.md -o ~/.openclaw/skills/plek/SKILL.md
 | Place from open map data | $0.50 |
 | Place from live Google Maps | $2.00 |
 | Lead with an email found | + $3.00 |
-| Verified email | + $1.00 |
+| Verified email (coming soon) | + $1.00, $0 until live |
 | Failed provider call | $0 |
 
 The email price is charged only when an email is found. Big pulls reserve the worst case up front and refund the rest.
@@ -134,6 +138,12 @@ Defaults are for running locally; the hosted service sets them in `fly.toml` and
 | `RESEND_API_KEY` | – | Emails new API keys |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | – | Top-ups |
 | `PLEK_FREE_CREDIT_MICRO` | `1000000` | Free credit for new accounts ($1) |
+| `PLEK_PRICE_PER_PLACE_MICRO` | `2000` | Google Maps place |
+| `PLEK_PRICE_PER_OPEN_PLACE_MICRO` | `500` | Open-data place |
+| `PLEK_PRICE_PER_EMAIL_LEAD_MICRO` | `3000` | Lead with an email found |
+| `PLEK_PRICE_PER_VERIFY_MICRO` | `1000` | Verified email |
+| `PLEK_EMAIL_FROM` | `plek <keys@useplek.com>` | Sender for key emails |
+| `PLEK_WEB_DIR` | `web/out` | The built website |
 
 <details>
 <summary><b>Code layout</b></summary>
@@ -141,6 +151,10 @@ Defaults are for running locally; the hosted service sets them in `fly.toml` and
 ```
 src/plek/
   api.py, main.py     HTTP app: REST, /mcp, agent setup files
+  site.py             serves the website and /v1/catalog
+  catalog.py          endpoints, prices and sources, one list for site and docs
+  models.py, db.py    tables and database setup
+  admin.py            create accounts and add credit by hand
   service.py          places, leads and pricing, shared by REST and MCP
   mcp_server.py       MCP tools
   cli.py              the plek command
@@ -148,9 +162,10 @@ src/plek/
   billing.py          accounts, API keys, balance
   limits.py           rate limits and the free-tier cap
   enrich.py           contact details from business websites
+  mailcheck.py        free DNS check that a domain takes mail
   jobs.py             background jobs for big pulls
   places.py           the common Place shape and de-duplication
-  sources/            DataForSEO, MillionVerifier, Overture
+  sources/            DataForSEO, Overture, NPI Registry, MillionVerifier
   agent_docs/         llms.txt, skill.md, install.sh
 skills/plek/          the OpenClaw skill (MIT-0)
 scripts/              open-data download, catalog and skill export, Resend setup

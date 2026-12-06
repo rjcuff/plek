@@ -16,7 +16,7 @@ metadata:
         description: Your plek API key (plek_...). Not needed after `plek login`.
     install:
       - kind: uv
-        package: plek
+        package: git+https://github.com/rjcuff/plek
         bins: [plek]
 ---
 
@@ -36,7 +36,8 @@ metadata:
    Pulls over 50 places run as a background job: the CLI starts it, waits and
    prints dots. The worst-case cost is reserved first and the unused part refunded.
    Over MCP: `start_leads_job`, then `get_job` every 10-20 seconds.
-3. Verified leads: add `--verify` to check the best email of each lead. +$0.001 per email.
+3. Verified leads (coming soon): `--verify` will check the best email of each lead for +$0.001.
+   Email verification isn't live yet: `--verify` returns `unknown` and costs nothing.
 4. Balance: `plek balance` (free). Add credit: `plek topup 20` prints a Stripe link for the human.
 
 Add `--json` to any command for machine-readable output.
@@ -45,7 +46,7 @@ Add `--json` to any command for machine-readable output.
 
 - `--source google` (default): live Google Maps results, with ratings and review
   counts. $0.002 per place.
-- `--source open`: open map data (Overture Maps), refreshed monthly. No ratings,
+- `--source open`: open map data (Overture Maps), from a recent Overture release. No ratings,
   but good phone and website coverage, and many places already have an email.
   $0.0005 per place (4x cheaper). A good first pass for big lists, or when the
   human doesn't need ratings.
@@ -54,7 +55,7 @@ Add `--json` to any command for machine-readable output.
 
 Every paid command prints a line like `cost $0.0040 · balance $0.9960` to stderr.
 Tell the human what each call cost. Worst case for a call is
-limit × $0.006 (google leads with --verify), or limit × $0.0045 with --source open. Do the maths before big pulls.
+limit × $0.005 (google leads), or limit × $0.0035 with --source open (add $0.001 each once --verify is live). Do the maths before big pulls.
 
 ## Rules
 
@@ -68,15 +69,14 @@ limit × $0.006 (google leads with --verify), or limit × $0.0045 with --source 
 - Free credit covers up to 100 results per call. On `free_tier_limit`, ask the human to
   add credit (`plek topup 10`) or pull 100 at a time.
 - plek allows 60 requests a minute per account. On `rate_limited`, wait a minute and retry.
-- Emails are found on public business websites. Treat them as unverified unless
-  `--verify` marked them `valid`. `catch_all` means the mail server accepts
-  everything, so the address may or may not exist.
+- Emails are found on public business websites, and ones whose domain takes no mail
+  are dropped. Treat them as unverified: verification is coming soon.
 - Business-to-business use only. Follow anti-spam law (CAN-SPAM in the US): no
   consumer lists, honest subject lines, a working unsubscribe.
 
 ## Good recipes
 
-- Local leads: `plek leads "<niche>" --near "<city>" --verify --csv leads.csv`, then
+- Local leads: `plek leads "<niche>" --near "<city>" --csv leads.csv`, then
   write a one-line personal opener per business from its name, rating and website.
 - Competitor map: `plek search "<niche>" --near "<area>" --limit 100 --json`, then
   compare ratings and review counts and list who has no website.
