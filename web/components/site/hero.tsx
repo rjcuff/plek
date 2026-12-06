@@ -323,7 +323,7 @@ function Wires({ paths }: { paths: string[] }) {
   return (
     <svg aria-hidden="true" className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block">
       {paths.map((d, i) => (
-        <g key={d}>
+        <g key={`${i}-${d}`}>
           <path className="wire" d={d} />
           <path
             className={cn("pulse", i > 0 && "pulse-in")}

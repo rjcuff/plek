@@ -71,10 +71,10 @@ export function GetKeyProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function GetKeyButton({ size = "sm", children = "Get a key" }: { size?: "sm" | "md" | "lg"; children?: ReactNode }) {
+export function GetKeyButton({ size = "sm", children = "Get a key", className }: { size?: "sm" | "md" | "lg"; children?: ReactNode; className?: string }) {
   const openForm = useGetKey();
   return (
-    <Button size={size} onClick={openForm}>
+    <Button size={size} onClick={openForm} className={className}>
       {children}
     </Button>
   );
