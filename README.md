@@ -103,6 +103,12 @@ curl -fsSL https://useplek.com/skill.md -o ~/.openclaw/skills/plek/SKILL.md
 The email price is charged only when an email is found. Big pulls reserve the worst case up front and refund the rest.
 Free credit covers up to 100 results per call; there are 60 requests a minute per account.
 
+## Try it on Glama
+
+<a href="https://glama.ai/mcp/servers/rjcuff/plek"><img src="https://glama.ai/mcp/servers/rjcuff/plek/badges/score.svg" alt="plek MCP server on Glama"></a>
+
+plek is listed on [Glama](https://glama.ai/mcp/servers/rjcuff/plek). There you can browse its tools, check its quality score and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before you install anything.
+
 ## Self-hosting
 
 ```sh
