@@ -223,3 +223,25 @@ def test_responses_carry_security_headers(engine):
     assert "frame-ancestors 'none'" in headers["Content-Security-Policy"]
     # The API reference loads Swagger from a CDN, so it keeps no strict policy.
     assert "Content-Security-Policy" not in client.get("/docs").headers
+
+
+def test_operator_gets_a_note_on_new_accounts_and_payments_but_never_a_key(engine):
+    client, mailer, _ = app_client(engine, settings=replace(PAYMENTS, alert_email="ops@plek.test"))
+    client.post("/v1/signup", json={"email": "ann@agency.com"})
+    client.post("/v1/signup", json={"email": "ann@agency.com"})  # a second key: no note
+    notes = [m for m in mailer.sent if m[0] == "ops@plek.test"]
+    assert len(notes) == 1 and "ann@agency.com" in notes[0][2]
+
+    with Session(engine) as db:
+        account = db.exec(select(Account).where(Account.email == "ann@agency.com")).one()
+    body, headers = signed(paid_event(account.id, cents=2500))
+    client.post("/v1/stripe/webhook", content=body, headers=headers)
+    notes = [m for m in mailer.sent if m[0] == "ops@plek.test"]
+    assert notes[-1][1] == "plek: $25.00 top-up"
+    assert not any("plek_" in text for _, _, text in notes)
+
+
+def test_no_notes_without_an_alert_address(engine):
+    client, mailer, _ = app_client(engine)
+    client.post("/v1/signup", json={"email": "ann@agency.com"})
+    assert [to for to, _, _ in mailer.sent] == ["ann@agency.com"]

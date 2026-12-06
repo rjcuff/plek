@@ -12,6 +12,7 @@ import { GetKeyButton } from "./get-key";
 const LINKS = [
   { href: "/catalog/", label: "Catalog" },
   { href: "/use-cases/", label: "Use cases" },
+  { href: "/guides/", label: "Guides" },
   { href: "/quickstart/", label: "Quickstart" },
   { href: "/compare/", label: "Compare" },
   { href: "/#pricing", label: "Pricing" },

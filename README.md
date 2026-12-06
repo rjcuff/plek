@@ -147,6 +147,7 @@ Defaults are for running locally; the hosted service sets them in `fly.toml` and
 | `PLEK_PRICE_PER_VERIFY_MICRO` | `1000` | Verified email |
 | `PLEK_EMAIL_FROM` | `plek <keys@useplek.com>` | Sender for key emails |
 | `PLEK_WEB_DIR` | `web/out` | The built website |
+| `PLEK_ALERT_EMAIL` | – | Gets a note on each new account and payment |
 
 <details>
 <summary><b>Code layout</b></summary>

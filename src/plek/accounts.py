@@ -161,6 +161,15 @@ def accounts_router(settings: Settings, engine, mailer: Resend, checkout: Stripe
     router = APIRouter()
     signups_per_ip = RateLimiter(SIGNUPS_PER_IP_PER_DAY, 24 * 3600)
 
+    def alert(subject: str, text: str) -> None:
+        """A note to the operator (PLEK_ALERT_EMAIL). Never holds a key. A failure here never fails the request."""
+        if not settings.alert_email:
+            return
+        try:
+            mailer.send(settings.alert_email, subject, text)
+        except Exception:  # noqa: BLE001 - the customer's request matters more than the note
+            log.exception("alert email failed")
+
     def error(status: int, code: str, **extra) -> JSONResponse:
         return JSONResponse({"error": code, **extra}, status_code=status)
 
@@ -184,6 +193,8 @@ def accounts_router(settings: Settings, engine, mailer: Resend, checkout: Stripe
             key = billing.create_api_key(db, account)
 
         mailer.send(email, "Your plek API key", key_email(settings, key, new_account))
+        if new_account:
+            alert("plek: new sign-up", f"New account: {email}\n")
         # Same answer for new and existing accounts, so this can't be used to probe emails.
         return {"ok": True, "sent_to": email}
 
@@ -234,6 +245,8 @@ def accounts_router(settings: Settings, engine, mailer: Resend, checkout: Stripe
             except IntegrityError:
                 db.rollback()
                 return {"ok": True, "ignored": "already_credited"}  # Stripe sent it again
+            email = account.email
+        alert(f"plek: ${amount_micro / 1_000_000:.2f} top-up", f"{email} added ${amount_micro / 1_000_000:.2f}.\n")
         return {"ok": True}
 
     return router
