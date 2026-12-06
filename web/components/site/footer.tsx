@@ -3,7 +3,7 @@ import { SUPPORT_EMAIL } from "@/lib/catalog";
 import { Logo } from "./logo";
 
 const COLUMNS = [
-  { title: "Product", links: [["Catalog", "/catalog/"], ["Pricing", "/#pricing"], ["Add credit", "/topup/"], ["Compare", "/compare/"], ["Use cases", "/use-cases/"]] },
+  { title: "Product", links: [["Catalog", "/catalog/"], ["Pricing", "/#pricing"], ["Add credit", "/topup/"], ["Compare", "/compare/"], ["Use cases", "/use-cases/"], ["Leads by city", "/leads/"]] },
   { title: "Developers", links: [["Quickstart", "/quickstart/"], ["API reference", "/docs"], ["Catalog JSON", "/v1/catalog"], ["MCP server", "/mcp/"]] },
   { title: "For agents", links: [["llms.txt", "/llms.txt"], ["skill.md (OpenClaw)", "/skill.md"], ["install.sh", "/install.sh"]] },
 ];
