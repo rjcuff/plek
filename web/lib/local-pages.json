@@ -10,12 +10,42 @@
   "phone": 1168,
   "email": 447,
   "samples": [
-   "R&s Roofing",
-   "Courtesy Roofing Inc.",
-   "Rooftec",
-   "Roof Top Innovations",
-   "Allstate Roofing & Construction - General Contractor",
-   "Walton Residential Services"
+   {
+    "name": "R&s Roofing",
+    "domain": "rs-roofs.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Courtesy Roofing Inc.",
+    "domain": "courtesyroofing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Rooftec",
+    "domain": "rooftectx.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Roof Top Innovations",
+    "domain": "rooftopinnovations.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Allstate Roofing & Construction - General Contractor",
+    "domain": "allstateroofs.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Walton Residential Services",
+    "domain": "waltonresidential.co.uk",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -29,12 +59,42 @@
   "phone": 826,
   "email": 251,
   "samples": [
-   "Kpost Roofing & Waterproofing",
-   "Arrington Roofing",
-   "Clc Roofing Inc.",
-   "Nugen Contractors Llc",
-   "Triumph Roofing",
-   "National Roofing Partners"
+   {
+    "name": "Kpost Roofing & Waterproofing",
+    "domain": "kpostcompany.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Arrington Roofing",
+    "domain": "arringtonroofing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Clc Roofing Inc.",
+    "domain": "clcroofing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Nugen Contractors Llc",
+    "domain": "nugencontractors.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Triumph Roofing",
+    "domain": "triumphroofing.net",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "National Roofing Partners",
+    "domain": "nationalroofingpartners.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -48,12 +108,42 @@
   "phone": 348,
   "email": 111,
   "samples": [
-   "Jim Brown And Sons Roofing",
-   "Multi Pro Roof Solutions",
-   "Trademark Roofing",
-   "Castile Roofing",
-   "American Roofing & Waterproofing Llc",
-   "Lifetime Windows & Doors"
+   {
+    "name": "Jim Brown And Sons Roofing",
+    "domain": "jbsroofingaz.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Multi Pro Roof Solutions",
+    "domain": "multiproroof.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Trademark Roofing",
+    "domain": "trademarkroofing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Castile Roofing",
+    "domain": "castileroofing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "American Roofing & Waterproofing Llc",
+    "domain": "americanroofingnow.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Lifetime Windows & Doors",
+    "domain": "lifetimewindowsaz.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -67,12 +157,42 @@
   "phone": 104,
   "email": 33,
   "samples": [
-   "Mr. Roofer",
-   "Lenox Roofing, Inc.",
-   "Whitco Roofing, Inc.",
-   "Innovative Roofing Group",
-   "Improveit! Of Atlanta",
-   "Georgia In Home Services"
+   {
+    "name": "Mr. Roofer",
+    "domain": "mrrooferatlanta.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Lenox Roofing, Inc.",
+    "domain": "lenoxroofing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Whitco Roofing, Inc.",
+    "domain": "whitcoroofing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Innovative Roofing Group",
+    "domain": "innovativeroofing.net",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Improveit! Of Atlanta",
+    "domain": "improveitatl.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Georgia In Home Services",
+    "domain": "georgiainhomeservices.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -86,12 +206,42 @@
   "phone": 157,
   "email": 47,
   "samples": [
-   "Istueta Roofing",
-   "Advanced Roofing Inc.",
-   "Ajf Roofing",
-   "T&s Roofing Systems",
-   "Florida Roofing",
-   "Rausa Builders, Corp"
+   {
+    "name": "Istueta Roofing",
+    "domain": "istuetaroofing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Advanced Roofing Inc.",
+    "domain": "advancedroofing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Ajf Roofing",
+    "domain": "juliebass.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "T&s Roofing Systems",
+    "domain": "tsroofingsystems.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Florida Roofing",
+    "domain": "floridaroofings.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Rausa Builders, Corp",
+    "domain": "rausabuilders.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -105,12 +255,42 @@
   "phone": 1135,
   "email": 273,
   "samples": [
-   "Roto-rooter Plumbing & Water Cleanup",
-   "Roto-rooter Plumbing & Water Cleanup",
-   "Roto-rooter Plumbing & Water Cleanup",
-   "Modern Plumbing Co. Inc.",
-   "Raven Mechanical, Lp",
-   "Roto-Rooter Plumbing & Water Cleanup"
+   {
+    "name": "Roto-rooter Plumbing & Water Cleanup",
+    "domain": "rotorooter.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Modern Plumbing Co. Inc.",
+    "domain": "modernplumbing.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Raven Mechanical, Lp",
+    "domain": "ravenmechanical.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "The Lindsay Company Plumbing",
+    "domain": "lindsayplumbing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Belknap Plumbing Systems Inc",
+    "domain": "onestepbeyond.us",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Du-West Foundation Repair",
+    "domain": "du-west.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -124,12 +304,42 @@
   "phone": 658,
   "email": 163,
   "samples": [
-   "Public Service Plumbers",
-   "Benjamin Franklin Plumbing & Drain Services Of Duncanville",
-   "Atlas Plumbing & Heating Co",
-   "Aaa Auger Plumbing Services",
-   "Accu-find Slab Leak, Inc.",
-   "Casa View Plumbing"
+   {
+    "name": "Public Service Plumbers",
+    "domain": "publicserviceplumbers.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Benjamin Franklin Plumbing & Drain Services Of Duncanville",
+    "domain": "duncanvilleplumber.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Atlas Plumbing & Heating Co",
+    "domain": "ghost-works.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Aaa Auger Plumbing Services",
+    "domain": "aaa-auger.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Accu-find Slab Leak, Inc.",
+    "domain": "accu-findslableak.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Casa View Plumbing",
+    "domain": "casaviewplumbing.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -143,12 +353,42 @@
   "phone": 410,
   "email": 122,
   "samples": [
-   "Roto-Rooter Plumbing & Water Cleanup",
-   "Hobaica Services",
-   "Donley A/c & Plumbing",
-   "100% Plumbing",
-   "Maloney Plumbing & Drain Services In Phoenix, Az",
-   "Plumbing Masters"
+   {
+    "name": "Roto-Rooter Plumbing & Water Cleanup",
+    "domain": "rotorooter.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Hobaica Services",
+    "domain": "hobaica.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Donley A/c & Plumbing",
+    "domain": "donleyservice.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "100% Plumbing",
+    "domain": "100percentplumber.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Maloney Plumbing & Drain Services In Phoenix, Az",
+    "domain": "maloneyplumbing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Plumbing Masters",
+    "domain": "plumbingmastersaz.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -162,12 +402,42 @@
   "phone": 78,
   "email": 18,
   "samples": [
-   "Kohler Signature Store",
-   "Head's Plumbing Sales & Service, Inc.",
-   "Rooter Rooter",
-   "J W Ayers Plumbing Inc",
-   "Atlantis Plumbing",
-   "Morningside Plumbing"
+   {
+    "name": "Kohler Signature Store",
+    "domain": "kohlersignaturestoreatlanta.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Head's Plumbing Sales & Service, Inc.",
+    "domain": "headsplumbing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Rooter Rooter",
+    "domain": "rooterrooter.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "J W Ayers Plumbing Inc",
+    "domain": "jwayersplumbing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Atlantis Plumbing",
+    "domain": "atlantisplumbing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Morningside Plumbing",
+    "domain": "morningsideplumbing.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -181,12 +451,42 @@
   "phone": 108,
   "email": 38,
   "samples": [
-   "USA Plumbing & Septic, Inc. - Plumber Miami",
-   "Ferguson Plumbing Supply",
-   "Decorator's Plumbing",
-   "Douglas Orr Plumbing, Inc.",
-   "Ako Plumbing Corp.",
-   "Caballero Plumbing"
+   {
+    "name": "USA Plumbing & Septic, Inc. - Plumber Miami",
+    "domain": "usaplumbingandseptic.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Ferguson Plumbing Supply",
+    "domain": "ferguson.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Decorator's Plumbing",
+    "domain": "decoratorsplumbing.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Douglas Orr Plumbing, Inc.",
+    "domain": "orrplumbing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Ako Plumbing Corp.",
+    "domain": "akoplumbing.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Caballero Plumbing",
+    "domain": "caballeroplumbinginc.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -200,12 +500,42 @@
   "phone": 1423,
   "email": 456,
   "samples": [
-   "Air Mechanic Services",
-   "Air Star Now",
-   "D & D Climate Control",
-   "Dr. Rescue Home Services",
-   "Kilgore Industries",
-   "Maxx Ac & Heating"
+   {
+    "name": "Air Mechanic Services",
+    "domain": "airmechanicservices.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Air Star Now",
+    "domain": "airstarnow.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "D & D Climate Control",
+    "domain": "ddclimatecontrol.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Dr. Rescue Home Services",
+    "domain": "drrescue.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Kilgore Industries",
+    "domain": "kilgoreind.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Maxx Ac & Heating",
+    "domain": "callmaxxandrelax.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -219,12 +549,42 @@
   "phone": 755,
   "email": 226,
   "samples": [
-   "Quality 1 Energy Systems Heating & Air Conditioning",
-   "M. B. Kiser Heating & Air Conditioning Co. Inc.",
-   "Hedrick's Service Now",
-   "Cool Experts Heating & Air",
-   "Freedom Heating & Air LLC",
-   "On Time Experts (fka Dring Air Conditioning & Heating)"
+   {
+    "name": "Quality 1 Energy Systems Heating & Air Conditioning",
+    "domain": "q1es.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "M. B. Kiser Heating & Air Conditioning Co. Inc.",
+    "domain": "mbkiser.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Hedrick's Service Now",
+    "domain": "callservicenow.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Cool Experts Heating & Air",
+    "domain": "coolexpertsac.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Freedom Heating & Air LLC",
+    "domain": "freedomcooling.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "On Time Experts (fka Dring Air Conditioning & Heating)",
+    "domain": "theontimeexperts.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -238,12 +598,42 @@
   "phone": 678,
   "email": 183,
   "samples": [
-   "Andrews Refrigeration Inc.",
-   "Az Perfect Comfort Heating & Cooling",
-   "Schiller Heating & Cooling, Inc.",
-   "Phoenix Manufacturing",
-   "Christian Brothers Plumbing, A/c, & Electrical",
-   "Sg Mechanical Air, Ac Repair, Installation, Service"
+   {
+    "name": "Andrews Refrigeration Inc.",
+    "domain": "andrewsaz.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Az Perfect Comfort Heating & Cooling",
+    "domain": "azperfectcomfort.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Schiller Heating & Cooling, Inc.",
+    "domain": "schillerair.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Phoenix Manufacturing",
+    "domain": "phoenixmanufacturing.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Christian Brothers Plumbing, A/c, & Electrical",
+    "domain": "cbrothers.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Sg Mechanical Air, Ac Repair, Installation, Service",
+    "domain": "sgmechanicalair.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -257,12 +647,42 @@
   "phone": 91,
   "email": 24,
   "samples": [
-   "Complete Heating & Air",
-   "American Energy Heating & Air",
-   "Emcor Services Aircond",
-   "Assured Comfort Heating, Air, Plumbing",
-   "Triple M Heating & Air Conditioning, LLC",
-   "Mingledorff's - Atlanta"
+   {
+    "name": "Complete Heating & Air",
+    "domain": "completeheatair.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "American Energy Heating & Air",
+    "domain": "americanenergyhvac.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Emcor Services Aircond",
+    "domain": "aircond.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Assured Comfort Heating, Air, Plumbing",
+    "domain": "assuredcomfort.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Triple M Heating & Air Conditioning, LLC",
+    "domain": "triplemhvac.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Mingledorff's - Atlanta",
+    "domain": "mingledorffs.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -276,12 +696,42 @@
   "phone": 182,
   "email": 61,
   "samples": [
-   "Eagle Auto Air Conditioning",
-   "Universal Air Conditioning",
-   "Cool Solution Services",
-   "Reliable Air Conditioning",
-   "Filterbuy HVAC Solutions - Miami FL - Air Conditioning Service",
-   "Chanin Mechanical Llc"
+   {
+    "name": "Eagle Auto Air Conditioning",
+    "domain": "eagleoverhauling.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Universal Air Conditioning",
+    "domain": "universalairconditioningfl.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Cool Solution Services",
+    "domain": "coolsolutionservices.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Reliable Air Conditioning",
+    "domain": "acreliable.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Filterbuy HVAC Solutions - Miami FL - Air Conditioning Service",
+    "domain": "hvac.filterbuy.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Chanin Mechanical Llc",
+    "domain": "chaninmechanical.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -295,12 +745,42 @@
   "phone": 699,
   "email": 285,
   "samples": [
-   "Terry's Landscape Llc",
-   "SiteOne Landscape Supply",
-   "Sprinkler Warehouse",
-   "SiteOne Landscape Supply",
-   "Brookway Landscape & Irrigation",
-   "Synthetic Turf Depot"
+   {
+    "name": "Terry's Landscape Llc",
+    "domain": "terryslandscape.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "SiteOne Landscape Supply",
+    "domain": "siteone.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Sprinkler Warehouse",
+    "domain": "sprinklerwarehouse.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Brookway Landscape & Irrigation",
+    "domain": "brookway.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Synthetic Turf Depot",
+    "domain": "stdepot.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Weed Man Lawn Care",
+    "domain": "weedman.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -314,12 +794,42 @@
   "phone": 441,
   "email": 177,
   "samples": [
-   "Lawn Mowgul",
-   "Clint Horticulture",
-   "Southern Botanical Landscaping",
-   "Urban Jungle",
-   "Marlin Landscape",
-   "BrightView Landscape"
+   {
+    "name": "Lawn Mowgul",
+    "domain": "thelawnmowgul.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Clint Horticulture",
+    "domain": "clinthorticulture.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Southern Botanical Landscaping",
+    "domain": "southernbotanical.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Urban Jungle",
+    "domain": "urbanjungles.net",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Marlin Landscape",
+    "domain": "marlinlandscape.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "BrightView Landscape",
+    "domain": "brightview.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -333,12 +843,42 @@
   "phone": 501,
   "email": 194,
   "samples": [
-   "Cutting Edge Curbing Sand & Rock",
-   "Hawkeye Landscaping Inc",
-   "TurFresh",
-   "Grounds Control",
-   "Top Quality Lawn & Ground Services",
-   "Kevens Landscape"
+   {
+    "name": "Cutting Edge Curbing Sand & Rock",
+    "domain": "cuttingedgecurbing.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Hawkeye Landscaping Inc",
+    "domain": "hawkeyecustomlandscaping.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "TurFresh",
+    "domain": "turfresh.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Grounds Control",
+    "domain": "groundscontrol.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Top Quality Lawn & Ground Services",
+    "domain": "topqualitylawn.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Kevens Landscape",
+    "domain": "kevenslandscape.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -352,12 +892,42 @@
   "phone": 148,
   "email": 61,
   "samples": [
-   "Floraphile Garden Design",
-   "U.S. Lawns - Team 486",
-   "Southern Outdoor Design",
-   "Courtland Landscape Architecture And Construction, Inc.",
-   "Seasonal Solution Inc",
-   "Oakview Landscape Construction"
+   {
+    "name": "Floraphile Garden Design",
+    "domain": "floraphilegardendesign.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "U.S. Lawns - Team 486",
+    "domain": "uslawns.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Southern Outdoor Design",
+    "domain": "southernoutdoordesign.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Courtland Landscape Architecture And Construction, Inc.",
+    "domain": "courtlandlandscape.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Seasonal Solution Inc",
+    "domain": "seasonalsolution.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Oakview Landscape Construction",
+    "domain": "oakviewlandscapeconstruction.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -371,12 +941,42 @@
   "phone": 66,
   "email": 27,
   "samples": [
-   "Aaron Agriculture",
-   "Superior Landscaping & Lawn Service",
-   "Raymond Jungles, Inc.",
-   "Design By Nature",
-   "Those Plant Guys",
-   "Orlando Comas: Comas Design Group"
+   {
+    "name": "Aaron Agriculture",
+    "domain": "aaronagriculture.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Superior Landscaping & Lawn Service",
+    "domain": "superiorlandscaping.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Raymond Jungles, Inc.",
+    "domain": "raymondjungles.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Design By Nature",
+    "domain": "designbynaturelandscaping.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Those Plant Guys",
+    "domain": "thoseplantguys.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Orlando Comas: Comas Design Group",
+    "domain": "archinect.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -390,12 +990,42 @@
   "phone": 4430,
   "email": 2300,
   "samples": [
-   "Trans-Tech Transmission",
-   "Sugar Creek Auto",
-   "Sun Auto Service",
-   "Crash Champions Collision Repair",
-   "Christian Brothers Automotive",
-   "Sun Auto Service"
+   {
+    "name": "Trans-Tech Transmission",
+    "domain": "mytrans-tech.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Sugar Creek Auto",
+    "domain": "mitchell1crm.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Sun Auto Service",
+    "domain": "sunautoservice.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Crash Champions Collision Repair",
+    "domain": "serviceking.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Christian Brothers Automotive",
+    "domain": "cbac.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Circle D Transmission",
+    "domain": "circledtrans.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -409,12 +1039,42 @@
   "phone": 2177,
   "email": 1049,
   "samples": [
-   "Christian Brothers Automotive",
-   "Dallas European Auto",
-   "The Auto Shop",
-   "Kwik Kar Vista Ridge",
-   "Midas Auto Service Experts",
-   "Bimmer Motor Specialists"
+   {
+    "name": "Christian Brothers Automotive",
+    "domain": "cbac.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Dallas European Auto",
+    "domain": "dallaseuropeanauto.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "The Auto Shop",
+    "domain": "theautoshop.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Kwik Kar Vista Ridge",
+    "domain": "kwikkarvistaridgetx.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Midas Auto Service Experts",
+    "domain": "midas.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Bimmer Motor Specialists",
+    "domain": "bmsdfw.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -428,12 +1088,42 @@
   "phone": 1844,
   "email": 905,
   "samples": [
-   "Camelback Lincoln",
-   "Christian Brothers Automotive",
-   "B and M Muffler and Complete Auto Repair",
-   "3A Automotive & Diesel Repair",
-   "Lifetime Automotive",
-   "Chandler West Emission and Auto Repair"
+   {
+    "name": "Camelback Lincoln",
+    "domain": "camelbacklincoln.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Christian Brothers Automotive",
+    "domain": "cbac.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "B and M Muffler and Complete Auto Repair",
+    "domain": "bmmuffler.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "3A Automotive & Diesel Repair",
+    "domain": "3aautorepair.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Lifetime Automotive",
+    "domain": "lifetimeautomotiveaz.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Chandler West Emission and Auto Repair",
+    "domain": "chandlerwestauto.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -447,12 +1137,42 @@
   "phone": 373,
   "email": 146,
   "samples": [
-   "AAA Car Care Plus",
-   "Georgia Luxury Automotive",
-   "Foremost Speed Shop",
-   "Express Oil Change",
-   "Springs and Suspension Inc",
-   "Moon's Service Center"
+   {
+    "name": "AAA Car Care Plus",
+    "domain": "aaa.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Georgia Luxury Automotive",
+    "domain": "georgialuxuryautomotive.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Foremost Speed Shop",
+    "domain": "foremostspeed.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Express Oil Change",
+    "domain": "expressoil.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Springs and Suspension Inc",
+    "domain": "springsandsuspension.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Moon's Service Center",
+    "domain": "moonsservicecenter.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -466,12 +1186,42 @@
   "phone": 522,
   "email": 201,
   "samples": [
-   "Brickell Complete Auto Services",
-   "TCS Auto Services",
-   "Larry's Service Center",
-   "Miami's Quality Auto Repair",
-   "Abana Auto Parts",
-   "Rack & Axles 2000 Cv Joints"
+   {
+    "name": "Brickell Complete Auto Services",
+    "domain": "autorepair-miami.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "TCS Auto Services",
+    "domain": "tcsautoservices.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Larry's Service Center",
+    "domain": "larryssobe.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Miami's Quality Auto Repair",
+    "domain": "miamisqualityautorepair.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Abana Auto Parts",
+    "domain": "abanaauto.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Rack & Axles 2000 Cv Joints",
+    "domain": "rackaxles2000.bigcartel.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -485,12 +1235,42 @@
   "phone": 3573,
   "email": 1869,
   "samples": [
-   "Innovative Dentistry",
-   "Immediate Smiles",
-   "Westoaks Dentistry",
-   "Copperfield Dentistry",
-   "Bellaire Dental Suite",
-   "Jonathan F Powell DDS"
+   {
+    "name": "Innovative Dentistry",
+    "domain": "innovativedentistryfc.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Immediate Smiles",
+    "domain": "immediatesmilesspring.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Westoaks Dentistry",
+    "domain": "westoaksdentistry.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Copperfield Dentistry",
+    "domain": "copperfielddentist.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Bellaire Dental Suite",
+    "domain": "bellairedentalsuite.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Jonathan F Powell DDS",
+    "domain": "powellsmile.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -504,12 +1284,42 @@
   "phone": 2109,
   "email": 1019,
   "samples": [
-   "Mothers' Choice Dental",
-   "Inspired Smiles Family Dental",
-   "Jefferson Dental and Orthodontics",
-   "Duncanville Dental Care",
-   "Jefferson Dental and Orthodontics",
-   "Jefferson Dental & Orthodontics"
+   {
+    "name": "Mothers' Choice Dental",
+    "domain": "motherschoicedental.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Inspired Smiles Family Dental",
+    "domain": "inspiredsmilesdental.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Jefferson Dental and Orthodontics",
+    "domain": "jeffersondentalclinics.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Duncanville Dental Care",
+    "domain": "dentalworks.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Rio Dental and Orthodontics",
+    "domain": "riodentalgroup.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "21st Century Dental",
+    "domain": "21stcenturydental.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -523,12 +1333,42 @@
   "phone": 1559,
   "email": 718,
   "samples": [
-   "Western Dental & Orthodontics",
-   "Pavilion Dental Group",
-   "Cave Creek Dentistry",
-   "Biltmore Dental Group",
-   "Norterra Dental Group and Orthodontics",
-   "Kierland Dental Arts"
+   {
+    "name": "Western Dental & Orthodontics",
+    "domain": "westerndental.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Pavilion Dental Group",
+    "domain": "paviliondentalgroup.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Cave Creek Dentistry",
+    "domain": "cavecreekdentistry.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Biltmore Dental Group",
+    "domain": "biltmoredentalgroupphx.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Norterra Dental Group and Orthodontics",
+    "domain": "norterradentalgroup.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Kierland Dental Arts",
+    "domain": "mykierlanddental.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -542,12 +1382,42 @@
   "phone": 540,
   "email": 248,
   "samples": [
-   "Buckhead Smile Center",
-   "Goldstein Dental Center",
-   "Smyrna Dentist Office",
-   "Dentists of Chamblee",
-   "Glenwood Dentistry and Orthodontics",
-   "West Vinings Dental Aesthetics"
+   {
+    "name": "Buckhead Smile Center",
+    "domain": "smilecenterteam.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Goldstein Dental Center",
+    "domain": "goldsteinonline.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Smyrna Dentist Office",
+    "domain": "smyrnadentistoffice.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Dentists of Chamblee",
+    "domain": "dentistsofchamblee.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Glenwood Dentistry and Orthodontics",
+    "domain": "glenwooddentistry.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "West Vinings Dental Aesthetics",
+    "domain": "westviningsdentistsmyrnaga.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -561,12 +1431,42 @@
   "phone": 555,
   "email": 243,
   "samples": [
-   "Sage Dental of Coral Gables",
-   "Gallardo Periodontics and Implant Dentistry",
-   "Miro Kiara R DDS",
-   "Amaya Dental",
-   "Dentists of Coral Gables",
-   "Springs Dental of Miami Springs"
+   {
+    "name": "Sage Dental of Coral Gables",
+    "domain": "mysagedental.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Gallardo Periodontics and Implant Dentistry",
+    "domain": "miamiperio.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Miro Kiara R DDS",
+    "domain": "mirodentalcenter.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Amaya Dental",
+    "domain": "amayadental.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Dentists of Coral Gables",
+    "domain": "dentistsofcoralgables.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Springs Dental of Miami Springs",
+    "domain": "springsdental.net",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -580,12 +1480,42 @@
   "phone": 1083,
   "email": 535,
   "samples": [
-   "Apex Chiropractic",
-   "HealthSource Chiropractic of West Houston",
-   "Spine and Sports Therapy",
-   "HealthPro Family Chiropractic & Acupuncture",
-   "Ennis Chiropractic",
-   "Advanced Chiropractic Relief"
+   {
+    "name": "Apex Chiropractic",
+    "domain": "apexchirohouston.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "HealthSource Chiropractic of West Houston",
+    "domain": "healthsourcechiro.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Spine and Sports Therapy",
+    "domain": "fixmysportsinjury.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "HealthPro Family Chiropractic & Acupuncture",
+    "domain": "healthprochiro.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Ennis Chiropractic",
+    "domain": "ennischiropractic.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Advanced Chiropractic Relief",
+    "domain": "advancedhoustonchiropractor.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -599,12 +1529,42 @@
   "phone": 824,
   "email": 396,
   "samples": [
-   "Parker Chiropractic Clinic",
-   "AlignRight Chiropractic",
-   "Action Chiropractic: Corey Skinner, DC",
-   "Inwood Chiropractic and Wellness Center",
-   "White Rock Chiropractic",
-   "Sachse Chiropractic"
+   {
+    "name": "Parker Chiropractic Clinic",
+    "domain": "parkerclinic.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "AlignRight Chiropractic",
+    "domain": "alignrightchiropractic.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Action Chiropractic: Corey Skinner, DC",
+    "domain": "actionchirodallas.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Inwood Chiropractic and Wellness Center",
+    "domain": "backpro.net",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "White Rock Chiropractic",
+    "domain": "whiterockchiropractic.net",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Sachse Chiropractic",
+    "domain": "sachsechiropractic.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -618,12 +1578,42 @@
   "phone": 643,
   "email": 277,
   "samples": [
-   "Connected Medical Center",
-   "True North Chiropractic",
-   "Gonstead Physical Medicine",
-   "NuSpine Chiropractic - Scottsdale 101",
-   "Hatlen Family Chiropractic",
-   "Mitchell Chiropractic"
+   {
+    "name": "Connected Medical Center",
+    "domain": "connectedmedicalcenter.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "True North Chiropractic",
+    "domain": "truenorthphoenix.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Gonstead Physical Medicine",
+    "domain": "gonsteadspine.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "NuSpine Chiropractic - Scottsdale 101",
+    "domain": "nuspine.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Hatlen Family Chiropractic",
+    "domain": "chiroappointment.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Mitchell Chiropractic",
+    "domain": "mitchellchiropracticaz.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -637,12 +1627,42 @@
   "phone": 316,
   "email": 160,
   "samples": [
-   "The Joint Chiropractic",
-   "Sandy Chiropractic PC",
-   "Pizza Clinic of Chiropractic",
-   "Henry Wellness Center",
-   "The Joint Chiropractic",
-   "Synergy Sports Wellness Institute"
+   {
+    "name": "The Joint Chiropractic",
+    "domain": "thejoint.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Sandy Chiropractic PC",
+    "domain": "sandychiro.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Pizza Clinic of Chiropractic",
+    "domain": "pizzaclinicofchiropractic.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Henry Wellness Center",
+    "domain": "henrywellnesscenter.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Synergy Sports Wellness Institute",
+    "domain": "synergyreleasesports.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Vinings Spine & Health Center, Llc",
+    "domain": "viningsspinehc.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -656,12 +1676,42 @@
   "phone": 135,
   "email": 63,
   "samples": [
-   "East Side Chiropractic",
-   "Icon Medical Centers - Orthopedics & Neurosurgery",
-   "Kaplan Chiropractic Wellness Center",
-   "The Joint Chiropractic",
-   "Coral Way Disc Center",
-   "Miami Chiropractic"
+   {
+    "name": "East Side Chiropractic",
+    "domain": "mymiamichiropractor.net",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Icon Medical Centers - Orthopedics & Neurosurgery",
+    "domain": "iconmedicalcenters.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Kaplan Chiropractic Wellness Center",
+    "domain": "kaplanchiropractic.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "The Joint Chiropractic",
+    "domain": "thejoint.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Coral Way Disc Center",
+    "domain": "bit.ly",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Miami Chiropractic",
+    "domain": "miamibeachchirooffers.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -675,12 +1725,42 @@
   "phone": 867,
   "email": 562,
   "samples": [
-   "Clinic 45",
-   "Burhani Laser Med Spa",
-   "River Oaks MedSpa",
-   "Amy's Med Spa",
-   "Z Med Clinic",
-   "Chilled Cryospa"
+   {
+    "name": "Clinic 45",
+    "domain": "clinic45.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Burhani Laser Med Spa",
+    "domain": "burhanilaser.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "River Oaks MedSpa",
+    "domain": "riveroaksmedspa.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Amy's Med Spa",
+    "domain": "amyshouston.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Z Med Clinic",
+    "domain": "bit.ly",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Chilled Cryospa",
+    "domain": "chilledcryospa.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -694,12 +1774,42 @@
   "phone": 466,
   "email": 285,
   "samples": [
-   "Skinspamed",
-   "Revive Med Spa",
-   "Vitalife Wellness - Now Eleven Wellness + Iv",
-   "Dallas Men's Health",
-   "AYA Medical Spa Dallas - University Park",
-   "Formula Wellness"
+   {
+    "name": "Skinspamed",
+    "domain": "skinspamed.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Revive Med Spa",
+    "domain": "revivemedspamurphytx.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Vitalife Wellness - Now Eleven Wellness + Iv",
+    "domain": "elevenwellness.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Dallas Men's Health",
+    "domain": "dallasmenshealth.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "AYA Medical Spa Dallas - University Park",
+    "domain": "ayamedspa.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Formula Wellness",
+    "domain": "formulawellnesscenter.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -713,12 +1823,42 @@
   "phone": 502,
   "email": 298,
   "samples": [
-   "Uptown Medispa Arrowhead and Wellness Spa",
-   "Vivid Skin and Laser Center",
-   "Arcadia Wellness Center - Hormone, Weight Loss & Aesthetic Clinic in Phoenix, AZ",
-   "Phoenix Laser & Rejuvenation Center",
-   "Physician Skin Solutions At Arrowhead",
-   "Southwest Vein & Laser Institute"
+   {
+    "name": "Vivid Skin and Laser Center",
+    "domain": "medspaaz.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Arcadia Wellness Center - Hormone, Weight Loss & Aesthetic Clinic in Phoenix, AZ",
+    "domain": "arcadiawellnesscenter.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Phoenix Laser & Rejuvenation Center",
+    "domain": "www.phoenixlaserrc.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Physician Skin Solutions At Arrowhead",
+    "domain": "physicianskinarrowhead.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Southwest Vein & Laser Institute",
+    "domain": "swveinlaser.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Glo Medspa",
+    "domain": "glomedspas.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -732,12 +1872,42 @@
   "phone": 144,
   "email": 89,
   "samples": [
-   "NYAH Med Spa",
-   "Regenerative MedSpa of Buckhead",
-   "Swan Aesthetics Atl Med Spa",
-   "AYA Medical Spa Buckhead",
-   "Ecobel Med Spa",
-   "The K Spa"
+   {
+    "name": "NYAH Med Spa",
+    "domain": "nyahmedspa.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Regenerative MedSpa of Buckhead",
+    "domain": "regenmedspabuckhead.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Swan Aesthetics Atl Med Spa",
+    "domain": "swanaestheticsatl.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "AYA Medical Spa Buckhead",
+    "domain": "ayaskin.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Ecobel Med Spa",
+    "domain": "ecobelmedspa.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "The K Spa",
+    "domain": "thekspa.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -751,12 +1921,42 @@
   "phone": 292,
   "email": 167,
   "samples": [
-   "Elite Styles Salon and Med Spa",
-   "Symmetrik MD",
-   "Nuyou Medical Aesthetics",
-   "Facial Mania Med Spa",
-   "4Beauty Medspa",
-   "Coco Medical Spa"
+   {
+    "name": "Elite Styles Salon and Med Spa",
+    "domain": "www.elitestyles.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Symmetrik MD",
+    "domain": "symmetrikmd.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Nuyou Medical Aesthetics",
+    "domain": "nuyoubynicole.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Facial Mania Med Spa",
+    "domain": "facialmaniamedspamiami.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "4Beauty Medspa",
+    "domain": "skinbetter.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Dr. Busso Cosmetic Dermatology",
+    "domain": "drbusso.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -770,12 +1970,42 @@
   "phone": 4615,
   "email": 1582,
   "samples": [
-   "Foley & Lardner LLP",
-   "Makris Law Firm Disability Lawyers",
-   "Smith & Hassler",
-   "Fibich, Leebron, Copeland & Briggs",
-   "The Ammons Law Firm",
-   "Kubosh Law"
+   {
+    "name": "Foley & Lardner LLP",
+    "domain": "foley.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Makris Law Firm Disability Lawyers",
+    "domain": "houstonsocialsecurityattorney.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Smith & Hassler",
+    "domain": "smithandhassler.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Fibich, Leebron, Copeland & Briggs",
+    "domain": "fibichlaw.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "The Ammons Law Firm",
+    "domain": "ammonslaw.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Kubosh Law",
+    "domain": "kuboshlaw.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -789,12 +2019,42 @@
   "phone": 2719,
   "email": 733,
   "samples": [
-   "Mathur Law Offices",
-   "Davis & Associates",
-   "Aldous Law",
-   "Warren & Migliaccio, L.l.p. Attorneys At Law",
-   "Rasansky Law Firm",
-   "The Hartnett Law Firm"
+   {
+    "name": "Mathur Law Offices",
+    "domain": "mathurlawoffices.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Davis & Associates",
+    "domain": "gldlaw.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Aldous Law",
+    "domain": "aldouslaw.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Warren & Migliaccio, L.l.p. Attorneys At Law",
+    "domain": "wmtxlaw.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Rasansky Law Firm",
+    "domain": "jrlawfirm.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "The Hartnett Law Firm",
+    "domain": "hartnettlawfirm.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -808,12 +2068,42 @@
   "phone": 2008,
   "email": 584,
   "samples": [
-   "The Peterson Law Firm",
-   "Joel W Black Law Office",
-   "Law Office Of Daniel Hutto, Pllc",
-   "Banuelos Law Office",
-   "State Bar of Arizona",
-   "Silkman Law Firm Injury & Accident Lawyer"
+   {
+    "name": "The Peterson Law Firm",
+    "domain": "thepetersonlawfirm.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Joel W Black Law Office",
+    "domain": "joelblacklaw.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Law Office Of Daniel Hutto, Pllc",
+    "domain": "azcriminalandfamilylaw.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Banuelos Law Office",
+    "domain": "banueloslaw.net",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "State Bar of Arizona",
+    "domain": "azbar.org",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Silkman Law Firm Injury & Accident Lawyer",
+    "domain": "silkmanlawfirm.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -827,12 +2117,42 @@
   "phone": 1869,
   "email": 464,
   "samples": [
-   "Law Office Of Perry Dean Ellis, P.c.",
-   "DeWoskin Law Firm",
-   "Fried Goldberg Llc",
-   "Castan & Lecca Attorneys",
-   "The Law Office Of Keith Lamar Jr.",
-   "Conoscienti & Ledbetter, Attorneys at Law"
+   {
+    "name": "Law Office Of Perry Dean Ellis, P.c.",
+    "domain": "perrydeanellis.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "DeWoskin Law Firm",
+    "domain": "atlantatrial.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Fried Goldberg Llc",
+    "domain": "friedgoldberg.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Castan & Lecca Attorneys",
+    "domain": "castanlecca.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "The Law Office Of Keith Lamar Jr.",
+    "domain": "lamarlawoffices.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Conoscienti & Ledbetter, Attorneys at Law",
+    "domain": "cl-firm.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -846,12 +2166,42 @@
   "phone": 2256,
   "email": 679,
   "samples": [
-   "Corona Law Firm, P.A.",
-   "EPGD Business Law",
-   "Wolfson and Leon",
-   "Garcia and Qayum Law Group",
-   "Law Office Of Armando J. Hernandez, P.a.",
-   "Aronfeld Trial Lawyers"
+   {
+    "name": "Corona Law Firm, P.A.",
+    "domain": "coronapa.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "EPGD Business Law",
+    "domain": "epgdlaw.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Wolfson and Leon",
+    "domain": "wolfsonlawfirm.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Garcia and Qayum Law Group",
+    "domain": "gqlawgroup.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Law Office Of Armando J. Hernandez, P.a.",
+    "domain": "armandohernandezlaw.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Aronfeld Trial Lawyers",
+    "domain": "aronfeld.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -865,12 +2215,42 @@
   "phone": 6108,
   "email": 3791,
   "samples": [
-   "Summit Realtors",
-   "Park at Armand Bayou",
-   "Norhill Realty",
-   "Prime Texas Properties",
-   "Reserve at Garden Oaks",
-   "Mezzo Kirby Med Center"
+   {
+    "name": "Summit Realtors",
+    "domain": "jodikallus.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Park at Armand Bayou",
+    "domain": "parkatarmandbayou.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Norhill Realty",
+    "domain": "norhillrealty.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Prime Texas Properties",
+    "domain": "primetxrealtors.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Reserve at Garden Oaks",
+    "domain": "reserveatgardenoaks.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Mezzo Kirby Med Center",
+    "domain": "mezzomedcenter.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -884,12 +2264,42 @@
   "phone": 2965,
   "email": 1667,
   "samples": [
-   "Spirit",
-   "West Virginia Park",
-   "Axis Kessler Park",
-   "John D\u2019angelo Real Estate",
-   "Keller Williams Central 75",
-   "RE/MAX New Horizon"
+   {
+    "name": "Spirit",
+    "domain": "spiritre.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "West Virginia Park",
+    "domain": "westvirginiaparkapts.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Axis Kessler Park",
+    "domain": "axiskesslerpark.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "John D\u2019angelo Real Estate",
+    "domain": "johndangeloinc.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Keller Williams Central 75",
+    "domain": "docorealtors.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Coldwell Banker Jane Henry Realtors",
+    "domain": "wylietexasrealestate.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -903,12 +2313,42 @@
   "phone": 3053,
   "email": 1799,
   "samples": [
-   "Cc Fox Realty Llc",
-   "West Usa Realty",
-   "Marsh Partners Llc",
-   "RE/MAX Prime",
-   "Skeens & Jarnagin Llc",
-   "Berkshire Hathaway Homeservices Arizona Properties"
+   {
+    "name": "Cc Fox Realty Llc",
+    "domain": "ccfoxrealty.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "West Usa Realty",
+    "domain": "westusa.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Marsh Partners Llc",
+    "domain": "themarshpartners.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "RE/MAX Prime",
+    "domain": "remax-prime-az.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Skeens & Jarnagin Llc",
+    "domain": "skeensandjarnagin.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Berkshire Hathaway Homeservices Arizona Properties",
+    "domain": "bhhsaz.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  },
  {
@@ -922,12 +2362,42 @@
   "phone": 1929,
   "email": 979,
   "samples": [
-   "Dorsey Alston Realtors",
-   "Atlanta Fine Homes Sotheby's International Realty",
-   "1377 - Atlanta, Ga",
-   "Harry Norman Realtors: Neel Midha",
-   "CB Lofts Apartments",
-   "Park Realty"
+   {
+    "name": "Dorsey Alston Realtors",
+    "domain": "dorseyalston.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Atlanta Fine Homes Sotheby's International Realty",
+    "domain": "atlantafinehomes.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "1377 - Atlanta, Ga",
+    "domain": "liveat1377.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Harry Norman Realtors: Neel Midha",
+    "domain": "neelmidha.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "CB Lofts Apartments",
+    "domain": "cblofts.com",
+    "phone": true,
+    "socials": true
+   },
+   {
+    "name": "Park Realty",
+    "domain": "parkrealtyatlanta.com",
+    "phone": true,
+    "socials": true
+   }
   ]
  },
  {
@@ -941,12 +2411,42 @@
   "phone": 2248,
   "email": 1222,
   "samples": [
-   "Moss Miami Realty",
-   "Hahne Real Estate",
-   "Exclusive Premier Realty",
-   "The Ashley Cusack Team, Realtors \ufe0f",
-   "Brown Harris Stevens - Sunset Harbour",
-   "Tracy Galya - Senior Director Of Luxury Sales"
+   {
+    "name": "Moss Miami Realty",
+    "domain": "mossmiami.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Hahne Real Estate",
+    "domain": "hahnerealestate.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Exclusive Premier Realty",
+    "domain": "exclusivepremierrealty.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "The Ashley Cusack Team, Realtors \ufe0f",
+    "domain": "ashleycusack.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Brown Harris Stevens - Sunset Harbour",
+    "domain": "bhsmiami.com",
+    "phone": true,
+    "socials": false
+   },
+   {
+    "name": "Tracy Galya - Senior Director Of Luxury Sales",
+    "domain": "tracygalya.com",
+    "phone": true,
+    "socials": false
+   }
   ]
  }
 ]

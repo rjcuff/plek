@@ -25,7 +25,7 @@ export function CardGroup({ title, children }: { title: string; children: ReactN
 /** One card in a group: an icon or logo, a name and one short mono line. */
 export function DataCard({ name, note, icon: Icon, logo }: { name: string; note: string; icon?: LucideIcon; logo?: string }) {
   return (
-    <li className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-3 sm:flex-row sm:items-center sm:gap-3.5 sm:px-4 sm:py-4">
+    <li className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-3 transition duration-200 hover:-translate-y-0.5 hover:border-border-strong motion-reduce:transform-none sm:flex-row sm:items-center sm:gap-3.5 sm:px-4 sm:py-4">
       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border bg-background sm:h-10 sm:w-10 sm:rounded-xl">
         {logo ? (
           // eslint-disable-next-line @next/next/no-img-element

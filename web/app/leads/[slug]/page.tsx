@@ -62,8 +62,11 @@ export default async function LocalLeadsPage({ params }: Props) {
 
       <h2 className="mt-14 text-2xl font-medium tracking-tight">A few of them</h2>
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-        {page.samples.map((name) => (
-          <li key={name} className="rounded-xl border border-border bg-card px-4 py-3 text-sm">{name}</li>
+        {page.samples.map((sample) => (
+          <li key={sample.name} className="rounded-xl border border-border bg-card px-4 py-3">
+            <span className="block truncate text-sm">{sample.name}</span>
+            <span className="block truncate font-mono text-xs text-muted-foreground">{sample.domain}</span>
+          </li>
         ))}
       </ul>
       <p className="mt-3 text-sm text-muted-foreground">

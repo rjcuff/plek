@@ -1,21 +1,13 @@
 import { CircleSlash, Code2, Layers, Mail, MailCheck, Map, MapPin, Phone, ServerCog, Star, UserRound } from "lucide-react";
-import { Badge } from "@/components/motion/badge";
 import { CardGroup, DataCard, Eyebrow, Split, Window } from "@/components/site/blocks";
 import { GetKeyButton } from "@/components/site/get-key";
 import { Hero, SetupBox } from "@/components/site/hero";
+import { LeadPicker } from "@/components/site/lead-picker";
 import { PriceCalculator } from "@/components/site/price-calculator";
 import { PRICE, PUBLIC_URL, per1k } from "@/lib/catalog";
 
 const GITHUB = "https://github.com/rjcuff/plek";
 
-// Sample output. The businesses are made up and the emails are masked.
-const SAMPLE = [
-  { name: "Trinity Ridge Roofing", city: "Dallas", email: "office@trin•••.com", status: "valid" },
-  { name: "Lakewood Roof & Gutter", city: "Dallas", email: "info@lake•••.com", status: "valid" },
-  { name: "Oak Cliff Exteriors", city: "Dallas", email: "hello@oakc•••.com", status: "catch-all" },
-  { name: "Bluebonnet Roofing Co.", city: "Garland", email: "bids@blue•••.com", status: "valid" },
-  { name: "Elm Fork Restoration", city: "Irving", email: "", status: "" },
-];
 
 // Structured data so search engines can show plek as an app with a price.
 const JSON_LD = {
@@ -65,35 +57,16 @@ export default function Home() {
       </section>
 
       <Split
-        title="Rows, not tabs."
+        title="Pick a trade. Pick a city."
         body={
           <>
-            Every place comes back in <b>one clean shape</b>, whichever source it came from. Leads add the emails, phones and
-            social links from the business&apos;s own site, so your agent can <b>write straight to a CSV</b> or your CRM.
+            These are <b>real businesses</b> from the open map data. Ask your agent and plek hands back every one as a row,
+            with the emails, phones and social links read from their own site, ready for <b>a CSV or your CRM</b>.
           </>
         }
-        bullets={["same fields from every source", "duplicates merged", "JSON or CSV"]}
+        bullets={["real data, not a mockup", "same fields from every source", "JSON or CSV"]}
         panel={
-          <Window title="leads.csv · roofers near Dallas, TX">
-            <ul className="divide-y divide-border">
-              {SAMPLE.map((row) => (
-                <li key={row.name} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">{row.name}</span>
-                    <span className="block truncate font-mono text-xs text-muted-foreground">
-                      {row.city}, TX{row.email ? ` · ${row.email}` : ""}
-                    </span>
-                  </span>
-                  {row.status ? (
-                    <Badge variant={row.status === "valid" ? "success" : "warning"}>{row.status}</Badge>
-                  ) : (
-                    <span className="shrink-0 font-mono text-xs text-muted-foreground">no email</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <p className="border-t border-border px-4 py-2.5 font-mono text-[11px] text-muted-foreground">sample rows · businesses made up, emails masked</p>
-          </Window>
+          <LeadPicker />
         }
       />
 

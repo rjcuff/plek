@@ -21,10 +21,30 @@ KINDS = [
 
 CITIES = ["Houston, TX", "Dallas, TX", "Phoenix, AZ", "Atlanta, GA", "Miami, FL"]
 SAMPLES = 6  # business names shown on each page
+# Websites that aren't the business's own, so they make a poor example.
+NOT_OWN_SITE = ("youtu", "facebook.", "instagram.", "linktr.ee", "yelp.", "google.", "sites.google")
 
 
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def sample(name: str, website: str, has_phone: bool, has_socials: bool) -> dict:
+    """One business as the site shows it: name, website domain, and what else plek has for it."""
+    domain = re.sub(r"^(https?://)?(www\.)?", "", website or "").split("/")[0].lower()
+    return {"name": name, "domain": domain, "phone": bool(has_phone), "socials": bool(has_socials)}
+
+
+def distinct(samples: list[dict]) -> list[dict]:
+    """Drop repeats: chains list the same name or website many times."""
+    seen: set[str] = set()
+    kept = []
+    for s in samples:
+        keys = {s["name"].lower(), s["domain"]}
+        if not keys & seen and not s["domain"].startswith(NOT_OWN_SITE):
+            kept.append(s)
+            seen |= keys
+    return kept
 
 
 def count(overture: Overture, query: str, near: str) -> dict:
@@ -43,16 +63,16 @@ def count(overture: Overture, query: str, near: str) -> dict:
         ).fetchone()
         names = con.execute(
             """
-            SELECT name FROM read_parquet(?)
+            SELECT name, website, phone IS NOT NULL, len(socials) > 0 FROM read_parquet(?)
             WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?
               AND (category IN (SELECT unnest(?::VARCHAR[])) OR taxonomy IN (SELECT unnest(?::VARCHAR[])))
               AND website IS NOT NULL
             ORDER BY confidence DESC, id
             LIMIT ?
             """,
-            [overture.places_path, ymin, ymax, xmin, xmax, cats, cats, SAMPLES],
+            [overture.places_path, ymin, ymax, xmin, xmax, cats, cats, SAMPLES * 10],
         ).fetchall()
-    return {"total": total, "website": website, "phone": phone, "email": email, "samples": [n[0] for n in names]}
+    return {"total": total, "website": website, "phone": phone, "email": email, "samples": distinct([sample(*n) for n in names])[:SAMPLES]}
 
 
 def main() -> None:
