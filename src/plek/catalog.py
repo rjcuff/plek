@@ -1,6 +1,6 @@
 """Every endpoint and its price, shared by the website and GET /v1/catalog."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 
 from plek.config import Settings
 
@@ -23,20 +23,35 @@ class Endpoint:
 
 @dataclass
 class Source:
+    """A data connector: where plek gets something, what it adds and what it costs."""
+
     name: str
     what: str
     license: str
     url: str
+    price: str = "free"
+    group: str = "Places"  # Places, Contacts, Signals or Triggers
+    logos: list[str] = field(default_factory=list)  # files in web/public/logos, in brand color
+    icon: str = ""  # a lucide icon name when there's no logo to show
+    status: str = "live"  # live or soon
 
 
-SOURCES = [
-    Source("Google Maps via DataForSEO", "Live Maps results: ratings, review counts, categories", "Commercial API", "https://dataforseo.com/apis/serp-api/google-maps-api"),
-    Source("Overture Maps", "18M+ US places: names, addresses, phones, websites, many emails", "CDLA Permissive 2.0", "https://overturemaps.org"),
-    Source("Business websites", "Emails, phones, social profiles, site tech and site health from each business's own site (robots.txt respected)", "Public web pages", ""),
-    Source("NPI Registry", "Healthcare practices: NPI number, legal name, specialty and the authorized official (often the owner)", "US government public data", "https://npiregistry.cms.hhs.gov"),
-    Source("Texas TDLR licenses", "Texas HVAC, electrical, salon and appliance licenses: number, holder and expiry", "Texas open data", "https://data.texas.gov/d/7358-krk7"),
-    Source("MillionVerifier", "Email verification (coming soon)", "Commercial API", "https://www.millionverifier.com"),
-]
+def connectors(s: Settings) -> list[Source]:
+    return [
+        Source("Google Maps", "Live Maps results with ratings, review counts and categories, through DataForSEO", "Commercial API", "https://dataforseo.com/apis/serp-api/google-maps-api", per_1k(s.price_per_place_micro) + " places", "Places", ["googlemaps"]),
+        Source("Overture Maps", "18M+ US places: names, addresses, phones, websites, many emails", "CDLA Permissive 2.0", "https://overturemaps.org", per_1k(s.price_per_open_place_micro) + " places", "Places", icon="map"),
+        Source("Business websites", "Emails and phones from each business's own site, robots.txt respected", "Public web pages", "https://useplek.com/bot/", "+" + per_1k(s.price_per_email_lead_micro) + ", only when an email is found", "Contacts", icon="globe"),
+        Source("Social profiles", "Facebook, Instagram, YouTube, TikTok, X and LinkedIn links from the business's site", "Public web pages", "", "free with leads", "Contacts", ["facebook", "instagram", "youtube", "tiktok"]),
+        Source("NPI Registry", "Healthcare practices: NPI number, legal name, specialty and the authorized official, often the owner", "US government public data", "https://npiregistry.cms.hhs.gov", "free with leads", "Contacts", icon="stethoscope"),
+        Source("Texas TDLR licenses", "Texas HVAC, electrical, salon and appliance licenses: number, holder, expiry", "Texas open data", "https://data.texas.gov/d/7358-krk7", "free with leads", "Contacts", icon="badge-check"),
+        Source("Website tech", "What the site runs on: builder, booking tool, ad pixels, chat", "Public web pages", "", "free with leads", "Signals", ["wordpress", "wix", "shopify", "calendly"]),
+        Source("Website health", "HTTPS, mobile-ready, last-updated year, contact form, click-to-call", "Public web pages", "", "free with leads", "Signals", icon="gauge"),
+        Source("Domain age", "When the website's domain was registered, from RDAP registry records", "Public registry data", "https://about.rdap.org", "free with leads", "Signals", icon="calendar-clock"),
+        Source("Mail-server check", "Drops emails whose domain can't receive mail, before you're charged", "Public DNS", "", "free", "Signals", icon="mail-check"),
+        Source("New businesses", "Businesses that just opened in Los Angeles, San Francisco and Chicago, with owner names where published", "City open data", "https://dev.socrata.com", per_1k(s.price_per_open_place_micro) + " businesses", "Triggers", icon="store"),
+        Source("Foursquare", "More places and categories", "Apache 2.0 open data", "https://opensource.foursquare.com/os-places/", "", "Places", ["foursquare"], status="soon"),
+        Source("Email verification", "Valid, catch-all or invalid for the best email of each lead", "Commercial API", "https://www.millionverifier.com", "+" + per_1k(s.price_per_verify_micro) + " emails", "Contacts", icon="shield-check", status="soon"),
+    ]
 
 
 def per_1k(micro: int) -> str:
@@ -58,20 +73,26 @@ def endpoints(s: Settings) -> list[Endpoint]:
             "places.google", "Places from live Google Maps", "GET", "/v1/places", "q, near, limit, source=google",
             per_1k(s.price_per_place_micro) + " places", s.price_per_place_micro, "place",
             "everything above plus rating, review count, Google place ID",
-            'plek search "dentist" --near "Phoenix, AZ"', "search_places", ["Google Maps via DataForSEO"],
+            'plek search "dentist" --near "Phoenix, AZ"', "search_places", ["Google Maps"],
         ),
         Endpoint(
             "leads", "Leads with emails and socials", "GET", "/v1/leads", "q, near, limit, source, verify",
             "+" + per_1k(s.price_per_email_lead_micro) + " leads with an email", s.price_per_email_lead_micro, "lead with email",
             "places plus emails, phones and social links; charged extra only when an email is found",
             'plek leads "roofer" --near "Dallas, TX" --csv leads.csv', "get_leads",
-            ["Business websites", "Overture Maps", "Google Maps via DataForSEO"],
+            ["Business websites", "Overture Maps", "Google Maps", "Website health", "Domain age", "NPI Registry", "Texas TDLR licenses"],
         ),
         Endpoint(
             "leads.verify", "Email verification (coming soon)", "GET", "/v1/leads", "verify=true",
             "+" + per_1k(s.price_per_verify_micro) + " emails checked", s.price_per_verify_micro, "verified email",
             "status per best email: valid, catch_all, invalid, unknown",
-            'plek leads "roofer" --near "Dallas, TX" --verify  # coming soon', "get_leads", ["MillionVerifier"],
+            'plek leads "roofer" --near "Dallas, TX" --verify  # coming soon', "get_leads", ["Email verification"],
+        ),
+        Endpoint(
+            "new_businesses", "Businesses that just opened", "GET", "/v1/new-businesses", "near, q, days, limit",
+            per_1k(s.price_per_open_place_micro) + " businesses", s.price_per_open_place_micro, "business",
+            "name, owner where published, address, category, start date; Los Angeles, San Francisco, Chicago",
+            'plek new "restaurant" --in "San Francisco" --days 30', "new_businesses", ["New businesses"],
         ),
         Endpoint(
             "jobs.leads", "Big lead pulls in the background", "POST", "/v1/jobs/leads", "same as leads, limit up to 700",
@@ -89,6 +110,6 @@ def endpoints(s: Settings) -> list[Endpoint]:
 def catalog_json(s: Settings) -> dict:
     return {
         "endpoints": [asdict(e) for e in endpoints(s)],
-        "sources": [asdict(src) for src in SOURCES],
+        "sources": [asdict(src) for src in connectors(s)],
         "money": "Prices in micro-dollars per unit (1 USD = 1,000,000). Prepaid balance; failed provider calls are free.",
     }

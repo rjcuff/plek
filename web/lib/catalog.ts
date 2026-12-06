@@ -17,10 +17,21 @@ export type Endpoint = {
   sources: string[];
 };
 
-export type Source = { name: string; what: string; license: string; url: string };
+export type Source = {
+  name: string;
+  what: string;
+  license: string;
+  url: string;
+  price: string;
+  group: string;
+  logos: string[];
+  icon: string;
+  status: string;
+};
 
 export const endpoints: Endpoint[] = data.endpoints;
-export const sources: Source[] = data.sources;
+export const connectors: Source[] = data.sources;
+export const sources = connectors;
 
 function micro(id: string): number {
   const endpoint = endpoints.find((e) => e.id === id);

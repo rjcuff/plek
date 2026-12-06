@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://useplek.com">Website</a> ·
   <a href="https://useplek.com/quickstart/">Quickstart</a> ·
+  <a href="https://useplek.com/connectors/">Connectors</a> ·
   <a href="https://useplek.com/catalog/">Catalog</a> ·
   <a href="https://useplek.com/llms.txt">llms.txt</a> ·
   <a href="https://useplek.com/docs">API reference</a>
@@ -34,8 +35,9 @@ Ask your agent for "every med spa in Miami with an email" and plek does the whol
 3. **Drop dead emails**: a free DNS check removes emails whose domain can't receive mail.
 4. **Add owner names for healthcare**: the NPI Registry's authorized official (often the owner or practice manager), free.
 5. **Add state licenses for Texas trades**: HVAC, electrical, salon and appliance licenses with the holder and expiry, from Texas open data, free.
-6. **Score each website**: https, mobile-ready, last-updated year, contact form and click-to-call, free.
-7. **Clean rows**: one de-duplicated format, as JSON or CSV.
+6. **Score each website**: https, mobile-ready, last-updated year, contact form, click-to-call and domain age, free.
+7. **Find new businesses**: Los Angeles, San Francisco and Chicago openings from city open data, with owners where published.
+8. **Clean rows**: one de-duplicated format, as JSON or CSV.
 
 Email verification (valid, catch-all, invalid) is coming soon. Until then `verify=true` returns `unknown` and costs nothing.
 
@@ -60,6 +62,7 @@ plek signup you@company.com          # the key arrives by email
 plek login
 plek search "dentist" --near "Phoenix, AZ"
 plek leads "roofer" --near "Dallas, TX" --csv leads.csv
+plek new "restaurant" --in "San Francisco"   # businesses that just opened
 plek balance
 plek topup 20
 plek rotate                          # key leaked? all keys die, a new one is emailed
@@ -73,7 +76,7 @@ plek rotate                          # key leaked? all keys die, a new one is em
 claude mcp add --transport http plek https://useplek.com/mcp/ --header "X-Plek-Token: plek_..."
 ```
 
-Tools: `search_places`, `get_leads`, `start_leads_job`, `get_job`, `balance`, `topup`, `rotate_key`.
+Tools: `search_places`, `get_leads`, `start_leads_job`, `get_job`, `new_businesses`, `balance`, `topup`, `rotate_key`.
 Also in the [official MCP registry](https://registry.modelcontextprotocol.io) as `com.useplek/plek` and on [Glama](https://glama.ai/mcp/connectors/com.useplek/plek).
 </details>
 
@@ -104,6 +107,7 @@ curl -fsSL https://useplek.com/skill.md -o ~/.openclaw/skills/plek/SKILL.md
 | Place from open map data | $0.50 |
 | Place from live Google Maps | $2.00 |
 | Lead with an email found | + $3.00 |
+| New business (LA, SF, Chicago) | $0.50 |
 | Verified email (coming soon) | + $1.00, $0 until live |
 | Failed provider call | $0 |
 
@@ -169,7 +173,8 @@ src/plek/
   mailcheck.py        free DNS check that a domain takes mail
   jobs.py             background jobs for big pulls
   places.py           the common Place shape and de-duplication
-  sources/            DataForSEO, Overture, NPI Registry, Texas licenses, MillionVerifier
+  sources/            DataForSEO, Overture, NPI Registry, Texas licenses, new businesses, MillionVerifier
+  rdap.py             domain registration dates
   agent_docs/         llms.txt, skill.md, install.sh
 skills/plek/          the OpenClaw skill (MIT-0)
 scripts/              open-data download, catalog and skill export, Resend setup
@@ -181,7 +186,8 @@ tests/                pytest, with recorded provider responses
 ## Data and fair use
 
 plek returns public business information from Google Maps (through DataForSEO), Overture Maps
-(CDLA Permissive 2.0) and each business's own website. Use it business to business only and follow
+(CDLA Permissive 2.0), the NPI Registry, Texas TDLR and city open data (Los Angeles, San Francisco,
+Chicago), RDAP registry records and each business's own website. Use it business to business only and follow
 anti-spam law (CAN-SPAM, GDPR). Questions: [ryan.cuff@icloud.com](mailto:ryan.cuff@icloud.com).
 
 ## License

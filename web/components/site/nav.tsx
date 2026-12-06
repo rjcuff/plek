@@ -10,7 +10,7 @@ import { Logo } from "./logo";
 import { GetKeyButton } from "./get-key";
 
 const LINKS = [
-  { href: "/catalog/", label: "Catalog" },
+  { href: "/connectors/", label: "Connectors" },
   { href: "/use-cases/", label: "Use cases" },
   { href: "/guides/", label: "Guides" },
   { href: "/quickstart/", label: "Quickstart" },

@@ -106,6 +106,14 @@ def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background, make_topup=
         return run(ctx, lambda db, account: make_topup(account, amount_usd))
 
     @mcp.tool()
+    def new_businesses(near: str, ctx: Context, query: str = "", days: int = 30, limit: int = 50) -> dict:
+        """Businesses that opened in the last `days` days in Los Angeles, San Francisco or Chicago,
+        newest first, from city open data: name, owner (when published), address, category and start
+        date. query narrows it, e.g. "restaurant" or "roofer". $0.0005 each. New businesses need
+        websites, insurance and marketing: follow up with get_leads for phones and emails."""
+        return run(ctx, lambda db, account: plek.new_businesses(db, account, query, near, days, limit))
+
+    @mcp.tool()
     def rotate_key(ctx: Context) -> dict:
         """Only if the human says their key leaked: every key on the account stops working
         and a new one is emailed to the account's address. This connection's key dies too,

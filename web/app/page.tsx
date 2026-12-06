@@ -1,5 +1,6 @@
-import { BadgeCheck, CircleSlash, Code2, Gauge, Globe, Layers, Mail, Map, MapPin, Phone, ServerCog, Star, Stethoscope, UserRound } from "lucide-react";
+import { Globe, Map, Stethoscope } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { ConnectorGrid } from "@/components/site/connectors";
 import { Claim, SectionHeader, Split, Window } from "@/components/site/blocks";
 import { GetKeyButton } from "@/components/site/get-key";
 import { Hero, SetupBox } from "@/components/site/hero";
@@ -22,38 +23,6 @@ const LOGOS: { name: string; logo?: string; icon?: LucideIcon }[] = [
 ];
 
 // What one call can return, grouped. The note is the price or where it comes from.
-const DATA: { group: string; items: [LucideIcon, string, string][] }[] = [
-  {
-    group: "Places",
-    items: [
-      [MapPin, "Google Maps places", `${per1k(PRICE.google)} / 1,000, live`],
-      [Map, "Open map places", `${per1k(PRICE.open)} / 1,000, 18M+ US`],
-      [Star, "Ratings and reviews", "with Google Maps"],
-      [Phone, "Address, phone, website", "when listed"],
-    ],
-  },
-  {
-    group: "Contacts",
-    items: [
-      [Mail, "Emails from websites", `+${per1k(PRICE.email)} / 1,000, only when found`],
-      [Globe, "Social profiles", "Facebook, Instagram, LinkedIn..."],
-      [UserRound, "Owner or manager", "healthcare, from the NPI Registry"],
-      [BadgeCheck, "State licenses", "Texas trades: holder and expiry"],
-      [Code2, "Website tech", "WordPress, Wix, Calendly, ad tags"],
-      [Gauge, "Website health", "mobile, HTTPS, last updated, contact form"],
-    ],
-  },
-  {
-    group: "Checks",
-    items: [
-      [ServerCog, "Mail-server check", "free, drops dead emails first"],
-      [Layers, "Duplicates removed", "free"],
-      [CircleSlash, "Failed calls", "$0, always"],
-    ],
-  },
-];
-
-// One lead as your agent gets it. Made up, with the email masked.
 const ROW: [string, string][] = [
   ["name", '"Trinity Ridge Roofing"'],
   ["address", '"4410 Ross Ave, Dallas, TX 75204"'],
@@ -63,6 +32,7 @@ const ROW: [string, string][] = [
   ["socials", '{ "facebook": "…", "instagram": "…" }'],
   ["rating", "4.9  (312 reviews)"],
   ["tech", '["wordpress", "calendly"]'],
+  ["license", '{ "holder": "…", "expires": "2027-03-12" }'],
   ["site", '{ "mobile_ready": false, "copyright_year": 2019 }'],
 ];
 
@@ -115,58 +85,41 @@ export default function Home() {
 
       <section id="data" className="corners scroll-mt-16">
         <SectionHeader
-          pill="The data"
+          pill="Connectors"
           title="Every source, one call."
           intro="One ask finds the places, reads each business's website, drops emails that can't receive mail, then hands back clean rows."
         />
+        <ConnectorGrid />
         <Split
           claim={
             <Claim
               title="What comes back."
               body={
                 <>
-                  Every place arrives in <b>the same shape</b>, whichever source it came from, so your agent can write it straight
-                  to <b>a CSV or your CRM</b>.
+                  Every place arrives in <b>the same shape</b>, whichever connectors filled it in, so your agent can write it
+                  straight to <b>a CSV or your CRM</b>. The free connectors are added at no charge.
                 </>
               }
               bullets={["same fields from every source", "JSON or CSV", "robots.txt respected"]}
             >
-              <a href="/catalog/" className="text-sm font-medium underline underline-offset-4 hover:text-accent">
-                Every source and price
+              <a href="/connectors/" className="text-sm font-medium underline underline-offset-4 hover:text-accent">
+                Every connector, price and license
               </a>
             </Claim>
           }
         >
-          <div className="divide-y divide-border">
-            {DATA.map(({ group, items }) => (
-              <div key={group} className="p-8 md:p-10 lg:p-14" data-reveal-group>
-                <h4 data-reveal className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{group}</h4>
-                <ul className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-                  {items.map(([Icon, name, note]) => (
-                    <li key={name} data-reveal className="flex gap-3.5">
-                      <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0" strokeWidth={1.7} />
-                      <span>
-                        <span className="block text-sm font-medium">{name}</span>
-                        <span className="mt-0.5 block font-mono text-xs text-muted-foreground">{note}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <div className="p-8 md:p-10 lg:p-14" data-reveal-group>
-              <h4 data-reveal className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">One row</h4>
-              <Window title="leads.json · sample, email masked" className="mt-6" >
-                <dl data-reveal className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 overflow-x-auto px-5 py-5 font-mono text-[13px]">
-                  {ROW.map(([key, value]) => (
-                    <div key={key} className="contents">
-                      <dt className="text-muted-foreground">{key}</dt>
-                      <dd className="truncate">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </Window>
-            </div>
+          <div className="p-8 md:p-10 lg:p-14" data-reveal-group>
+            <h4 data-reveal className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">One row</h4>
+            <Window title="leads.json · sample, email masked" className="mt-6">
+              <dl data-reveal className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 overflow-x-auto px-5 py-5 font-mono text-[13px]">
+                {ROW.map(([key, value]) => (
+                  <div key={key} className="contents">
+                    <dt className="text-muted-foreground">{key}</dt>
+                    <dd className="truncate">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Window>
           </div>
         </Split>
       </section>

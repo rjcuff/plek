@@ -29,7 +29,7 @@
       "cli": "plek search \"dentist\" --near \"Phoenix, AZ\"",
       "mcp_tool": "search_places",
       "sources": [
-        "Google Maps via DataForSEO"
+        "Google Maps"
       ]
     },
     {
@@ -47,7 +47,11 @@
       "sources": [
         "Business websites",
         "Overture Maps",
-        "Google Maps via DataForSEO"
+        "Google Maps",
+        "Website health",
+        "Domain age",
+        "NPI Registry",
+        "Texas TDLR licenses"
       ]
     },
     {
@@ -63,7 +67,23 @@
       "cli": "plek leads \"roofer\" --near \"Dallas, TX\" --verify  # coming soon",
       "mcp_tool": "get_leads",
       "sources": [
-        "MillionVerifier"
+        "Email verification"
+      ]
+    },
+    {
+      "id": "new_businesses",
+      "title": "Businesses that just opened",
+      "method": "GET",
+      "path": "/v1/new-businesses",
+      "params": "near, q, days, limit",
+      "price": "$0.50 / 1K businesses",
+      "price_micro": 500,
+      "unit": "business",
+      "returns": "name, owner where published, address, category, start date; Los Angeles, San Francisco, Chicago",
+      "cli": "plek new \"restaurant\" --in \"San Francisco\" --days 30",
+      "mcp_tool": "new_businesses",
+      "sources": [
+        "New businesses"
       ]
     },
     {
@@ -97,40 +117,161 @@
   ],
   "sources": [
     {
-      "name": "Google Maps via DataForSEO",
-      "what": "Live Maps results: ratings, review counts, categories",
+      "name": "Google Maps",
+      "what": "Live Maps results with ratings, review counts and categories, through DataForSEO",
       "license": "Commercial API",
-      "url": "https://dataforseo.com/apis/serp-api/google-maps-api"
+      "url": "https://dataforseo.com/apis/serp-api/google-maps-api",
+      "price": "$2 / 1K places",
+      "group": "Places",
+      "logos": [
+        "googlemaps"
+      ],
+      "icon": "",
+      "status": "live"
     },
     {
       "name": "Overture Maps",
       "what": "18M+ US places: names, addresses, phones, websites, many emails",
       "license": "CDLA Permissive 2.0",
-      "url": "https://overturemaps.org"
+      "url": "https://overturemaps.org",
+      "price": "$0.50 / 1K places",
+      "group": "Places",
+      "logos": [],
+      "icon": "map",
+      "status": "live"
     },
     {
       "name": "Business websites",
-      "what": "Emails, phones, social profiles, site tech and site health from each business's own site (robots.txt respected)",
+      "what": "Emails and phones from each business's own site, robots.txt respected",
       "license": "Public web pages",
-      "url": ""
+      "url": "https://useplek.com/bot/",
+      "price": "+$3 / 1K, only when an email is found",
+      "group": "Contacts",
+      "logos": [],
+      "icon": "globe",
+      "status": "live"
+    },
+    {
+      "name": "Social profiles",
+      "what": "Facebook, Instagram, YouTube, TikTok, X and LinkedIn links from the business's site",
+      "license": "Public web pages",
+      "url": "",
+      "price": "free with leads",
+      "group": "Contacts",
+      "logos": [
+        "facebook",
+        "instagram",
+        "youtube",
+        "tiktok"
+      ],
+      "icon": "",
+      "status": "live"
     },
     {
       "name": "NPI Registry",
-      "what": "Healthcare practices: NPI number, legal name, specialty and the authorized official (often the owner)",
+      "what": "Healthcare practices: NPI number, legal name, specialty and the authorized official, often the owner",
       "license": "US government public data",
-      "url": "https://npiregistry.cms.hhs.gov"
+      "url": "https://npiregistry.cms.hhs.gov",
+      "price": "free with leads",
+      "group": "Contacts",
+      "logos": [],
+      "icon": "stethoscope",
+      "status": "live"
     },
     {
       "name": "Texas TDLR licenses",
-      "what": "Texas HVAC, electrical, salon and appliance licenses: number, holder and expiry",
+      "what": "Texas HVAC, electrical, salon and appliance licenses: number, holder, expiry",
       "license": "Texas open data",
-      "url": "https://data.texas.gov/d/7358-krk7"
+      "url": "https://data.texas.gov/d/7358-krk7",
+      "price": "free with leads",
+      "group": "Contacts",
+      "logos": [],
+      "icon": "badge-check",
+      "status": "live"
     },
     {
-      "name": "MillionVerifier",
-      "what": "Email verification (coming soon)",
+      "name": "Website tech",
+      "what": "What the site runs on: builder, booking tool, ad pixels, chat",
+      "license": "Public web pages",
+      "url": "",
+      "price": "free with leads",
+      "group": "Signals",
+      "logos": [
+        "wordpress",
+        "wix",
+        "shopify",
+        "calendly"
+      ],
+      "icon": "",
+      "status": "live"
+    },
+    {
+      "name": "Website health",
+      "what": "HTTPS, mobile-ready, last-updated year, contact form, click-to-call",
+      "license": "Public web pages",
+      "url": "",
+      "price": "free with leads",
+      "group": "Signals",
+      "logos": [],
+      "icon": "gauge",
+      "status": "live"
+    },
+    {
+      "name": "Domain age",
+      "what": "When the website's domain was registered, from RDAP registry records",
+      "license": "Public registry data",
+      "url": "https://about.rdap.org",
+      "price": "free with leads",
+      "group": "Signals",
+      "logos": [],
+      "icon": "calendar-clock",
+      "status": "live"
+    },
+    {
+      "name": "Mail-server check",
+      "what": "Drops emails whose domain can't receive mail, before you're charged",
+      "license": "Public DNS",
+      "url": "",
+      "price": "free",
+      "group": "Signals",
+      "logos": [],
+      "icon": "mail-check",
+      "status": "live"
+    },
+    {
+      "name": "New businesses",
+      "what": "Businesses that just opened in Los Angeles, San Francisco and Chicago, with owner names where published",
+      "license": "City open data",
+      "url": "https://dev.socrata.com",
+      "price": "$0.50 / 1K businesses",
+      "group": "Triggers",
+      "logos": [],
+      "icon": "store",
+      "status": "live"
+    },
+    {
+      "name": "Foursquare",
+      "what": "More places and categories",
+      "license": "Apache 2.0 open data",
+      "url": "https://opensource.foursquare.com/os-places/",
+      "price": "",
+      "group": "Places",
+      "logos": [
+        "foursquare"
+      ],
+      "icon": "",
+      "status": "soon"
+    },
+    {
+      "name": "Email verification",
+      "what": "Valid, catch-all or invalid for the best email of each lead",
       "license": "Commercial API",
-      "url": "https://www.millionverifier.com"
+      "url": "https://www.millionverifier.com",
+      "price": "+$1 / 1K emails",
+      "group": "Contacts",
+      "logos": [],
+      "icon": "shield-check",
+      "status": "soon"
     }
   ],
   "money": "Prices in micro-dollars per unit (1 USD = 1,000,000). Prepaid balance; failed provider calls are free."

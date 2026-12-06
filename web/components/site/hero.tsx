@@ -1,6 +1,6 @@
 "use client";
 
-import { AtSign, Check, Globe, MailCheck, Map, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Check, Gauge, Globe, Map, Store, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CopyButton } from "@/components/motion/copy-button";
 import { SETUP_LINE } from "@/lib/catalog";
@@ -8,41 +8,48 @@ import { cn } from "@/lib/utils";
 import { DotSphere } from "./dot-sphere";
 
 // The hero plays one example job at a time. The agent card and the command change together.
-const JOBS: { agent: string; logo: string; task: string; steps: string[]; command: string }[] = [
+// The hero plays one example job at a time: the role in the headline, the agent card and the command
+// change together. Every job uses connectors plek really has (see catalog.py).
+const JOBS: { role: string; agent: string; logo: string; task: string; steps: string[]; command: string }[] = [
   {
+    role: "local sales team",
     agent: "Claude Code",
     logo: "claude",
     task: "building a lead list",
-    steps: ["find roofers in Dallas", "read their websites", "check the emails", "save leads.csv"],
+    steps: ["find roofers in Dallas", "read their websites", "drop dead emails", "save leads.csv"],
     command: 'plek leads "roofer" --near "Dallas, TX"',
   },
   {
-    agent: "ChatGPT",
+    role: "web design prospector",
+    agent: "Codex",
     logo: "chatgpt",
-    task: "auditing local SEO",
-    steps: ["map coffee shops in Austin", "pull ratings and reviews", "rank the weakest five", "draft the audit"],
-    command: 'plek search "coffee shop" --near "Austin, TX"',
+    task: "finding redesign clients",
+    steps: ["find plumbers in Phoenix", "check every website", "keep old, non-mobile sites", "draft the pitches"],
+    command: 'plek leads "plumber" --near "Phoenix, AZ"',
   },
   {
+    role: "new-business scout",
     agent: "Cursor",
     logo: "cursor",
+    task: "catching new openings",
+    steps: ["pull new SF restaurants", "keep this month's openings", "note each owner", "write the intros"],
+    command: 'plek new "restaurant" --in "San Francisco"',
+  },
+  {
+    role: "contractor scout",
+    agent: "OpenClaw",
+    logo: "openclaw",
+    task: "checking licenses",
+    steps: ["find electricians in Dallas", "match Texas licenses", "flag the expiring ones", "send the shortlist"],
+    command: 'plek leads "electrician" --near "Dallas, TX"',
+  },
+  {
+    role: "market researcher",
+    agent: "Grok",
+    logo: "grok",
     task: "sizing a market",
     steps: ["count gyms around Phoenix", "compare city by city", "check who has a website", "write the report"],
     command: 'plek search "gym" --near "Phoenix, AZ"',
-  },
-  {
-    agent: "Grok",
-    logo: "grok",
-    task: "scouting a location",
-    steps: ["list cafes in Tampa", "group them by zip code", "find zips with none", "rank the gaps"],
-    command: 'plek search "cafe" --near "Tampa, FL"',
-  },
-  {
-    agent: "OpenClaw",
-    logo: "openclaw",
-    task: "prospecting from chat",
-    steps: ["find med spas in Miami", "read their websites", "check who books online", "send the shortlist"],
-    command: 'plek leads "med spa" --near "Miami, FL"',
   },
 ];
 const STEP_MS = 900;
@@ -53,11 +60,11 @@ type SourceTile = { name: string; logo?: string; icon?: LucideIcon; soon?: boole
 // Google Maps and Foursquare show their own logos. The rest have none, so they get a plain icon.
 const SOURCES: SourceTile[] = [
   { name: "Google Maps", logo: "googlemaps" },
-  { name: "Overture", icon: Map },
   { name: "Websites", icon: Globe },
-  { name: "Mail-server check", icon: MailCheck },
-  { name: "Foursquare", logo: "foursquare", soon: true },
-  { name: "Social profiles", icon: AtSign },
+  { name: "Site health", icon: Gauge },
+  { name: "Owners & licenses", icon: BadgeCheck },
+  { name: "New businesses", icon: Store },
+  { name: "Open data", icon: Map },
 ];
 
 const AGENTS = [
@@ -123,11 +130,15 @@ export function Hero() {
         >
           18M+ US places · pay per result ↗
         </a>
-        <h1 className="mx-auto mt-5 max-w-4xl font-mono text-[clamp(30px,4.6vw,60px)] font-normal leading-[1.05] tracking-[-0.04em] text-balance md:mt-6">
-          Local business leads for your AI agent.
+        <h1 className="mx-auto mt-5 max-w-4xl font-mono text-[clamp(28px,4.4vw,58px)] font-normal leading-[1.08] tracking-[-0.04em] md:mt-6">
+          Turn your AI agent into a
+          {/* A new key remounts the line, which replays the CSS fade. min-h keeps the page from jumping. */}
+          <span key={job.role} className="swap-in block min-h-[2.16em] text-balance sm:min-h-[1.08em]">
+            {job.role}<span className="text-accent">.</span>
+          </span>
         </h1>
         <p className="mx-auto mt-3 max-w-3xl font-mono text-[clamp(15px,1.5vw,19px)] leading-relaxed text-muted-foreground text-balance md:mt-4">
-          One ask from <span className="whitespace-nowrap"><AgentLogos />.</span> plek finds the places, reads their websites, checks the emails and hands back clean rows.
+          Local business leads, one ask from <span className="whitespace-nowrap"><AgentLogos />.</span> plek finds the places, reads their websites, adds owners, licenses and site health, and hands back clean rows.
         </p>
       </div>
 
@@ -191,7 +202,7 @@ export function Hero() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-center font-mono text-sm text-muted-foreground">Google via DataForSEO · 18M+ open places</p>
+          <p className="mt-4 text-center font-mono text-sm text-muted-foreground"><a href="/connectors/" className="hover:text-foreground">11 connectors, one key ↗</a></p>
           <p className="mt-3 text-center font-mono text-xs text-muted-foreground">
             <span className="text-success">one call</span> · no tool chaining
           </p>

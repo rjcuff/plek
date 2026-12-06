@@ -22,6 +22,8 @@ from plek.sources.dataforseo import DataForSEO
 from plek.sources.millionverifier import MillionVerifier
 from plek.sources.npi import NPI
 from plek.sources.tdlr import TexasLicenses
+from plek.rdap import DomainAges
+from plek.sources.new_businesses import NewBusinesses
 from plek.sources.overture import Overture
 
 AGENT_DOCS = Path(__file__).parent / "agent_docs"
@@ -74,6 +76,8 @@ def create_app(
     mail_check=None,
     npi=None,
     licenses=None,
+    domain_ages=None,
+    new_business_source=None,
 ) -> FastAPI:
     """Build the app. Tests pass their own engine, fake providers, a fake mailer and Stripe, and a job runner that runs at once."""
     settings = settings or load_settings()
@@ -91,6 +95,8 @@ def create_app(
         mail_check=mail_check or (MailCheck() if enricher is None else None),
         npi=npi or (NPI() if enricher is None else None),
         licenses=licenses or (TexasLicenses() if enricher is None else None),
+        domain_ages=domain_ages or (DomainAges() if enricher is None else None),
+        new_business_source=new_business_source or (NewBusinesses() if enricher is None else None),
     )
 
     job_runner = job_runner or jobs.run_in_background
@@ -202,6 +208,18 @@ def create_app(
         account: Account = Depends(get_account),
     ):
         return paid(plek.leads(db, account, q, near, limit, verify, source))
+
+    @app.get("/v1/new-businesses")
+    def new_businesses(
+        near: str = Query(min_length=1, max_length=200, description="City: Los Angeles, San Francisco or Chicago"),
+        q: str = Query(default="", max_length=200, description="Optional kind of business, e.g. 'restaurant' or 'roofer'"),
+        days: int = Query(default=30, ge=1, le=365, description="How far back to look"),
+        limit: int = Query(default=100, ge=1, le=MAX_LIMIT),
+        db: Session = Depends(get_db),
+        account: Account = Depends(get_account),
+    ):
+        """Businesses that just opened, newest first, with owner names where the city publishes them. $0.0005 each."""
+        return paid(plek.new_businesses(db, account, q, near, days, limit))
 
     @app.post("/v1/jobs/leads", status_code=202)
     def start_leads_job(

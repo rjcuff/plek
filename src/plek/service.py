@@ -1,5 +1,6 @@
 """What plek does, shared by REST and MCP: check the worst-case cost first, then charge only for results."""
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
@@ -42,6 +43,23 @@ class MailCheck(Protocol):
     def dead_domains(self, domains: set[str]) -> set[str]: ...
 
 
+class NewBusinessSource(Protocol):
+    def search(self, query: str, near: str, days: int, limit: int) -> list[dict]: ...
+
+
+class DomainAgeLookup(Protocol):
+    def registered(self, host_or_url: str) -> str | None: ...
+
+
+def add_domain_ages(lookup: DomainAgeLookup, rows: list[dict]) -> None:
+    """site["domain_registered"] on each lead with a website: "2020-02-05", or None if unknown. Free."""
+    with_site = [row for row in rows if row.get("website")]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        dates = list(pool.map(lambda row: lookup.registered(row["website"]), with_site))
+    for row, date in zip(with_site, dates):
+        row.setdefault("site", {})["domain_registered"] = date
+
+
 class Registry(Protocol):
     def add_to(self, rows: list[dict], query: str) -> None: ...
 
@@ -59,6 +77,8 @@ class Plek:
     mail_check: MailCheck | None = None  # drops emails whose domain takes no mail (see plek.mailcheck)
     npi: Registry | None = None  # adds the practice and its owner to healthcare leads (see plek.sources.npi)
     licenses: Registry | None = None  # adds the state license to Texas trade leads (see plek.sources.tdlr)
+    domain_ages: DomainAgeLookup | None = None  # when each website's domain was registered (see plek.rdap)
+    new_business_source: NewBusinessSource | None = None  # businesses that just opened (see plek.sources.new_businesses)
     rate_limiter: RateLimiter = field(default_factory=lambda: RateLimiter(REQUESTS_PER_MINUTE, 60))
 
     def pick_source(self, source: str | None) -> str:
@@ -101,6 +121,29 @@ class Plek:
         log(db, account, "/v1/places", source, q, near, len(found), cost, upstream, 200)
         return self.response(q, near, source, [p.to_dict() for p in found], cost, account)
 
+    def new_businesses(self, db: Session, account: Account, q: str, near: str, days: int, limit: int) -> dict:
+        """Businesses in a covered city that started in the last `days` days. Charged like open-data places."""
+        from plek.sources.new_businesses import CITIES, find_city
+
+        if self.new_business_source is None:
+            raise PlekError(503, "source_unavailable", hint="New-business data isn't set up on this server.")
+        if find_city(near) is None:
+            raise PlekError(422, "city_not_covered", hint="New businesses are available for: " + ", ".join(c.name for c in CITIES.values()))
+        if len(q) > 200 or not 1 <= days <= 365 or not 1 <= limit <= MAX_LIMIT:
+            raise PlekError(422, "invalid_input", hint=f"q up to 200 characters, days 1-365, limit 1-{MAX_LIMIT}")
+        self.guard(db, account, limit)
+        price = self.settings.price_per_open_place_micro
+        self.require_balance(account, limit * price)
+        try:
+            rows = self.new_business_source.search(q, near, days, limit)[:limit]
+        except SourceError as error:
+            log(db, account, "/v1/new-businesses", "city_open_data", q, near, 0, 0, 0, 502)
+            raise PlekError(502, "upstream_failed", detail=str(error)) from error
+        cost = len(rows) * price
+        billing.charge(db, account, cost)
+        log(db, account, "/v1/new-businesses", "city_open_data", q, near, len(rows), cost, 0, 200)
+        return {"query": q, "near": near, "days": days, "count": len(rows), "cost_micro": cost, "balance_micro": account.balance_micro, "businesses": rows}
+
     def leads_max_cost(self, limit: int, verify: bool, source: str) -> int:
         """The most a leads call can cost: every place has an email and gets verified."""
         s = self.settings
@@ -127,6 +170,8 @@ class Plek:
             dead = self.mail_check.dead_domains({e.split("@")[-1] for row in rows for e in row["emails"]})
             for row in rows:
                 row["emails"] = [e for e in row["emails"] if e.split("@")[-1].lower() not in dead]
+        if self.domain_ages:
+            add_domain_ages(self.domain_ages, rows)
         if self.npi:
             self.npi.add_to(rows, q)
         if self.licenses:
@@ -226,7 +271,7 @@ def log(db: Session, account: Account, endpoint: str, source: str, q: str, near:
             account_id=account.id,
             endpoint=endpoint,
             query=f"{q} | {near}",
-            source="dataforseo" if source == "google" else "overture",
+            source={"google": "dataforseo", "open": "overture"}.get(source, source),
             results=results,
             charged_micro=charged,
             upstream_micro=upstream,

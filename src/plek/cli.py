@@ -25,10 +25,11 @@ SEARCH_CSV_COLUMNS = [
     "name", "phone", "website", "address", "city", "region", "postal_code",
     "category", "rating", "review_count", "latitude", "longitude", "google_place_id",
 ]
+NEW_CSV_COLUMNS = ["started", "name", "owner", "legal_name", "category", "naics", "address", "city", "region", "postal_code", "source"]
 LEADS_CSV_COLUMNS = [
     "name", "phone", "website", "email", "all_emails", "address", "city", "region",
     "postal_code", "rating", "review_count", "facebook", "instagram", "linkedin",
-    "tech", "https", "mobile_ready", "copyright_year", "contact_form", "click_to_call",
+    "tech", "https", "mobile_ready", "copyright_year", "contact_form", "click_to_call", "domain_registered",
     "owner_name", "owner_title", "npi", "license", "license_holder", "license_expires", "google_place_id",
 ]
 
@@ -137,8 +138,8 @@ def cell(value, width: int) -> str:
     return text.ljust(width)
 
 
-def print_table(places: list[dict]) -> None:
-    columns = [("name", "name", 32), ("phone", "phone", 16), ("website", "website", 32),
+def print_table(places: list[dict], columns: list | None = None) -> None:
+    columns = columns or [("name", "name", 32), ("phone", "phone", 16), ("website", "website", 32),
                ("rating", "rating", 6), ("reviews", "review_count", 7)]
     print("  ".join(cell(title, width) for title, _, width in columns).rstrip())
     for place in places:
@@ -249,6 +250,19 @@ def cmd_search(args, client: httpx.Client) -> None:
     show_results(args, result, SEARCH_CSV_COLUMNS)
 
 
+def cmd_new(args, client: httpx.Client) -> None:
+    params = {"near": args.near, "q": args.query or "", "days": args.days, "limit": args.limit}
+    result = call(client, "/v1/new-businesses", params)
+    rows = result.get("businesses") or []
+    if args.json:
+        print(json.dumps(result, indent=2))
+    elif args.csv:
+        write_csv(args.csv, NEW_CSV_COLUMNS, rows)
+    else:
+        print_table(rows, [("started", "started", 10), ("name", "name", 30), ("owner", "owner", 24), ("category", "category", 30)])
+    print_cost(result)
+
+
 def cmd_leads(args, client: httpx.Client) -> None:
     params = {"q": args.query, "near": args.near, "limit": args.limit,
               "verify": "true" if args.verify else "false"}
@@ -298,6 +312,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     rotate = commands.add_parser("rotate", help="key leaked? revoke all your keys and email a new one")
     rotate.set_defaults(run=cmd_rotate)
+
+    new = commands.add_parser("new", help="businesses that just opened (Los Angeles, San Francisco, Chicago)")
+    new.add_argument("query", nargs="?", default="", help="optional kind of business, e.g. 'restaurant'")
+    new.add_argument("--in", dest="near", required=True, help="city: 'Los Angeles', 'San Francisco' or 'Chicago'")
+    new.add_argument("--days", type=int, default=30, help="how far back to look (default 30)")
+    new.add_argument("--limit", type=int, default=50, help="most results (default 50)")
+    new_output = new.add_mutually_exclusive_group()
+    new_output.add_argument("--json", action="store_true", help="print the full JSON response")
+    new_output.add_argument("--csv", metavar="FILE", help="write results to a CSV file")
+    new.set_defaults(run=cmd_new)
 
     balance = commands.add_parser("balance", help="show your balance")
     balance.set_defaults(run=cmd_balance)

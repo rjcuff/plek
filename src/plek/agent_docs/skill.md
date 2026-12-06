@@ -29,7 +29,7 @@ metadata:
 2. Leads: `plek leads "dentist" --near "Phoenix, AZ" --limit 100 --csv leads.csv`
    Adds emails, phones and social links found on each business's website, and `tech`: what the
    site runs on (wordpress, wix, calendly, google_ads, meta_pixel...), and `site`: its health
-   (https, mobile_ready, copyright_year, contact_form, click_to_call). An old copyright year, no
+   (https, mobile_ready, copyright_year, contact_form, click_to_call, domain_registered). An old copyright year, no
    mobile view or no booking tool is a pitch. Emails on domains that can't
    receive mail are dropped before you're charged. Healthcare leads (dentists, chiropractors, med
    spas...) also get `npi`: the practice's NPI number, legal name, specialty and its authorized
@@ -40,10 +40,15 @@ metadata:
    Pulls over 50 places run as a background job: the CLI starts it, waits and
    prints dots. The worst-case cost is reserved first and the unused part refunded.
    Over MCP: `start_leads_job`, then `get_job` every 10-20 seconds.
-3. Verified leads (coming soon): `--verify` will check the best email of each lead for +$0.001.
+3. New businesses: `plek new "restaurant" --in "San Francisco" --days 30`
+   Businesses that just opened in Los Angeles, San Francisco or Chicago, newest first, from city
+   open data: name, owner (when the city publishes it), address, category and start date.
+   $0.0005 each. New businesses need everything, so they're the best leads to pitch; follow up
+   with `plek leads` for phones and emails. Over MCP: `new_businesses`.
+4. Verified leads (coming soon): `--verify` will check the best email of each lead for +$0.001.
    Email verification isn't live yet: `--verify` returns `unknown` and costs nothing.
-4. Balance: `plek balance` (free). Add credit: `plek topup 20` prints a Stripe link for the human.
-5. Leaked key: `plek rotate` revokes every key on the account and emails a new one. Then `plek login`.
+5. Balance: `plek balance` (free). Add credit: `plek topup 20` prints a Stripe link for the human.
+6. Leaked key: `plek rotate` revokes every key on the account and emails a new one. Then `plek login`.
 
 Add `--json` to any command for machine-readable output.
 

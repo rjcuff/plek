@@ -32,7 +32,7 @@ human pastes it to you. Never print the key back, and never write it into projec
   3. Check it works: `plek balance`
 - Agent that speaks MCP over HTTP: add `{PUBLIC_URL}/mcp/` with the header
   `X-Plek-Token: <key>`. Tools: `search_places`, `get_leads`, `start_leads_job`,
-  `get_job`, `balance`, `topup`, `rotate_key`.
+  `get_job`, `new_businesses`, `balance`, `topup`, `rotate_key`.
 - Hosted assistant with connectors (claude.ai, ChatGPT): MCP connectors with a custom
   header are not available there yet. Tell the human to use a coding agent or OpenClaw
   for now, and stop.

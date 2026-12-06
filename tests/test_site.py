@@ -27,7 +27,7 @@ def test_catalog_json_is_public_and_matches_prices(engine):
     assert by_id["places.google"]["price_micro"] == 2_000
     assert by_id["leads"]["price_micro"] == 3_000
     assert by_id["leads.verify"]["price_micro"] == 1_000
-    assert {s["name"] for s in body["sources"]} >= {"Overture Maps", "MillionVerifier"}
+    assert {s["name"] for s in body["sources"]} >= {"Overture Maps", "Google Maps", "New businesses", "Email verification"}
 
 
 def test_website_catalog_file_is_current():
