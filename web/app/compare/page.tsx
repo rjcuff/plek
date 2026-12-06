@@ -62,7 +62,7 @@ export default function ComparePage() {
       <Section title="Three reasons.">
         <ol>
           {[
-            ["One key, not four", "Maps data, website reading, email finding and verification in one call, on one balance."],
+            ["One key, not four", "Maps data, website reading, email finding and checks in one call, on one balance."],
             ["Your agent drives it", "Made for Claude Code, Codex and MCP: one setup line, a skill file, and a cost on every response."],
             ["Cheap where it can be", `Open map data at ${per1k(PRICE.open)} per 1,000 for the first pass, live Google Maps when you need ratings.`],
           ].map(([title, body], i) => (

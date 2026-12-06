@@ -15,7 +15,7 @@ const JOBS: { agent: string; logo: string; task: string; steps: string[]; comman
     agent: "Claude Code",
     logo: "claude",
     task: "building a lead list",
-    steps: ["find roofers in Dallas", "read their websites", "verify the emails", "save leads.csv"],
+    steps: ["find roofers in Dallas", "read their websites", "check the emails", "save leads.csv"],
     command: 'plek leads "roofer" --near "Dallas, TX"',
   },
   {
@@ -60,7 +60,7 @@ const SOURCES: SourceTile[] = [
   { name: "Google Maps", logo: "googlemaps" },
   { name: "Overture", icon: Map },
   { name: "Websites", icon: Globe },
-  { name: "MillionVerifier", icon: MailCheck },
+  { name: "Email checks", icon: MailCheck },
   { name: "Foursquare", logo: "foursquare", soon: true },
   { name: "Social profiles", icon: AtSign },
 ];

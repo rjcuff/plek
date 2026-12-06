@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // Who buys local business data, and a prompt that gets them what they need.
 // "per1k" is the worst case per 1,000 places for the calls the prompt uses.
 const CASES = [
-  { who: "Lead-gen and cold-email agencies", prompt: "Find every roofer in Dallas, TX with a verified email. Write a one-line opener for each from their rating and website, and save it to roofers.csv.", uses: "leads, Google Maps, verify", per1k: "$6" },
+  { who: "Lead-gen and cold-email agencies", prompt: "Find every roofer in Dallas, TX with an email. Write a one-line opener for each from their rating and website, and save it to roofers.csv.", uses: "leads, Google Maps", per1k: "$5" },
   { who: "Software for local businesses", prompt: "Find salons in Chicago whose website has no online booking link. List name, phone, email and website.", uses: "leads, open data", per1k: "$3.50" },
   { who: "Web designers", prompt: "List hair salons in Tampa, FL that have no website at all. Sort by review count.", uses: "places, Google Maps", per1k: "$2" },
   { who: "Local SEO agencies", prompt: "Map every coffee shop in Austin with rating and review count. Which five are weakest within 2 miles of downtown?", uses: "places, Google Maps", per1k: "$2" },

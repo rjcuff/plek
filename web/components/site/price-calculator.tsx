@@ -17,7 +17,7 @@ const OUTSCRAPER_PER_LEAD = 10_000;
 export function PriceCalculator() {
   const [count, setCount] = useState(1000);
   const [source, setSource] = useState<"google" | "open">("google");
-  const [verify, setVerify] = useState(true);
+  const [verify, setVerify] = useState(false);
 
   const perLead = PRICE[source] + PRICE.email + (verify ? PRICE.verify : 0);
   const total = count * perLead;

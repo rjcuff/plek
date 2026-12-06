@@ -52,7 +52,7 @@ export default function Home() {
           </CardGroup>
           <CardGroup title="Checks">
             <DataCard icon={ServerCog} name="Mail-server check" note="free · before you pay" />
-            <DataCard icon={MailCheck} name="Email verification" note={`+${per1k(PRICE.verify)} / 1,000`} />
+            <DataCard icon={MailCheck} name="Email verification" note="coming soon" />
             <DataCard icon={Layers} name="Duplicates merged" note="free" />
             <DataCard icon={CircleSlash} name="Failed calls" note="$0, always" />
           </CardGroup>

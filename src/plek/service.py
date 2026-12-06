@@ -137,8 +137,11 @@ class Plek:
                 if verify:
                     status, verify_upstream = self.verifier.verify(row["emails"][0])
                     row["verified_emails"] = [{"email": row["emails"][0], "status": status}]
-                    cost += s.price_per_verify_micro
-                    upstream += verify_upstream
+                    # The verifier spends nothing when the check didn't run (no key, no credits,
+                    # an outage). Then the user isn't charged either.
+                    if verify_upstream:
+                        cost += s.price_per_verify_micro
+                        upstream += verify_upstream
 
         if not prepaid:
             billing.charge(db, account, cost)

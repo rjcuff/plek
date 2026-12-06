@@ -63,6 +63,22 @@ def test_leads_verify_checks_best_email_only(engine):
     assert (call.endpoint, call.upstream_micro) == ("/v1/leads", 2_000 + 500)
 
 
+class BrokenVerifier:
+    """A verifier whose check never runs, like MillionVerifier with no key or no credits."""
+
+    def verify(self, email):
+        return "unknown", 0
+
+
+def test_leads_verify_is_free_when_the_check_does_not_run(engine):
+    client, headers = make_client(engine, FakeSource(), enricher=fake_enricher, verifier=BrokenVerifier())
+
+    body = client.get("/v1/leads", params={"q": "dentist", "near": "Phoenix", "verify": "true"}, headers=headers).json()
+
+    assert body["places"][0]["verified_emails"] == [{"email": "hello@sunrisedental.example", "status": "unknown"}]
+    assert body["cost_micro"] == 7_000  # places and the email lead only, no verification charge
+
+
 def test_leads_402_uses_worst_case_price(engine):
     # limit 10 with verify: 10 x (2,000 + 3,000 + 1,000) = 60,000 micro needed
     client, headers = make_client(engine, FakeSource(), balance_micro=59_999, enricher=fake_enricher)

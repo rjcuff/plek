@@ -11,7 +11,7 @@ const sans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], w
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 const DESCRIPTION =
-  "Local business leads for AI agents like Claude, ChatGPT and Cursor. Places from Google Maps and open data, with verified emails, phones and social profiles, in any US city. Pay per result.";
+  "Local business leads for AI agents like Claude, ChatGPT and Cursor. Places from Google Maps and open data, with emails, phones and social profiles, in any US city. Pay per result.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_URL),
