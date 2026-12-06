@@ -31,7 +31,7 @@ export default async function LocalLeadsPage({ params }: Props) {
   const place = `${page.city}, ${page.state}`;
   // One call returns up to 700, so big cities say "up to 700".
   const count = Math.min(page.total, 700);
-  const which = page.total > 700 ? `up to 700 ${page.query}` : `every ${page.query}`;
+  const which = page.total > 700 ? `up to 700 ${page.plural}` : `every ${page.query}`;
   const prompt = `Use plek open data to find ${which} in ${place} with an email and save them to ${page.slug}.csv.`;
   // Worst case: every place, plus an email found on every one.
   const atMost = money(count * (PRICE.open + PRICE.email));
