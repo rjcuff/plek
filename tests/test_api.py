@@ -41,11 +41,11 @@ def run_now(engine, plek, job_id):
     run_job(engine, plek, job_id)
 
 
-def make_client(engine, source, balance_micro=1_000_000, enricher=no_websites, verifier=None, open_source=None, job_runner=run_now, mail_check=None):
+def make_client(engine, source, balance_micro=1_000_000, enricher=no_websites, verifier=None, open_source=None, job_runner=run_now, mail_check=None, npi=None):
     with Session(engine) as db:
         account = billing.create_account(db, "agent@example.com", balance_micro)
         key = billing.create_api_key(db, account)
-    app = create_app(SETTINGS, engine=engine, places_source=source, enricher=enricher, verifier=verifier or NoVerifier(), open_source=open_source, job_runner=job_runner, mail_check=mail_check)
+    app = create_app(SETTINGS, engine=engine, places_source=source, enricher=enricher, verifier=verifier or NoVerifier(), open_source=open_source, job_runner=job_runner, mail_check=mail_check, npi=npi)
     return TestClient(app), {"X-Plek-Token": key}
 
 

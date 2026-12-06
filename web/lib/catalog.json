@@ -110,9 +110,15 @@
     },
     {
       "name": "Business websites",
-      "what": "Emails, phones and social profiles from each business's own site (robots.txt respected)",
+      "what": "Emails, phones, social profiles and site tech from each business's own site (robots.txt respected)",
       "license": "Public web pages",
       "url": ""
+    },
+    {
+      "name": "NPI Registry",
+      "what": "Healthcare practices: NPI number, legal name, specialty and the authorized official (often the owner)",
+      "license": "US government public data",
+      "url": "https://npiregistry.cms.hhs.gov"
     },
     {
       "name": "MillionVerifier",

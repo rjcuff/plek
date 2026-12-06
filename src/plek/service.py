@@ -42,6 +42,10 @@ class MailCheck(Protocol):
     def dead_domains(self, domains: set[str]) -> set[str]: ...
 
 
+class Registry(Protocol):
+    def add_to(self, rows: list[dict], query: str) -> None: ...
+
+
 @dataclass
 class Plek:
     """Everything a request needs: settings and the data providers."""
@@ -53,6 +57,7 @@ class Plek:
     open_source: PlacesSource | None = None  # "open"; None until the data is downloaded
     google_ready: bool = True  # False until DataForSEO is set up; then "open" is the default
     mail_check: MailCheck | None = None  # drops emails whose domain takes no mail (see plek.mailcheck)
+    npi: Registry | None = None  # adds the practice and its owner to healthcare leads (see plek.sources.npi)
     rate_limiter: RateLimiter = field(default_factory=lambda: RateLimiter(REQUESTS_PER_MINUTE, 60))
 
     def pick_source(self, source: str | None) -> str:
@@ -121,6 +126,8 @@ class Plek:
             dead = self.mail_check.dead_domains({e.split("@")[-1] for row in rows for e in row["emails"]})
             for row in rows:
                 row["emails"] = [e for e in row["emails"] if e.split("@")[-1].lower() not in dead]
+        if self.npi:
+            self.npi.add_to(rows, q)
 
         cost = 0
         for row in rows:

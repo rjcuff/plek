@@ -100,3 +100,24 @@ def test_only_dead_domains_lose_their_emails(engine):
 
     assert body["places"][0]["emails"] == ["hello@sunrisedental.example"]
     assert body["cost_micro"] == 7_000
+
+
+class FakeRegistry:
+    def __init__(self):
+        self.query = None
+
+    def add_to(self, rows, query):
+        self.query = query
+        for row in rows:
+            row["npi"] = {"number": "1234567890", "official": {"name": "Dana Lee", "title": "Owner", "phone": None}}
+
+
+def test_healthcare_registry_adds_owners_to_leads_for_free(engine):
+    registry = FakeRegistry()
+    client, headers = make_client(engine, FakeSource(), enricher=fake_enricher, npi=registry)
+
+    body = client.get("/v1/leads", params={"q": "dentist", "near": "Phoenix, AZ"}, headers=headers).json()
+
+    assert registry.query == "dentist"
+    assert body["places"][0]["npi"]["official"]["name"] == "Dana Lee"
+    assert body["cost_micro"] == 7_000
