@@ -50,6 +50,7 @@
         "Google Maps",
         "Website health",
         "Domain age",
+        "Hiring signals",
         "Email host",
         "Federal contracts",
         "NPI Registry",
@@ -254,6 +255,17 @@
       "group": "Triggers",
       "logos": [],
       "icon": "landmark",
+      "status": "live"
+    },
+    {
+      "name": "Hiring signals",
+      "what": "Businesses with a careers page, a now-hiring notice or a job board on their site",
+      "license": "Public web pages",
+      "url": "",
+      "price": "free with leads",
+      "group": "Triggers",
+      "logos": [],
+      "icon": "briefcase",
       "status": "live"
     },
     {

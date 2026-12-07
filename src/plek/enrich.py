@@ -221,6 +221,13 @@ def social_key(url: str) -> str | None:
 # "© 2019", "&copy; 2015-2021" or "Copyright 2018": the last year is when the site was last touched.
 COPYRIGHT_RE = re.compile(r"(?:©|\(c\)|copyright)\s*(?:\d{4}\s*[-–—]\s*)?((?:19|20)\d{2})", re.IGNORECASE)
 VIEWPORT_RE = re.compile(r"<meta[^>]+name\s*=\s*[\"']?viewport", re.IGNORECASE)
+# A careers link: "/careers", "Join our team", "Employment", "Job openings".
+# Not "jobs" or "work with us" alone: roofers show "recent jobs", agencies mean "hire us".
+CAREERS_LINK_RE = re.compile(r"careers?|employment|join[- ]our[- ]team|we.?re[- ]hiring|now[- ]hiring|job[- ]openings|open[- ]positions", re.IGNORECASE)
+HIRING_TEXT_RE = re.compile(r"\b(?:now hiring|we['’]?re hiring|we are hiring|join our team)\b", re.IGNORECASE)
+JOB_BOARDS = ("indeed.com", "workable.com", "greenhouse.io", "lever.co", "bamboohr.com", "jazzhr.com", "applytojob.com",
+              "breezy.hr", "paylocity.com/recruiting", "recruiting.paylocity.com", "ziprecruiter.com", "hiringthing.com",
+              "workforcenow.adp.com", "gusto.com/jobs", "jobs.gusto.com", "apploi.com", "recruitee.com")
 FORM_FIELD_RE = re.compile(r"<textarea|<input[^>]+type\s*=\s*[\"']?email", re.IGNORECASE)
 
 
@@ -230,7 +237,10 @@ def site_health(final_url: str, homepage_html: str, homepage: "PageParser", all_
     https: the site ends up on https. mobile_ready: the homepage sets a viewport, so it fits phones.
     copyright_year: the latest year in a copyright line (None if there's none, or a script writes it).
     contact_form: a page has a message box or an email field. click_to_call: the homepage links a tel: number.
+    hiring: a careers or jobs link, a "now hiring" line or a job board on the pages we read. A business that's
+    hiring is growing.
     """
+    lowered = [page.lower() for page in all_html]
     years = [int(y) for y in COPYRIGHT_RE.findall(" ".join(homepage.text))]
     return {
         "https": final_url.startswith("https://"),
@@ -238,6 +248,11 @@ def site_health(final_url: str, homepage_html: str, homepage: "PageParser", all_
         "copyright_year": max(years) if years else None,
         "contact_form": any(FORM_FIELD_RE.search(html) for html in all_html),
         "click_to_call": any(href.lower().startswith("tel:") for href, _ in homepage.links),
+        "hiring": (
+            any(CAREERS_LINK_RE.search(f"{href} {text}") for href, text in homepage.links if not href.lower().startswith(("mailto:", "tel:")))
+            or bool(HIRING_TEXT_RE.search(" ".join(homepage.text)))
+            or any(board in page for page in lowered for board in JOB_BOARDS)
+        ),
     }
 
 

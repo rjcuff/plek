@@ -320,6 +320,7 @@ def test_site_health_of_a_dated_site():
 
     assert result.site == {
         "https": True, "mobile_ready": False, "copyright_year": 2019, "contact_form": False, "click_to_call": True,
+        "hiring": False,
     }
 
 
@@ -341,3 +342,16 @@ def test_site_health_sees_viewport_and_a_form_on_the_contact_page():
 def test_site_without_a_copyright_line_has_no_year():
     result = enrich_website("smiledental.com", fake_site({"https://smiledental.com": "<p>hi@smiledental.com</p>"}))
     assert result.site["copyright_year"] is None
+
+
+def test_hiring_from_a_careers_link_a_hiring_line_or_a_job_board():
+    def hiring(html):
+        return enrich_website("smiledental.com", fake_site({"https://smiledental.com": html + "<p>hi@smiledental.com</p>"})).site["hiring"]
+
+    assert hiring('<a href="/careers">Careers</a>')
+    assert hiring('<a href="/team">Join Our Team</a>')
+    assert hiring("<h2>We're hiring hygienists!</h2>")
+    assert hiring('<a href="https://smiledental.applytojob.com/apply">Open roles</a>')
+    assert not hiring('<a href="/about">About</a><p>Our team has 20 years of experience.</p>')
+    assert not hiring('<a href="mailto:jobs@smiledental.com">Email</a>')  # an inbox isn't an opening
+    assert not hiring('<a href="/recent-jobs">Recent Jobs</a><a href="/contact">Work with us</a>')  # projects, sales
