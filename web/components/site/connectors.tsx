@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarClock, Gauge, Globe, MailCheck, Map, ShieldCheck, Stethoscope, Store, type LucideIcon } from "lucide-react";
+import { BadgeCheck, CalendarClock, Gauge, Globe, MailCheck, Map, Server, ShieldCheck, Stethoscope, Store, type LucideIcon } from "lucide-react";
 import { connectors, type Source } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ const ICONS: Record<string, LucideIcon> = {
   gauge: Gauge,
   "calendar-clock": CalendarClock,
   "mail-check": MailCheck,
+  server: Server,
   store: Store,
   "shield-check": ShieldCheck,
 };

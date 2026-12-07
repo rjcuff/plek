@@ -60,6 +60,10 @@ def add_domain_ages(lookup: DomainAgeLookup, rows: list[dict]) -> None:
         row.setdefault("site", {})["domain_registered"] = date
 
 
+class MailHostLookup(Protocol):
+    def add_to(self, rows: list[dict]) -> None: ...
+
+
 class Registry(Protocol):
     def add_to(self, rows: list[dict], query: str) -> None: ...
 
@@ -77,6 +81,7 @@ class Plek:
     mail_check: MailCheck | None = None  # drops emails whose domain takes no mail (see plek.mailcheck)
     npi: Registry | None = None  # adds the practice and its owner to healthcare leads (see plek.sources.npi)
     licenses: Registry | None = None  # adds the state license to Texas trade leads (see plek.sources.tdlr)
+    mail_hosts: "MailHostLookup | None" = None  # who runs each business's email (see plek.mailhost)
     domain_ages: DomainAgeLookup | None = None  # when each website's domain was registered (see plek.rdap)
     new_business_source: NewBusinessSource | None = None  # businesses that just opened (see plek.sources.new_businesses)
     rate_limiter: RateLimiter = field(default_factory=lambda: RateLimiter(REQUESTS_PER_MINUTE, 60))
@@ -172,6 +177,8 @@ class Plek:
                 row["emails"] = [e for e in row["emails"] if e.split("@")[-1].lower() not in dead]
         if self.domain_ages:
             add_domain_ages(self.domain_ages, rows)
+        if self.mail_hosts:
+            self.mail_hosts.add_to(rows)
         if self.npi:
             self.npi.add_to(rows, q)
         if self.licenses:

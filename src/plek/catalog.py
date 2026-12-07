@@ -47,6 +47,7 @@ def connectors(s: Settings) -> list[Source]:
         Source("Website tech", "What the site runs on: builder, booking tool, ad pixels, chat", "Public web pages", "", "free with leads", "Signals", ["wordpress", "wix", "shopify", "calendly"]),
         Source("Website health", "HTTPS, mobile-ready, last-updated year, contact form, click-to-call", "Public web pages", "", "free with leads", "Signals", icon="gauge"),
         Source("Domain age", "When the website's domain was registered, from RDAP registry records", "Public registry data", "https://about.rdap.org", "free with leads", "Signals", icon="calendar-clock"),
+        Source("Email host", "Who runs the business's email: Google Workspace, Microsoft 365, GoDaddy, none and more", "Public DNS", "", "free with leads", "Signals", icon="server"),
         Source("Mail-server check", "Drops emails whose domain can't receive mail, before you're charged", "Public DNS", "", "free", "Signals", icon="mail-check"),
         Source("New businesses", "Businesses that just opened in any Texas city, Los Angeles, San Francisco, Chicago and Seattle, with owner names where published", "City open data", "https://dev.socrata.com", per_1k(s.price_per_open_place_micro) + " businesses", "Triggers", icon="store"),
         Source("Foursquare", "More places and categories", "Apache 2.0 open data", "https://opensource.foursquare.com/os-places/", "", "Places", ["foursquare"], status="soon"),
@@ -80,7 +81,7 @@ def endpoints(s: Settings) -> list[Endpoint]:
             "+" + per_1k(s.price_per_email_lead_micro) + " leads with an email", s.price_per_email_lead_micro, "lead with email",
             "places plus emails, phones and social links; charged extra only when an email is found",
             'plek leads "roofer" --near "Dallas, TX" --csv leads.csv', "get_leads",
-            ["Business websites", "Overture Maps", "Google Maps", "Website health", "Domain age", "NPI Registry", "Texas TDLR licenses"],
+            ["Business websites", "Overture Maps", "Google Maps", "Website health", "Domain age", "Email host", "NPI Registry", "Texas TDLR licenses"],
         ),
         Endpoint(
             "leads.verify", "Email verification (coming soon)", "GET", "/v1/leads", "verify=true",

@@ -14,6 +14,7 @@ from plek.config import Settings, load_settings
 from plek.db import create_tables, make_engine
 from plek import free_credit, jobs
 from plek.mailcheck import MailCheck
+from plek.mailhost import MailHosts
 from plek.mcp_server import build_mcp
 from plek.models import Account, Job
 from plek.service import MAX_LIMIT, Plek, PlekError
@@ -78,6 +79,7 @@ def create_app(
     licenses=None,
     domain_ages=None,
     new_business_source=None,
+    mail_hosts=None,
 ) -> FastAPI:
     """Build the app. Tests pass their own engine, fake providers, a fake mailer and Stripe, and a job runner that runs at once."""
     settings = settings or load_settings()
@@ -97,6 +99,7 @@ def create_app(
         npi=npi or (NPI() if enricher is None else None),
         licenses=licenses or (TexasLicenses() if enricher is None else None),
         domain_ages=domain_ages or (DomainAges() if enricher is None else None),
+        mail_hosts=mail_hosts or (MailHosts() if enricher is None else None),
         new_business_source=new_business_source or (NewBusinesses() if enricher is None else None),
     )
 

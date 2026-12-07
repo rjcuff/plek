@@ -50,6 +50,7 @@
         "Google Maps",
         "Website health",
         "Domain age",
+        "Email host",
         "NPI Registry",
         "Texas TDLR licenses"
       ]
@@ -225,6 +226,17 @@
       "group": "Signals",
       "logos": [],
       "icon": "calendar-clock",
+      "status": "live"
+    },
+    {
+      "name": "Email host",
+      "what": "Who runs the business's email: Google Workspace, Microsoft 365, GoDaddy, none and more",
+      "license": "Public DNS",
+      "url": "",
+      "price": "free with leads",
+      "group": "Signals",
+      "logos": [],
+      "icon": "server",
       "status": "live"
     },
     {

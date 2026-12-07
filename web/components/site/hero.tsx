@@ -4,7 +4,7 @@ import { ArrowUpRight, BadgeCheck, CalendarClock, Check, Gauge, Globe, MailCheck
 import { useEffect, useState } from "react";
 import { CopyButton } from "@/components/motion/copy-button";
 import { TextAnimation } from "@/components/motion/text-animation";
-import { SETUP_LINE } from "@/lib/catalog";
+import { SETUP_LINE, connectors } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { DotSphere } from "./dot-sphere";
 
@@ -130,6 +130,9 @@ function SetupBox() {
   );
 }
 
+/** Connectors that work today, so the count never goes stale. */
+const LIVE = connectors.filter((c) => c.status !== "soon").length;
+
 export function Hero() {
   const { job, done } = useJob();
   return (
@@ -139,7 +142,7 @@ export function Hero() {
           href="/connectors/"
           className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-1.5 font-mono text-[12px] tracking-wide hover:border-border-strong sm:px-5 sm:py-2 sm:text-[13px]"
         >
-          18M+ US places · 11 connectors · open source <ArrowUpRight className="h-3.5 w-3.5" />
+          18M+ US places · {LIVE} connectors · open source <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
         <h1 className="mt-6 font-mono text-[clamp(30px,4vw,50px)] font-normal leading-[1.1] tracking-[-0.03em]">Local leads for agents</h1>
         <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[clamp(17px,1.9vw,25px)] tracking-[-0.02em]">
@@ -214,7 +217,7 @@ export function Hero() {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 text-center font-mono text-[13px] text-foreground/60">+11 connectors</p>
+            <p className="mt-5 text-center font-mono text-[13px] text-foreground/60">+{LIVE} connectors</p>
             <p className="mt-2 text-center font-mono text-[11.5px] text-foreground/45">
               <span className="text-success">no API keys</span> · pay per result
             </p>
