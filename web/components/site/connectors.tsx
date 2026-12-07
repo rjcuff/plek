@@ -94,3 +94,61 @@ export function ConnectorGrid({ detailed = false }: { detailed?: boolean }) {
     </div>
   );
 }
+
+/** "+$3 / 1K, only when an email is found" -> "+$3 / 1K"; "free with leads" -> "free". */
+function shortPrice(connector: Source): string {
+  if (connector.status === "soon") return "soon";
+  if (connector.price.startsWith("free")) return "free";
+  return connector.price.split(",")[0].replace(/ (places|businesses|emails)$/, "");
+}
+
+/** The first logo, or the icon, at list size. */
+function SmallMark({ connector }: { connector: Source }) {
+  const Icon = ICONS[connector.icon];
+  const logo = connector.logos[0];
+  return (
+    <span className="grid h-4 w-4 shrink-0 place-items-center">
+      {logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/logos/${logo}.svg`} alt="" className="h-4 w-4" loading="lazy" />
+      ) : Icon ? (
+        <Icon className="h-4 w-4" strokeWidth={1.7} />
+      ) : null}
+    </span>
+  );
+}
+
+/** The home page version: one card per group, a short list in each. */
+export function ConnectorCards() {
+  return (
+    <div className="mx-auto grid max-w-6xl gap-4 px-6 sm:grid-cols-2 lg:grid-cols-4">
+      {GROUPS.map((group) => (
+        <div key={group} className="rounded-2xl border border-border bg-card p-5">
+          <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{group}</h3>
+          <p className="mt-1 text-sm font-medium">{GROUP_NOTES[group]}</p>
+          <ul className="mt-5 grid gap-3">
+            {connectors
+              .filter((c) => c.group === group)
+              .map((c) => {
+                const price = shortPrice(c);
+                return (
+                  <li key={c.name} className={cn("flex items-center gap-3", c.status === "soon" && "opacity-50")}>
+                    <SmallMark connector={c} />
+                    <span className="min-w-0 flex-1 text-sm">{c.name}</span>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px]",
+                        price === "free" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      {price}
+                    </span>
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}

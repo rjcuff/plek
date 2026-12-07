@@ -44,7 +44,7 @@ export function PriceCalculator() {
               aria-checked={source === value}
               onClick={() => setSource(value)}
               className={cn(
-                "rounded-full px-4 py-1.5 transition-colors duration-150",
+                "whitespace-nowrap rounded-full px-4 py-1.5 transition-colors duration-150",
                 source === value ? "bg-card text-foreground shadow-[0_0_0_1px_var(--border)]" : "text-muted-foreground hover:text-foreground",
               )}
             >

@@ -1,7 +1,7 @@
 import { Globe, Map, Stethoscope } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { ConnectorGrid } from "@/components/site/connectors";
-import { Claim, SectionHeader, Split, Window } from "@/components/site/blocks";
+import { ConnectorCards } from "@/components/site/connectors";
+import { SectionHeader, Window } from "@/components/site/blocks";
 import { GetKeyButton } from "@/components/site/get-key";
 import { Hero, SetupBox } from "@/components/site/hero";
 import { PriceCalculator } from "@/components/site/price-calculator";
@@ -84,42 +84,27 @@ export default function Home() {
       <section id="data" className="scroll-mt-16">
         <SectionHeader
           pill="Connectors"
-          title="Every source, one call."
-          intro="One ask finds the places, reads each business's website, drops emails that can't receive mail, then hands back clean rows."
+          title="Eleven sources, one call."
+          intro="plek picks the right ones for each ask. Most are free and ride along with every lead."
         />
-        <ConnectorGrid />
-        <Split
-          claim={
-            <Claim
-              title="What comes back."
-              body={
-                <>
-                  Every place arrives in <b>the same shape</b>, whichever connectors filled it in, so your agent can write it
-                  straight to <b>a CSV or your CRM</b>. The free connectors are added at no charge.
-                </>
-              }
-              bullets={["same fields from every source", "JSON or CSV", "robots.txt respected"]}
-            >
-              <a href="/connectors/" className="text-sm font-medium underline underline-offset-4 hover:text-accent">
-                Every connector, price and license
-              </a>
-            </Claim>
-          }
-        >
-          <div className="p-8 md:p-10 lg:p-14">
-            <h4 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">One row</h4>
-            <Window title="leads.json · sample, email masked" className="mt-6">
-              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 overflow-x-auto px-5 py-5 font-mono text-[13px]">
-                {ROW.map(([key, value]) => (
-                  <div key={key} className="contents">
-                    <dt className="text-muted-foreground">{key}</dt>
-                    <dd className="truncate">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Window>
-          </div>
-        </Split>
+        <ConnectorCards />
+        <div className="mx-auto mt-16 max-w-3xl px-6 text-center">
+          <h3 className="text-2xl font-medium tracking-tighter">One clean row back.</h3>
+          <p className="mt-2 text-base text-muted-foreground">The same shape from every source, ready for a CSV or your CRM.</p>
+          <Window title="leads.json · sample, email masked" className="mt-8 text-left">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 overflow-x-auto px-5 py-5 font-mono text-[13px]">
+              {ROW.map(([key, value]) => (
+                <div key={key} className="contents">
+                  <dt className="text-muted-foreground">{key}</dt>
+                  <dd className="truncate">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </Window>
+          <a href="/connectors/" className="mt-6 inline-block text-sm font-medium underline underline-offset-4 hover:text-accent">
+            Every connector, price and license
+          </a>
+        </div>
       </section>
 
       <section id="pricing" className="scroll-mt-16">
@@ -128,21 +113,21 @@ export default function Home() {
           title="No subscription. Pay per result."
           intro="Fractions of a cent per result, charged to a balance. No seats, no monthly plan, and failed calls cost nothing."
         />
-        <div className="grid grid-cols-1 md:grid-cols-6">
-          <div className="p-8 md:col-span-3 md:p-10 lg:p-14">
-            <h3 className="text-3xl font-medium tracking-tighter lg:text-4xl">What it costs.</h3>
-            <dl className="mt-8">
+        <div className="mx-auto grid max-w-5xl gap-12 px-6 md:grid-cols-2">
+          <div>
+            <h3 className="text-2xl font-medium tracking-tighter">What it costs</h3>
+            <dl className="mt-6">
               {PRICES.map(([what, price]) => (
-                <div key={what} className="flex items-baseline justify-between gap-6 py-3.5">
+                <div key={what} className="flex items-baseline justify-between gap-6 py-3">
                   <dt className="text-sm">{what}</dt>
                   <dd className="text-right font-mono text-sm text-muted-foreground">{price}</dd>
                 </div>
               ))}
             </dl>
           </div>
-          <div className="p-8 md:col-span-3 md:p-10 lg:p-14">
-            <h3 className="text-3xl font-medium tracking-tighter lg:text-4xl">Try a number.</h3>
-            <div className="mt-8">
+          <div>
+            <h3 className="text-2xl font-medium tracking-tighter">Try a number</h3>
+            <div className="mt-6">
               <PriceCalculator />
             </div>
           </div>
@@ -155,43 +140,28 @@ export default function Home() {
           title="Built in the open."
           intro="Every line that touches your data and your balance is on GitHub. Run it yourself on the open data, or use the hosted version."
         />
-        <Split
-          claim={
-            <Claim
-              title="Read it, run it, shape it."
-              body={
-                <>
-                  Self-host for free, or skip the setup. <b>New sources, cities and agent integrations</b> come from the people
-                  using it.
-                </>
-              }
-              bullets={["FSL-1.1, Apache 2.0 after two years", "self-host free", "ideas and pull requests welcome"]}
-            >
-              <div className="flex flex-wrap gap-3">
-                <a href={GITHUB} className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:bg-foreground/90">
-                  Star on GitHub
-                </a>
-                <a href={`${GITHUB}/issues/new`} className="rounded-full border border-border-strong px-5 py-2.5 text-sm font-medium hover:border-foreground">
-                  Suggest a feature
-                </a>
-              </div>
-            </Claim>
-          }
-        >
-          <div className="p-8 md:p-10 lg:p-14">
-            <Window title="terminal" className="w-full">
-              <pre className="overflow-x-auto px-5 py-5 font-mono text-[13px] leading-7">
-                <span className="text-muted-foreground">$ </span>git clone {GITHUB.replace("https://", "")}
-                {"\n"}
-                <span className="text-muted-foreground">$ </span>python scripts/download_overture.py --out data
-                {"\n"}
-                <span className="text-muted-foreground">$ </span>uvicorn plek.main:app
-                {"\n"}
-                <span className="text-success">✓ plek running on localhost:8000</span>
-              </pre>
-            </Window>
+        <div className="mx-auto max-w-3xl px-6 text-center">
+          <Window title="terminal" className="text-left">
+            <pre className="overflow-x-auto px-5 py-5 font-mono text-[13px] leading-7">
+              <span className="text-muted-foreground">$ </span>git clone {GITHUB.replace("https://", "")}
+              {"\n"}
+              <span className="text-muted-foreground">$ </span>python scripts/download_overture.py --out data
+              {"\n"}
+              <span className="text-muted-foreground">$ </span>uvicorn plek.main:app
+              {"\n"}
+              <span className="text-success">✓ plek running on localhost:8000</span>
+            </pre>
+          </Window>
+          <p className="mt-6 font-mono text-xs text-muted-foreground">FSL-1.1, Apache 2.0 after two years · self-host free · pull requests welcome</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <a href={GITHUB} className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:bg-foreground/90">
+              Star on GitHub
+            </a>
+            <a href={`${GITHUB}/issues/new`} className="rounded-full border border-border-strong px-5 py-2.5 text-sm font-medium hover:border-foreground">
+              Suggest a feature
+            </a>
           </div>
-        </Split>
+        </div>
       </section>
 
       {/* The one full-bleed effect on the page: the call to action. */}
