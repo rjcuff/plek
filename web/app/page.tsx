@@ -4,7 +4,7 @@ import { Accent, Band, Footnote, Title } from "@/components/home/band";
 import { Jobs } from "@/components/home/jobs";
 import { GROUP_NOTES, GROUPS, SmallMark, priceParts } from "@/components/site/connectors";
 import { Mark } from "@/components/site/logo";
-import { Hero, HeroButtons } from "@/components/site/hero";
+import { Hero } from "@/components/site/hero";
 import { PRICE, PUBLIC_URL, connectors } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
@@ -331,24 +331,6 @@ export default function Home() {
         </ul>
       </Band>
 
-      {/* Closing call to action, on dark. */}
-      <section className="bleed bg-night text-white">
-        <div className="mx-auto flex max-w-[1280px] flex-col justify-between gap-12 border-x border-white/10 px-6 py-24 md:flex-row md:items-center md:px-12 md:py-28">
-          <div>
-            <h2 className="text-[clamp(52px,6.4vw,92px)] font-normal leading-[0.98] tracking-[-0.045em]">
-              One key
-              <br />
-              <span className="text-accent">for local leads.</span>
-            </h2>
-            <div className="mt-10">
-              <HeroButtons dark />
-            </div>
-          </div>
-          <div className="grid h-[200px] w-[200px] shrink-0 place-items-center rounded-full border border-accent/40">
-            <Mark className="h-[120px] w-[120px] [&_rect]:fill-[#000] [&_path]:stroke-white" />
-          </div>
-        </div>
-      </section>
     </>
   );
 }
