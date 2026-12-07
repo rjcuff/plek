@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Braces, FileCode2, FileText, Plug, SquareTerminal, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Braces, FileCode2, FileSpreadsheet, FileText, Plug, SquareTerminal, Timer, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Accent, Band, Footnote, Title } from "@/components/home/band";
 import { Jobs } from "@/components/home/jobs";
@@ -44,19 +44,20 @@ const CASES: { title: string; panel: string; ask: string; price: string; href: s
   { title: "Recruiting", panel: "Clinic list", ask: "dental clinics in Denver with an email", price: `${each(OPEN_LEAD)} / lead`, href: "/use-cases/" },
 ];
 
+// Each agent once, then the ways in. Twelve fills two rows of six.
 const AGENTS: { name: string; logo?: string; icon?: LucideIcon }[] = [
-  { name: "Claude Code", logo: "claude" },
   { name: "Claude", logo: "claude" },
   { name: "ChatGPT", logo: "chatgpt" },
-  { name: "Codex", logo: "chatgpt" },
   { name: "Cursor", logo: "cursor" },
   { name: "Grok", logo: "grok" },
   { name: "OpenClaw", logo: "openclaw" },
-  { name: "MCP", icon: Plug },
+  { name: "Any MCP client", icon: Plug },
   { name: "CLI", icon: SquareTerminal },
   { name: "REST API", icon: Braces },
   { name: "llms.txt", icon: FileText },
   { name: "skill.md", icon: FileCode2 },
+  { name: "CSV export", icon: FileSpreadsheet },
+  { name: "Background jobs", icon: Timer },
 ];
 
 const JSON_LD = {

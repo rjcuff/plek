@@ -136,3 +136,8 @@ html, body { overflow-x: clip; }
 .dot-grid { background-image: radial-gradient(rgb(16 17 15 / 0.13) 1px, transparent 1px); background-size: 14px 14px; }
 /* A torn receipt edge. */
 .receipt-edge { mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%; padding-bottom: 14px; }
+
+/* Hero diagram: a short colored dash runs along each curve. */
+.hero-flow { stroke-dasharray: 14 520; animation: hero-flow 3.2s linear infinite; }
+@keyframes hero-flow { from { stroke-dashoffset: 534; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-flow { animation: none; stroke-dasharray: none; opacity: 0; } }

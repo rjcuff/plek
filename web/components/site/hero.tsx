@@ -2,14 +2,18 @@
 
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { DotSphere } from "./dot-sphere";
+import { HeroDiagram, ROWS } from "./hero-diagram";
 import { useGetKey } from "./get-key";
 import { GitHubIcon } from "./icons";
+import { cn } from "@/lib/utils";
 
 export const GITHUB = "https://github.com/rjcuff/plek";
 
 // The role in the headline. Each one is a job plek's connectors really do (see catalog.py).
-export const ROLES = ["local sales team", "web design prospector", "new-business scout", "contractor scout", "market researcher"];
+// Short enough to stay clear of the diagram's labels.
+export const ROLES = ["local sales team", "web design scout", "opening scout", "contractor scout", "market researcher"];
+// The agent shown in the diagram, one per role.
+const AGENT_LOGOS = ["claude", "chatgpt", "cursor", "openclaw", "grok"];
 const ROLE_MS = 3200;
 
 /** The role showing now. With reduced motion it stays on the first. */
@@ -20,7 +24,7 @@ function useRole() {
     const timer = setInterval(() => setIndex((i) => (i + 1) % ROLES.length), ROLE_MS);
     return () => clearInterval(timer);
   }, []);
-  return ROLES[index];
+  return index;
 }
 
 /** The two hero buttons, also used by the closing call to action. */
@@ -54,7 +58,8 @@ export function HeroButtons({ dark = false }: { dark?: boolean }) {
 }
 
 export function Hero() {
-  const role = useRole();
+  const index = useRole();
+  const role = ROLES[index];
   return (
     <section className="relative isolate overflow-hidden px-6 pb-16 pt-12 md:px-12 lg:min-h-[719px] lg:pb-24">
       {/* A faint dot grid on the right half, fading out toward the text. */}
@@ -74,9 +79,35 @@ export function Hero() {
       <div className="relative z-10 mt-12">
         <HeroButtons />
       </div>
-      <div className="mx-auto mt-12 w-full max-w-[320px] lg:absolute lg:bottom-6 lg:right-16 lg:mt-0 lg:max-w-[360px]">
-        <DotSphere className="w-full" />
+      <div className="hidden lg:block">
+        <HeroDiagram agentLogo={AGENT_LOGOS[index]} />
       </div>
+      {/* Phones and tablets: the rows alone, no curves. */}
+      <ul className="mt-14 grid gap-4 lg:hidden">
+        {ROWS.map((row) => (
+          <li key={row.label} className="flex items-center gap-3">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: row.color }} />
+            <span className="w-28 shrink-0 text-[17px]">{row.label}</span>
+            <span className="flex min-w-0 gap-1.5 overflow-hidden">
+              {row.tiles.map((tile, j) => {
+                const Icon = tile.icon;
+                return (
+                  <span key={j} className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border bg-card font-mono text-[11px] font-medium", tile.dim && "opacity-45")}>
+                    {tile.logo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={`/logos/${tile.logo}.svg`} alt="" className="h-[18px] w-[18px]" />
+                    ) : Icon ? (
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
+                    ) : (
+                      tile.text
+                    )}
+                  </span>
+                );
+              })}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

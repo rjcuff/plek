@@ -23,7 +23,7 @@ const JOBS: Job[] = [
     ],
   },
   {
-    role: "Web design prospector",
+    role: "Web design scout",
     ask: "Plumbers in Phoenix with tired websites",
     command: 'plek leads "plumber" --near "Phoenix, AZ"',
     connectors: "Google Maps · websites · website health · domain age",
@@ -36,7 +36,7 @@ const JOBS: Job[] = [
     ],
   },
   {
-    role: "New-business scout",
+    role: "Opening scout",
     ask: "Restaurants that opened in SF this month",
     command: 'plek new "restaurant" --in "San Francisco"',
     connectors: "city open data · owner names",
