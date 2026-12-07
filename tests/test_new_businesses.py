@@ -5,7 +5,7 @@ import pytest
 
 from plek.sources.dataforseo import SourceError
 from plek.sources.new_businesses import NewBusinesses, find_city, where_clause
-from test_api import FakeSource, make_client
+from test_api import FakeSource
 
 SF_ROW = {"ownership_name": "Carlos Carrillo", "dba_name": "Carrillos Construction", "full_business_address": "12 Calypso Shrs",
           "city": "Novato", "state": "CA", "business_zip": "94949", "location_start_date": "2026-12-05T00:00:00.000",

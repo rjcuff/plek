@@ -1,16 +1,12 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarClock, Check, Gauge, Globe, MailCheck, Map, Stethoscope, Store, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, CalendarClock, Check, Gauge, Globe, MailCheck, Map, Stethoscope, Store, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CopyButton } from "@/components/motion/copy-button";
 import { TextAnimation } from "@/components/motion/text-animation";
 import { SETUP_LINE } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { DotSphere } from "./dot-sphere";
-import { useGetKey } from "./get-key";
-import { GitHubIcon } from "./icons";
-
-export const GITHUB = "https://github.com/rjcuff/plek";
 
 type Tool = { name: string; logo?: string; icon?: LucideIcon };
 const T = {
@@ -114,34 +110,6 @@ function useJob() {
   }, [reduce]);
   if (reduce) return { job: JOBS[0], done: 4 };
   return { job: JOBS[Math.floor(tick / TICKS_PER_JOB)], done: tick % TICKS_PER_JOB };
-}
-
-/** The two buttons used by the closing call to action. */
-export function HeroButtons({ dark = false }: { dark?: boolean }) {
-  const openSetup = useGetKey();
-  return (
-    <div className="flex flex-wrap gap-2.5">
-      <button
-        type="button"
-        onClick={openSetup}
-        className={cn(
-          "flex h-12 items-center gap-2.5 rounded-xl px-5 text-[15px] font-medium",
-          dark ? "bg-[#f3f3ef] text-foreground hover:bg-white" : "bg-foreground text-background hover:bg-foreground/85",
-        )}
-      >
-        Set up plek <ArrowRight className="h-4 w-4" />
-      </button>
-      <a
-        href={GITHUB}
-        className={cn(
-          "flex h-12 items-center gap-2.5 rounded-xl border px-5 text-[15px] font-medium",
-          dark ? "border-white/15 text-white hover:border-white/40" : "border-border bg-card hover:border-border-strong",
-        )}
-      >
-        <GitHubIcon className="h-[18px] w-[18px]" /> Open source
-      </a>
-    </div>
-  );
 }
 
 /** The black "Give this to your agent" box with the one setup line. */

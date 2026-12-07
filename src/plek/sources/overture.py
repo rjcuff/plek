@@ -166,7 +166,7 @@ class Overture:
         cats = [c for c in self.categories() if category_matches(query, c)]
         with self.connect() as con:
             rows = con.execute(
-                f"""
+                """
                 SELECT name, category, taxonomy, address, city, region, postal_code, phone, website,
                        emails, socials, latitude, longitude, id
                 FROM read_parquet(?)

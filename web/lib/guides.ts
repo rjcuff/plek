@@ -76,7 +76,7 @@ export const guides: Guide[] = [
     steps: [
       {
         heading: "Connect it over MCP",
-        body: "Add plek as a remote MCP server with your key in a header. Tools: search_places, get_leads, start_leads_job, get_job, balance, topup and rotate_key.",
+        body: "Add plek as a remote MCP server with your key in a header. Tools: search_places, get_leads, start_leads_job, get_job, new_businesses, balance, topup and rotate_key.",
         code: 'claude mcp add --transport http plek https://useplek.com/mcp/ --header "X-Plek-Token: plek_..."',
       },
       { ...SETUP, heading: "Or use the CLI" },
