@@ -22,6 +22,7 @@ from plek.site import mount_website, site_router
 from plek.sources.dataforseo import DataForSEO
 from plek.sources.millionverifier import MillionVerifier
 from plek.sources.npi import NPI
+from plek.sources.inspections import Inspections
 from plek.sources.tabc import TexasLiquorLicenses
 from plek.sources.tdlr import TexasLicenses
 from plek.rdap import DomainAges
@@ -84,6 +85,7 @@ def create_app(
     mail_hosts=None,
     contract_source=None,
     liquor=None,
+    inspections=None,
 ) -> FastAPI:
     """Build the app. Tests pass their own engine, fake providers, a fake mailer and Stripe, and a job runner that runs at once."""
     settings = settings or load_settings()
@@ -103,6 +105,7 @@ def create_app(
         npi=npi or (NPI() if enricher is None else None),
         licenses=licenses or (TexasLicenses() if enricher is None else None),
         liquor=liquor or (TexasLiquorLicenses() if enricher is None else None),
+        inspections=inspections or (Inspections() if enricher is None else None),
         domain_ages=domain_ages or (DomainAges() if enricher is None else None),
         mail_hosts=mail_hosts or (MailHosts() if enricher is None else None),
         new_business_source=new_business_source or (NewBusinesses() if enricher is None else None),

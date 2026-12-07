@@ -38,8 +38,9 @@ Ask your agent for "every med spa in Miami with an email" and plek does the whol
 6. **Score each website**: https, mobile-ready, last-updated year, contact form, click-to-call, hiring and domain age, free.
 7. **Find new businesses**: openings in every Texas city (state sales tax permits, often before the doors open), Los Angeles, San Francisco, Chicago and Seattle, with owners where published.
 8. **Find federal contract winners**: local businesses that won US government contracts, with totals and agencies, from USAspending.gov. Good for selling (they're growing) and sourcing (proven suppliers).
-9. **Name the email host**: Google Workspace, Microsoft 365, GoDaddy or none, from DNS, free.
-10. **Clean rows**: one de-duplicated format, as JSON or CSV.
+9. **Add health inspections**: the latest restaurant inspection in Chicago, the Seattle area and New York City, with result and violations, free.
+10. **Name the email host**: Google Workspace, Microsoft 365, GoDaddy or none, from DNS, free.
+11. **Clean rows**: one de-duplicated format, as JSON or CSV.
 
 Email verification (valid, catch-all, invalid) is coming soon. Until then `verify=true` returns `unknown` and costs nothing.
 

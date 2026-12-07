@@ -51,6 +51,7 @@
         "Website health",
         "Domain age",
         "Hiring signals",
+        "Health inspections",
         "Email host",
         "Federal contracts",
         "NPI Registry",
@@ -267,6 +268,17 @@
       "group": "Triggers",
       "logos": [],
       "icon": "landmark",
+      "status": "live"
+    },
+    {
+      "name": "Health inspections",
+      "what": "Restaurant inspections in Chicago, the Seattle area and New York City: result, grade, violations",
+      "license": "City and county open data",
+      "url": "https://dev.socrata.com",
+      "price": "free with leads",
+      "group": "Triggers",
+      "logos": [],
+      "icon": "clipboard-check",
       "status": "live"
     },
     {
