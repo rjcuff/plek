@@ -137,7 +137,17 @@ html, body { overflow-x: clip; }
 /* A torn receipt edge. */
 .receipt-edge { mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%; padding-bottom: 14px; }
 
-/* Hero diagram: a short colored dash runs along each curve. */
-.hero-flow { stroke-dasharray: 14 520; animation: hero-flow 3.2s linear infinite; }
-@keyframes hero-flow { from { stroke-dashoffset: 534; } to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .hero-flow { animation: none; stroke-dasharray: none; opacity: 0; } }
+
+/* treg-style hero backdrop: a fine halftone of dots with soft warm and cool glows. */
+.hero-bg {
+  background:
+    radial-gradient(40% 45% at 30% 55%, rgb(255 200 170 / 0.35), transparent 70%),
+    radial-gradient(35% 40% at 75% 60%, rgb(190 225 235 / 0.35), transparent 70%),
+    var(--background);
+}
+.hero-bg::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(rgb(16 17 15 / 0.16) 0.8px, transparent 1px);
+  background-size: 7px 7px;
+  mask-image: radial-gradient(70% 60% at 50% 55%, transparent 25%, black 75%);
+}
