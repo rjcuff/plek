@@ -20,8 +20,8 @@ export function Mark({ className = "h-8 w-8" }: { className?: string }) {
 
 export function Logo() {
   return (
-    <Link href="/" aria-label="plek home" className="flex items-center gap-2.5 font-mono text-[20px] font-medium tracking-tight">
-      <Mark />
+    <Link href="/" aria-label="plek home" className="flex items-center gap-2 text-[15px] font-medium tracking-tight">
+      <Mark className="h-[22px] w-[22px]" />
       plek
     </Link>
   );

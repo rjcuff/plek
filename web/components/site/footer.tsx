@@ -1,40 +1,40 @@
 import Link from "next/link";
 import { SUPPORT_EMAIL } from "@/lib/catalog";
-import { Logo } from "./logo";
+import { Mark } from "./logo";
 
 const COLUMNS = [
-  { title: "Product", links: [["Connectors", "/connectors/"], ["Catalog", "/catalog/"], ["Pricing", "/#pricing"], ["Add credit", "/topup/"], ["Compare", "/compare/"], ["Use cases", "/use-cases/"], ["Guides", "/guides/"], ["Leads by city", "/leads/"]] },
-  { title: "Developers", links: [["Quickstart", "/quickstart/"], ["API reference", "/docs"], ["Catalog JSON", "/v1/catalog"], ["MCP setup", "/quickstart/"], ["plek on Glama", "https://glama.ai/mcp/connectors/com.useplek/plek"]] },
-  { title: "For agents", links: [["llms.txt", "/llms.txt"], ["skill.md (OpenClaw)", "/skill.md"], ["install.sh", "/install.sh"]] },
+  { title: "Explore", links: [["Connectors", "/connectors/"], ["Use cases", "/use-cases/"], ["Guides", "/guides/"], ["Leads by city", "/leads/"], ["Catalog", "/catalog/"], ["Pricing", "/#pricing"]] },
+  { title: "Build", links: [["Docs", "/quickstart/"], ["API", "/docs"], ["llms.txt", "/llms.txt"], ["skill.md", "/skill.md"], ["Catalog JSON", "/v1/catalog"], ["GitHub ↗", "https://github.com/rjcuff/plek"]] },
+  { title: "Company", links: [["Add credit", "/topup/"], ["plekbot", "/bot/"], ["Terms", "/terms/"], ["Privacy", "/privacy/"], ["Support", `mailto:${SUPPORT_EMAIL}`]] },
+  { title: "Compare", links: [["plek vs Outscraper", "/compare/"], ["plek vs Apify", "/compare/"], ["plek vs Clay", "/compare/"], ["All comparisons →", "/compare/"]] },
+  { title: "Listed on", links: [["Glama ↗", "https://glama.ai/mcp/connectors/com.useplek/plek"], ["MCP Registry ↗", "https://registry.modelcontextprotocol.io/"]] },
 ];
 
 /** Paths the API serves get a plain <a>, so the static export doesn't try to route them. */
 function FooterLink({ label, href }: { label: string; href: string }) {
-  const served = href.startsWith("/v1") || href.startsWith("/mcp") || href.includes(".") || href === "/docs";
-  return served ? <a className="link" href={href}>{label}</a> : <Link className="link" href={href}>{label}</Link>;
+  const plain = !href.startsWith("/") || href.startsWith("/v1") || href.includes(".") || href === "/docs";
+  const className = "text-white/65 transition-colors hover:text-white";
+  return plain ? <a className={className} href={href}>{label}</a> : <Link className={className} href={href}>{label}</Link>;
 }
 
 export function Footer() {
   return (
-    <footer className="mt-20">
-      {/* Brand on the left, link columns on the right: the same 2/4 split as the page. */}
-      <div className="grid grid-cols-1 md:grid-cols-6">
-        <div className="flex flex-col justify-between gap-8 p-8 md:col-span-2 md:p-10 lg:p-14">
-          <div>
-            <Logo />
-            <p className="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">
-              Local business leads for AI agents. Places, emails, phones and social profiles for any US city.
-            </p>
-          </div>
-          <a className="link font-mono text-xs" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+    <footer className="bg-night text-white">
+      <div className="mx-auto grid max-w-[1280px] gap-12 px-6 py-16 md:px-12 lg:grid-cols-[1fr_auto]">
+        <div>
+          <Link href="/" className="flex items-center gap-2 text-[15px] font-medium">
+            <Mark className="h-[22px] w-[22px] [&_rect]:fill-white [&_path]:stroke-[#0b0c0b]" />
+            plek
+          </Link>
+          <p className="mt-3 font-mono text-xs text-white/60">100% open source</p>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:col-span-4">
+        <div className="grid grid-cols-2 gap-x-14 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
           {COLUMNS.map((column) => (
-            <div key={column.title} className="p-8 last:col-span-2 sm:last:col-span-1 md:p-10">
-              <h4 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{column.title}</h4>
-              <ul className="mt-5 grid gap-2.5 text-sm">
+            <div key={column.title}>
+              <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/55">{column.title}</h4>
+              <ul className="mt-4 grid gap-2.5 text-sm">
                 {column.links.map(([label, href]) => (
-                  <li key={href}>
+                  <li key={label}>
                     <FooterLink label={label} href={href} />
                   </li>
                 ))}
@@ -43,15 +43,10 @@ export function Footer() {
           ))}
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 px-8 py-8 font-mono text-xs text-muted-foreground md:px-10 lg:px-14">
-        <span className="flex flex-wrap gap-x-5 gap-y-1">
-          <span>© {new Date().getFullYear()} plek</span>
-          <Link className="link" href="/terms/">Terms</Link>
-          <Link className="link" href="/privacy/">Privacy</Link>
-          <a className="link" href="https://github.com/rjcuff/plek">GitHub</a>
-        </span>
+      <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-3 px-6 pb-10 font-mono text-xs text-white/45 md:px-12">
+        <span>© {new Date().getFullYear()} plek</span>
         <span>
-          Built by <a className="link" href="https://ryancuff.com">Ryan Cuff</a>
+          Built by <a className="text-white/70 hover:text-white" href="https://ryancuff.com">Ryan Cuff</a>
         </span>
       </div>
     </footer>

@@ -1,22 +1,36 @@
 "use client";
 
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SUPPORT_EMAIL } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
-import { GetKeyButton } from "./get-key";
+import { GetKeyButton, useGetKey } from "./get-key";
+import { GitHubIcon } from "./icons";
 
+const GITHUB = "https://github.com/rjcuff/plek";
 const LINKS = [
   { href: "/connectors/", label: "Connectors" },
   { href: "/use-cases/", label: "Use cases" },
   { href: "/guides/", label: "Guides" },
-  { href: "/quickstart/", label: "Quickstart" },
-  { href: "/compare/", label: "Compare" },
-  { href: "/#pricing", label: "Pricing" },
+  { href: "/quickstart/", label: "Docs" },
 ];
+
+/** The black "Start free" button: opens the set-up dialog. */
+function StartFree() {
+  const openSetup = useGetKey();
+  return (
+    <button
+      type="button"
+      onClick={openSetup}
+      className="flex h-9 items-center gap-2 rounded-lg bg-foreground px-4 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+    >
+      Start free <ArrowRight className="h-3.5 w-3.5" />
+    </button>
+  );
+}
 
 export function Nav() {
   const path = usePathname();
@@ -39,26 +53,33 @@ export function Nav() {
 
   return (
     <>
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
-      <div className="flex h-16 items-center justify-between gap-6 px-5 md:h-[72px] md:px-8">
+    <header className="sticky top-0 z-40 bg-background/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-6 px-5 md:px-12">
         <Logo />
-        <nav aria-label="Main" className="flex items-center gap-1">
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <a href={GITHUB} className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-foreground/65 transition-colors hover:text-foreground">
+            <GitHubIcon className="h-3.5 w-3.5" />
+            Repo
+          </a>
           {LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               aria-current={path === link.href ? "page" : undefined}
               className={cn(
-                "hidden rounded-md px-3 py-1.5 text-[15px] text-muted-foreground transition-colors hover:text-foreground md:block",
+                "rounded-md px-3 py-1.5 text-sm text-foreground/65 transition-colors hover:text-foreground",
                 path === link.href && "text-foreground",
               )}
             >
               {link.label}
             </Link>
           ))}
-          <span className="ml-3">
-            <GetKeyButton>Start free</GetKeyButton>
-          </span>
+        </nav>
+        <div className="flex items-center gap-2">
+          <Link href="/topup/" className="hidden rounded-md px-3 py-1.5 text-sm text-foreground/65 transition-colors hover:text-foreground md:block">
+            Add credit
+          </Link>
+          <StartFree />
           <button
             type="button"
             aria-label="Open menu"
@@ -68,9 +89,8 @@ export function Nav() {
           >
             <Menu className="h-5 w-5" />
           </button>
-        </nav>
+        </div>
       </div>
-
     </header>
 
     {/* Phone menu: a drawer from the right. Outside the header, whose blur would trap a fixed element. */}
@@ -95,7 +115,7 @@ export function Nav() {
           </button>
         </div>
         <ul className="mt-8 grid gap-1">
-          {LINKS.map((link) => (
+          {[...LINKS, { href: "/compare/", label: "Compare" }, { href: "/topup/", label: "Add credit" }].map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}

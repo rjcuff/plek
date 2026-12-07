@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Mono, Inter } from "next/font/google";
+import { Geist, Geist_Mono, Geist_Pixel } from "next/font/google";
 import { Toaster } from "@/components/motion/toast";
 import { Footer } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
@@ -7,8 +7,9 @@ import { GetKeyProvider } from "@/components/site/get-key";
 import { PUBLIC_URL } from "@/lib/catalog";
 import "./globals.css";
 
-const sans = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const mono = DM_Mono({ variable: "--font-dm-mono", subsets: ["latin"], weight: ["400", "500"] });
+const sans = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const pixel = Geist_Pixel({ variable: "--font-geist-pixel", subsets: ["latin"], weight: "400", adjustFontFallback: false });
 
 const DESCRIPTION =
   "Local business leads for AI agents like Claude, ChatGPT and Cursor. Places from Google Maps and open data, with emails, phones and social profiles, in any US city. Pay per result.";
@@ -31,15 +32,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${pixel.variable}`}>
       <body className="min-h-screen">
         <GetKeyProvider>
-          {/* One width for the whole site, nav included. */}
-          <div className="mx-auto w-full max-w-7xl">
-            <Nav />
-            <main>{children}</main>
-            <Footer />
-          </div>
+          <Nav />
+          {/* The canvas: one 1280px column with hairline sides. Home page bands break out of it to full width. */}
+          <main className="mx-auto w-full max-w-[1280px] border-x border-border">{children}</main>
+          <Footer />
         </GetKeyProvider>
         <Toaster />
       </body>

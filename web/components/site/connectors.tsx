@@ -3,7 +3,7 @@ import { connectors, type Source } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 // Sources without a logo we can show get a plain icon. The names match catalog.py.
-const ICONS: Record<string, LucideIcon> = {
+export const ICONS: Record<string, LucideIcon> = {
   map: Map,
   globe: Globe,
   stethoscope: Stethoscope,
@@ -103,7 +103,7 @@ function shortPrice(connector: Source): string {
 }
 
 /** The first logo, or the icon, at list size. */
-function SmallMark({ connector }: { connector: Source }) {
+export function SmallMark({ connector }: { connector: Source }) {
   const Icon = ICONS[connector.icon];
   const logo = connector.logos[0];
   return (
@@ -151,4 +151,15 @@ export function ConnectorCards() {
       ))}
     </div>
   );
+}
+
+/** A connector's price as [amount, unit]: ["$2", "/1k places"], ["free", ""], ["soon", ""]. */
+export function priceParts(connector: Source): [string, string] {
+  if (connector.status === "soon") return ["soon", ""];
+  if (connector.price.startsWith("free")) return ["free", ""];
+  const match = connector.price.match(/^(\+?\$[\d.]+) \/ 1K(,)?(?: (\w+))?/);
+  if (!match) return [connector.price, ""];
+  // "businesses" reads as rows; an email add-on reads as emails.
+  const unit = match[2] ? "emails" : match[3] === "businesses" ? "rows" : (match[3] ?? "");
+  return [match[1], `/1k ${unit}`.trim()];
 }

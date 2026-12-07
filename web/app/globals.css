@@ -5,12 +5,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fbfbf9;
-  --foreground: #141414;
+  --background: #fbfbf8;
+  --foreground: #10110f;
   --card: #ffffff;
-  --muted-foreground: #66645e;
-  --border: rgb(20 20 20 / 0.09);
-  --border-strong: rgb(20 20 20 / 0.18);
+  --muted-foreground: #6b6b66;
+  --border: rgb(16 17 15 / 0.1);
+  --border-strong: rgb(16 17 15 / 0.16);
+  --alt: #f3f3ef; /* every other band */
+  --night: #0b0c0b; /* closing call to action and footer */
 
   --accent: #e8551f; /* the pin */
   --accent-fg: #ffffff;
@@ -30,9 +32,9 @@
   --popover-foreground: var(--foreground);
   --primary: var(--foreground);
   --primary-foreground: var(--background);
-  --secondary: #f1f0ec;
+  --secondary: #f3f3ef;
   --secondary-foreground: var(--foreground);
-  --muted: #f1f0ec;
+  --muted: #f3f3ef;
   --accent-foreground: var(--accent-fg);
   --destructive: var(--danger);
   --input: var(--border-strong);
@@ -40,8 +42,11 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-dm-mono);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --font-pixel: var(--font-geist-pixel);
+  --color-alt: var(--alt);
+  --color-night: var(--night);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
@@ -116,3 +121,18 @@
   transform: translateX(-50%);
   background: radial-gradient(ellipse 45% 50% at 50% 50%, rgb(232 85 31 / 0.28), transparent 70%);
 }
+
+/* Bands: full-width backgrounds on the home page, with the canvas lines and a + where they cross. */
+html, body { overflow-x: clip; }
+.bleed { width: 100vw; margin-left: calc(50% - 50vw); }
+.cross { position: relative; }
+.cross::before, .cross::after {
+  content: "+"; position: absolute; top: -0.62em; font: 300 13px/1 var(--font-geist-mono); color: var(--border-strong);
+  pointer-events: none;
+}
+.cross::before { left: -0.33em; }
+.cross::after { right: -0.33em; }
+/* A dotted paper grid, for panels. */
+.dot-grid { background-image: radial-gradient(rgb(16 17 15 / 0.13) 1px, transparent 1px); background-size: 14px 14px; }
+/* A torn receipt edge. */
+.receipt-edge { mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%; padding-bottom: 14px; }
