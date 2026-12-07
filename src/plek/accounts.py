@@ -17,6 +17,7 @@ from sqlmodel import Session, func, select
 
 from plek import billing
 from plek.config import Settings
+from plek import free_credit
 from plek.limits import SIGNUPS_PER_IP_PER_DAY, RateLimiter, client_ip
 from plek.models import Account, ApiKey, Payment, utcnow
 from plek.service import PlekError
@@ -96,8 +97,13 @@ def stripe_signature_ok(payload: bytes, header: str, secret: str, now: float | N
     return any(hmac.compare_digest(expected, s) for s in signatures)
 
 
-def key_email(settings: Settings, key: str, new_account: bool) -> str:
-    credit = f"Your account starts with ${settings.free_credit_micro / 1_000_000:.2f} of free credit.\n\n" if new_account else ""
+def key_email(settings: Settings, key: str, new_account: bool, got_credit: bool = True) -> str:
+    if new_account and got_credit:
+        credit = f"Your account starts with ${settings.free_credit_micro / 1_000_000:.2f} of free credit.\n\n"
+    elif new_account:
+        credit = "Free credit is one per person, so this account starts at $0.\n\n"
+    else:
+        credit = ""
     return (
         f"Here is your plek API key:\n\n    {key}\n\n"
         f"{credit}"
@@ -182,19 +188,20 @@ def accounts_router(settings: Settings, engine, mailer: Resend, checkout: Stripe
 
         with Session(engine) as db:
             account = db.exec(select(Account).where(Account.email == email)).first()
-            new_account = account is None
+            new_account, free = account is None, False
             if new_account:
                 if not signups_per_ip.hit(client_ip(request)):
                     return error(429, "too_many_signups", hint="Too many new accounts from this network today. Email support if you need more.")
-                account = billing.create_account(db, email, settings.free_credit_micro)
+                free = free_credit.claim(db, email, client_ip(request))
+                account = billing.create_account(db, email, settings.free_credit_micro if free else 0)
             else:
                 if keys_made_last_hour(db, account) >= KEYS_PER_HOUR:
                     return error(429, "too_many_keys", hint="Check your inbox for the keys already sent, or try again in an hour.")
             key = billing.create_api_key(db, account)
 
-        mailer.send(email, "Your plek API key", key_email(settings, key, new_account))
+        mailer.send(email, "Your plek API key", key_email(settings, key, new_account, free))
         if new_account:
-            alert("plek: new sign-up", f"New account: {email}\n")
+            alert("plek: new sign-up", f"New account: {email}\nFree credit: {'yes' if free else 'no'}\n")
         # Same answer for new and existing accounts, so this can't be used to probe emails.
         return {"ok": True, "sent_to": email}
 

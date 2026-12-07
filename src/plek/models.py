@@ -65,3 +65,12 @@ class Payment(SQLModel, table=True):
     stripe_session_id: str = Field(index=True, unique=True)
     amount_micro: int
     created_at: datetime = Field(default_factory=utcnow)
+
+
+class FreeCredit(SQLModel, table=True):
+    """A free sign-up credit that was given: one per real inbox (see plek.free_credit)."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    inbox: str = Field(index=True, unique=True)
+    ip: str = Field(default="", index=True)
+    created_at: datetime = Field(default_factory=utcnow, index=True)

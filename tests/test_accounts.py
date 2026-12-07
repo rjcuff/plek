@@ -245,3 +245,48 @@ def test_no_notes_without_an_alert_address(engine):
     client, mailer, _ = app_client(engine)
     client.post("/v1/signup", json={"email": "ann@agency.com"})
     assert [to for to, _, _ in mailer.sent] == ["ann@agency.com"]
+
+
+# --- free credit: one per person ------------------------------------------------
+
+
+def balance_after_signup(client, mailer, email, ip="198.51.100.1") -> int:
+    assert client.post("/v1/signup", json={"email": email}, headers={"Fly-Client-IP": ip}).status_code == 200
+    return client.get("/v1/balance", headers={"X-Plek-Token": mailer.key()}).json()["balance_micro"]
+
+
+def test_gmail_aliases_get_no_second_free_credit(engine):
+    client, mailer, _ = app_client(engine)
+    assert balance_after_signup(client, mailer, "ann.lee@gmail.com", "198.51.100.1") == 1_000_000
+    for alias, ip in [("annlee+2@gmail.com", "198.51.100.2"), ("A.N.N.L.E.E@googlemail.com", "198.51.100.3")]:
+        assert balance_after_signup(client, mailer, alias, ip) == 0
+    assert "one per person" in mailer.sent[-1][2]
+
+
+def test_one_free_credit_per_network(engine):
+    client, mailer, _ = app_client(engine)
+    assert balance_after_signup(client, mailer, "ann@agency.com", "198.51.100.1") == 1_000_000
+    assert balance_after_signup(client, mailer, "bob@agency.com", "198.51.100.1") == 0
+    assert balance_after_signup(client, mailer, "cy@other.com", "198.51.100.9") == 1_000_000
+
+
+def test_throwaway_inboxes_get_no_free_credit(engine):
+    client, mailer, _ = app_client(engine)
+    assert balance_after_signup(client, mailer, "x@mailinator.com") == 0
+    assert balance_after_signup(client, mailer, "y@eu.yopmail.com", "198.51.100.2") == 0
+
+
+def test_free_credits_stop_at_the_daily_cap(engine, monkeypatch):
+    from plek import free_credit
+    monkeypatch.setattr(free_credit, "FREE_CREDITS_PER_DAY", 2)
+    client, mailer, _ = app_client(engine)
+    assert balance_after_signup(client, mailer, "a@one.com", "198.51.100.1") == 1_000_000
+    assert balance_after_signup(client, mailer, "b@two.com", "198.51.100.2") == 1_000_000
+    assert balance_after_signup(client, mailer, "c@three.com", "198.51.100.3") == 0
+
+
+def test_accounts_from_before_count_as_having_had_their_credit(engine):
+    with Session(engine) as db:
+        billing.create_account(db, "old.user@gmail.com", 1_000_000)
+    client, mailer, _ = app_client(engine)  # the app records old accounts at start
+    assert balance_after_signup(client, mailer, "olduser+new@gmail.com") == 0

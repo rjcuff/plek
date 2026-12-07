@@ -12,7 +12,7 @@ from plek import billing
 from plek.accounts import Resend, StripeCheckout, accounts_router, rotate_keys, start_topup
 from plek.config import Settings, load_settings
 from plek.db import create_tables, make_engine
-from plek import jobs
+from plek import free_credit, jobs
 from plek.mailcheck import MailCheck
 from plek.mcp_server import build_mcp
 from plek.models import Account, Job
@@ -83,6 +83,7 @@ def create_app(
     settings = settings or load_settings()
     engine = engine or make_engine(settings.database_url)
     create_tables(engine)
+    free_credit.backfill(engine)
     plek = Plek(
         settings=settings,
         places_source=places_source or DataForSEO(settings.dataforseo_login, settings.dataforseo_password),
