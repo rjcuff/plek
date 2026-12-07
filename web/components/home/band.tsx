@@ -3,12 +3,12 @@ import { cn } from "@/lib/utils";
 
 /**
  * One full-width band of the home page. The background runs edge to edge; the content sits in the
- * 1280px canvas with its hairline sides, and a small + marks where the band's top edge meets them.
+ * 1280px canvas.
  */
 export function Band({ id, tone = "light", children, className }: { id?: string; tone?: "light" | "alt"; children: ReactNode; className?: string }) {
   return (
     <section id={id} className={cn("bleed scroll-mt-16 border-t border-border", tone === "alt" && "bg-alt")}>
-      <div className={cn("cross mx-auto max-w-[1280px] border-x border-border px-6 py-24 md:px-12 md:py-32", className)}>{children}</div>
+      <div className={cn("mx-auto max-w-[1280px] px-6 py-24 md:px-12 md:py-32", className)}>{children}</div>
     </section>
   );
 }

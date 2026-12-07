@@ -36,8 +36,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-screen">
         <GetKeyProvider>
           <Nav />
-          {/* The canvas: one 1280px column with hairline sides. Home page bands break out of it to full width. */}
-          <main className="mx-auto w-full max-w-[1280px] border-x border-border">{children}</main>
+          {/* The canvas: one 1280px column. Home page bands break out of it to full width. */}
+          <main className="mx-auto w-full max-w-[1280px]">{children}</main>
           <Footer />
         </GetKeyProvider>
         <Toaster />

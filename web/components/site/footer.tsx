@@ -1,10 +1,11 @@
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { SUPPORT_EMAIL } from "@/lib/catalog";
 import { Mark } from "./logo";
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
   { title: "Explore", links: [["Connectors", "/connectors/"], ["Use cases", "/use-cases/"], ["Guides", "/guides/"], ["Leads by city", "/leads/"]] },
-  { title: "Build", links: [["Docs", "/quickstart/"], ["API", "/docs"], ["llms.txt", "/llms.txt"], ["GitHub ↗", "https://github.com/rjcuff/plek"]] },
+  { title: "Build", links: [["Docs", "/quickstart/"], ["API", "/docs"], ["llms.txt", "/llms.txt"], ["GitHub", "https://github.com/rjcuff/plek"]] },
   { title: "Company", links: [["Pricing", "/#pricing"], ["Add credit", "/topup/"], ["Terms", "/terms/"], ["Privacy", "/privacy/"]] },
   { title: "Compare", links: [["plek vs Outscraper", "/compare/"], ["plek vs Apify", "/compare/"], ["plek vs Clay", "/compare/"]] },
 ];
@@ -12,8 +13,17 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
 /** Paths the API serves, outside links and mail get a plain <a>; site pages get <Link>. */
 function FooterLink({ label, href }: { label: string; href: string }) {
   const plain = !href.startsWith("/") || href.startsWith("/#") || href.includes(".") || href === "/docs";
-  const className = "text-white/65 transition-colors hover:text-white";
-  return plain ? <a className={className} href={href}>{label}</a> : <Link className={className} href={href}>{label}</Link>;
+  const className = "inline-flex items-center gap-1 text-white/65 transition-colors hover:text-white";
+  // Links that leave the site get a small Lucide arrow.
+  const external = href.startsWith("http");
+  return plain ? (
+    <a className={className} href={href}>
+      {label}
+      {external ? <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} /> : null}
+    </a>
+  ) : (
+    <Link className={className} href={href}>{label}</Link>
+  );
 }
 
 /** treg's footer: brand on the left, link columns on the right, a huge faded wordmark underneath. */
