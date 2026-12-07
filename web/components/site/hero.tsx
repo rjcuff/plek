@@ -193,23 +193,24 @@ export function Hero() {
 
           <div className="order-2 lg:order-1">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/50">Agent</p>
-            <div key={job.agent} className="swap-in mt-4 flex items-center gap-4 rounded-2xl border border-border bg-card/90 px-5 py-5 shadow-[0_10px_30px_-18px_rgb(16_17_15/0.25)]">
+            {/* The boxes stay put when the job changes; only what's inside them fades in (keyed). */}
+            <div className="mt-4 flex items-center gap-4 rounded-2xl border border-border bg-card/90 px-5 py-5 shadow-[0_10px_30px_-18px_rgb(16_17_15/0.25)]">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-border bg-background">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/logos/${job.logo}.svg`} alt="" className="h-7 w-7" />
+                <img key={job.logo} src={`/logos/${job.logo}.svg`} alt="" className="swap-in h-7 w-7" />
               </span>
-              <span>
+              <span key={job.agent} className="swap-in">
                 <span className="block text-[17px] font-medium">{job.agent}</span>
                 <span className="mt-0.5 block font-mono text-[12px] text-foreground/70">{job.tag}</span>
               </span>
             </div>
             <ul className="mt-6 grid gap-4">
               {job.steps.map((step, i) => (
-                <li key={step} className={cn("flex items-center gap-3 font-mono text-[13.5px] transition-colors duration-300", i < done ? "text-foreground/80" : "text-foreground/30")}>
+                <li key={i} className={cn("flex items-center gap-3 font-mono text-[13.5px] transition-colors duration-300", i < done ? "text-foreground/80" : "text-foreground/30")}>
                   <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded border bg-card", i < done ? "border-accent/40" : "border-border")}>
                     <span className={cn("h-1.5 w-1.5 rounded-full transition-colors", i < done ? "bg-accent" : "bg-border-strong")} />
                   </span>
-                  <span className="flex-1">{step}</span>
+                  <span key={step} className="swap-in flex-1">{step}</span>
                   {i < done ? <Check className="h-3.5 w-3.5 text-success" /> : null}
                 </li>
               ))}
@@ -218,17 +219,22 @@ export function Hero() {
 
           <div className="order-1 flex flex-col items-center gap-8 lg:order-2">
             <DotSphere className="w-full max-w-[300px]" />
-            <code key={job.command} className="swap-in max-w-full overflow-x-auto whitespace-nowrap rounded-xl border border-border bg-card/90 px-4 py-2.5 font-mono text-[12.5px]">
+            <code className="w-[470px] max-w-full overflow-x-auto whitespace-nowrap rounded-xl border border-border bg-card/90 px-4 py-2.5 text-center font-mono text-[12.5px]">
               <span className="text-accent">$ </span>
-              {job.command} <span className="text-success">✓ 200</span>
+              <span key={job.command} className="swap-in inline-block">
+                {job.command} <span className="text-success">✓ 200</span>
+              </span>
             </code>
           </div>
 
           <div className="order-3">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">The {job.belt} toolbelt</p>
-            <ul key={job.belt} className="swap-in mt-4 grid grid-cols-2 gap-2.5">
-              {job.tools.map(({ name, logo, icon: Icon }) => (
-                <li key={name} className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card/90 px-3 py-4 text-center text-[15px] shadow-[0_8px_24px_-18px_rgb(16_17_15/0.3)]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
+              <span key={job.belt} className="swap-in inline-block">The {job.belt} toolbelt</span>
+            </p>
+            <ul className="mt-4 grid grid-cols-2 gap-2.5">
+              {job.tools.map(({ name, logo, icon: Icon }, i) => (
+                <li key={i} className="rounded-2xl border border-border bg-card/90 px-3 py-4 text-center text-[15px] shadow-[0_8px_24px_-18px_rgb(16_17_15/0.3)]">
+                  <span key={name} className="swap-in flex flex-col items-center gap-2">
                   {logo ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={`/logos/${logo}.svg`} alt="" className="h-7 w-7" />
@@ -236,6 +242,7 @@ export function Hero() {
                     <Icon className="h-7 w-7" strokeWidth={1.6} />
                   ) : null}
                   {name}
+                  </span>
                 </li>
               ))}
             </ul>
