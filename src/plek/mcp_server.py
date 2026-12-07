@@ -107,9 +107,10 @@ def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background, make_topup=
 
     @mcp.tool()
     def new_businesses(near: str, ctx: Context, query: str = "", days: int = 30, limit: int = 50) -> dict:
-        """Businesses that opened in the last `days` days in Los Angeles, San Francisco or Chicago,
-        newest first, from city open data: name, owner (when published), address, category and start
-        date. query narrows it, e.g. "restaurant" or "roofer". $0.0005 each. New businesses need
+        """Businesses that opened in the last `days` days, newest first, from public open data. near is
+        any Texas city ("Plano, TX"; from state sales tax permits, often before the doors open, with
+        an `opens` date), Los Angeles, San Francisco, Chicago or Seattle (with a phone). Rows: name,
+        owner (when published), address, category and start date. query narrows it, e.g. "restaurant" or "roofer". $0.0005 each. New businesses need
         websites, insurance and marketing: follow up with get_leads for phones and emails."""
         return run(ctx, lambda db, account: plek.new_businesses(db, account, query, near, days, limit))
 

@@ -48,7 +48,7 @@ def connectors(s: Settings) -> list[Source]:
         Source("Website health", "HTTPS, mobile-ready, last-updated year, contact form, click-to-call", "Public web pages", "", "free with leads", "Signals", icon="gauge"),
         Source("Domain age", "When the website's domain was registered, from RDAP registry records", "Public registry data", "https://about.rdap.org", "free with leads", "Signals", icon="calendar-clock"),
         Source("Mail-server check", "Drops emails whose domain can't receive mail, before you're charged", "Public DNS", "", "free", "Signals", icon="mail-check"),
-        Source("New businesses", "Businesses that just opened in Los Angeles, San Francisco and Chicago, with owner names where published", "City open data", "https://dev.socrata.com", per_1k(s.price_per_open_place_micro) + " businesses", "Triggers", icon="store"),
+        Source("New businesses", "Businesses that just opened in any Texas city, Los Angeles, San Francisco, Chicago and Seattle, with owner names where published", "City open data", "https://dev.socrata.com", per_1k(s.price_per_open_place_micro) + " businesses", "Triggers", icon="store"),
         Source("Foursquare", "More places and categories", "Apache 2.0 open data", "https://opensource.foursquare.com/os-places/", "", "Places", ["foursquare"], status="soon"),
         Source("Email verification", "Valid, catch-all or invalid for the best email of each lead", "Commercial API", "https://www.millionverifier.com", "+" + per_1k(s.price_per_verify_micro) + " emails", "Contacts", icon="shield-check", status="soon"),
     ]
@@ -91,7 +91,7 @@ def endpoints(s: Settings) -> list[Endpoint]:
         Endpoint(
             "new_businesses", "Businesses that just opened", "GET", "/v1/new-businesses", "near, q, days, limit",
             per_1k(s.price_per_open_place_micro) + " businesses", s.price_per_open_place_micro, "business",
-            "name, owner where published, address, category, start date; Los Angeles, San Francisco, Chicago",
+            "name, owner where published, address, category, start date, opening date in Texas; any Texas city, Los Angeles, San Francisco, Chicago, Seattle",
             'plek new "restaurant" --in "San Francisco" --days 30', "new_businesses", ["New businesses"],
         ),
         Endpoint(

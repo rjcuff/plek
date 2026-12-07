@@ -212,7 +212,7 @@ def create_app(
 
     @app.get("/v1/new-businesses")
     def new_businesses(
-        near: str = Query(min_length=1, max_length=200, description="City: Los Angeles, San Francisco or Chicago"),
+        near: str = Query(min_length=1, max_length=200, description="City: any Texas city (\"Plano, TX\"), Los Angeles, San Francisco, Chicago or Seattle"),
         q: str = Query(default="", max_length=200, description="Optional kind of business, e.g. 'restaurant' or 'roofer'"),
         days: int = Query(default=30, ge=1, le=365, description="How far back to look"),
         limit: int = Query(default=100, ge=1, le=MAX_LIMIT),

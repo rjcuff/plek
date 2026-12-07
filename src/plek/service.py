@@ -123,12 +123,12 @@ class Plek:
 
     def new_businesses(self, db: Session, account: Account, q: str, near: str, days: int, limit: int) -> dict:
         """Businesses in a covered city that started in the last `days` days. Charged like open-data places."""
-        from plek.sources.new_businesses import CITIES, find_city
+        from plek.sources.new_businesses import COVERED, find_city
 
         if self.new_business_source is None:
             raise PlekError(503, "source_unavailable", hint="New-business data isn't set up on this server.")
         if find_city(near) is None:
-            raise PlekError(422, "city_not_covered", hint="New businesses are available for: " + ", ".join(c.name for c in CITIES.values()))
+            raise PlekError(422, "city_not_covered", hint=f"New businesses are available for {COVERED}.")
         if len(q) > 200 or not 1 <= days <= 365 or not 1 <= limit <= MAX_LIMIT:
             raise PlekError(422, "invalid_input", hint=f"q up to 200 characters, days 1-365, limit 1-{MAX_LIMIT}")
         self.guard(db, account, limit)

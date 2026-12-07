@@ -36,7 +36,7 @@ Ask your agent for "every med spa in Miami with an email" and plek does the whol
 4. **Add owner names for healthcare**: the NPI Registry's authorized official (often the owner or practice manager), free.
 5. **Add state licenses for Texas trades**: HVAC, electrical, salon and appliance licenses with the holder and expiry, from Texas open data, free.
 6. **Score each website**: https, mobile-ready, last-updated year, contact form, click-to-call and domain age, free.
-7. **Find new businesses**: Los Angeles, San Francisco and Chicago openings from city open data, with owners where published.
+7. **Find new businesses**: openings in every Texas city (state sales tax permits, often before the doors open), Los Angeles, San Francisco, Chicago and Seattle, with owners where published.
 8. **Clean rows**: one de-duplicated format, as JSON or CSV.
 
 Email verification (valid, catch-all, invalid) is coming soon. Until then `verify=true` returns `unknown` and costs nothing.
@@ -107,7 +107,7 @@ curl -fsSL https://useplek.com/skill.md -o ~/.openclaw/skills/plek/SKILL.md
 | Place from open map data | $0.50 |
 | Place from live Google Maps | $2.00 |
 | Lead with an email found | + $3.00 |
-| New business (LA, SF, Chicago) | $0.50 |
+| New business (Texas, LA, SF, Chicago, Seattle) | $0.50 |
 | Verified email (coming soon) | + $1.00, $0 until live |
 | Failed provider call | $0 |
 
@@ -186,7 +186,7 @@ tests/                pytest, with recorded provider responses
 ## Data and fair use
 
 plek returns public business information from Google Maps (through DataForSEO), Overture Maps
-(CDLA Permissive 2.0), the NPI Registry, Texas TDLR and city open data (Los Angeles, San Francisco,
+(CDLA Permissive 2.0), the NPI Registry, Texas TDLR, the Texas Comptroller and city open data (Seattle, Los Angeles, San Francisco,
 Chicago), RDAP registry records and each business's own website. Use it business to business only and follow
 anti-spam law (CAN-SPAM, GDPR). Questions: [ryan.cuff@icloud.com](mailto:ryan.cuff@icloud.com).
 

@@ -41,8 +41,10 @@ metadata:
    prints dots. The worst-case cost is reserved first and the unused part refunded.
    Over MCP: `start_leads_job`, then `get_job` every 10-20 seconds.
 3. New businesses: `plek new "restaurant" --in "San Francisco" --days 30`
-   Businesses that just opened in Los Angeles, San Francisco or Chicago, newest first, from city
-   open data: name, owner (when the city publishes it), address, category and start date.
+   Businesses that just opened, newest first, from public open data: any Texas city ("Plano, TX",
+   from state sales tax permits, often before the doors open, with an `opens` date), Los Angeles,
+   San Francisco, Chicago and Seattle (with a phone). Rows: name, owner (when published), address,
+   category and start date.
    $0.0005 each. New businesses need everything, so they're the best leads to pitch; follow up
    with `plek leads` for phones and emails. Over MCP: `new_businesses`.
 4. Verified leads (coming soon): `--verify` will check the best email of each lead for +$0.001.

@@ -24,7 +24,9 @@ def test_finds_covered_cities():
     assert find_city("San Francisco, CA").name == "San Francisco"
     assert find_city("LA").name == "Los Angeles"
     assert find_city("Chicago, IL").name == "Chicago"
-    assert find_city("Dallas, TX") is None
+    assert find_city("Seattle, WA").name == "Seattle"
+    assert find_city("Fort Worth, TX").place == "FORT WORTH"
+    assert find_city("Boise, ID") is None
 
 
 def test_filter_uses_industry_codes_or_a_safe_word_search():
@@ -43,6 +45,7 @@ def test_rows_come_back_in_one_shape_with_the_owner():
         "name": "Carrillos Construction", "legal_name": "Carlos Carrillo", "owner": "Carlos Carrillo",
         "address": "12 Calypso Shrs", "city": "Novato", "region": "CA", "postal_code": "94949",
         "category": None, "naics": "236115", "started": "2026-12-05", "source": "san_francisco_registered_businesses",
+        "phone": None, "opens": None,
     }]
     assert requests[0].url.params["$order"] == "location_start_date DESC"
 
@@ -51,7 +54,7 @@ def test_failures_raise_source_error():
     with pytest.raises(SourceError):
         city_data([], fail=True).search("", "Chicago", 30, 10)
     with pytest.raises(SourceError):
-        city_data([]).search("", "Dallas", 30, 10)
+        city_data([]).search("", "Boise, ID", 30, 10)
 
 
 def test_endpoint_charges_open_price_per_business(engine):
@@ -73,5 +76,39 @@ def test_endpoint_charges_open_price_per_business(engine):
     assert response.headers["X-Plek-Cost-Micro"] == "1000"
     assert client.get("/v1/balance", headers=headers).json()["balance_micro"] == 999_000
 
-    response = client.get("/v1/new-businesses", params={"near": "Dallas, TX"}, headers=headers)
+    response = client.get("/v1/new-businesses", params={"near": "Boise, ID"}, headers=headers)
     assert response.status_code == 422 and response.json()["error"] == "city_not_covered"
+
+
+TEXAS_ROW = {"taxpayer_name": "MARIA LOPEZ", "taxpayer_organization_type": "IS", "outlet_name": "LOPEZ TACOS",
+             "outlet_address": "12 ELM ST", "outlet_city": "DALLAS", "outlet_zip_code": "75201", "outlet_naics_code": "722513",
+             "outlet_permit_issue_date": "2026-12-04T00:00:00.000", "outlet_first_sales_date": "2027-01-04T00:00:00.000"}
+
+
+def test_any_texas_city_comes_from_state_permits_with_the_owner_and_opening_date():
+    requests = []
+    rows = city_data([TEXAS_ROW, {**TEXAS_ROW, "taxpayer_organization_type": "CL", "taxpayer_name": "5429 LBJ LLC"}], requests).search(
+        "restaurant", "Dallas, TX", 30, 10)
+    assert rows[0]["name"] == "LOPEZ TACOS" and rows[0]["owner"] == "MARIA LOPEZ"
+    assert rows[0]["started"] == "2026-12-04" and rows[0]["opens"] == "2027-01-04" and rows[0]["region"] == "TX"
+    assert rows[1]["owner"] is None  # a company, not a person
+    where = requests[0].url.params["$where"]
+    assert "upper(outlet_city) = 'DALLAS'" in where
+    assert "outlet_first_sales_date >= '2026-05-10'" in where  # 30 days back, then 180 more and "(outlet_naics_code >= 722500 AND outlet_naics_code < 722600)" in where
+
+
+def test_texas_city_names_cannot_inject_into_the_filter():
+    city = find_city("Dallas'; drop table x, TX")
+    clause = where_clause(city, "", date(2026, 11, 6), date(2026, 12, 6))
+    assert "'DALLAS DROP TABLE X'" in clause and ";" not in clause
+
+
+def test_seattle_uses_compact_dates_and_has_a_phone():
+    requests = []
+    raw = {"trade_name": "FACE LINES", "business_legal_name": "FACE LINES LLC", "business_phone": "2533746008",
+           "street_address": "11007 5TH AVE NE", "city": "SEATTLE", "state": "WA", "zip": "98125",
+           "naics_code": "812199", "naics_description": "Other Personal Care Services", "license_start_date": "20261205"}
+    rows = city_data([raw], requests).search("", "Seattle", 30, 10)
+    assert rows[0]["phone"] == "2533746008" and rows[0]["started"] == "2026-12-05" and rows[0]["city"] == "Seattle"
+    where = requests[0].url.params["$where"]
+    assert "license_start_date >= '20261106'" in where and "upper(city) = 'SEATTLE'" in where

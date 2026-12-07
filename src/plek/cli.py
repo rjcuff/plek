@@ -313,7 +313,7 @@ def build_parser() -> argparse.ArgumentParser:
     rotate = commands.add_parser("rotate", help="key leaked? revoke all your keys and email a new one")
     rotate.set_defaults(run=cmd_rotate)
 
-    new = commands.add_parser("new", help="businesses that just opened (Los Angeles, San Francisco, Chicago)")
+    new = commands.add_parser("new", help="businesses that just opened (any Texas city, LA, SF, Chicago, Seattle)")
     new.add_argument("query", nargs="?", default="", help="optional kind of business, e.g. 'restaurant'")
     new.add_argument("--in", dest="near", required=True, help="city: 'Los Angeles', 'San Francisco' or 'Chicago'")
     new.add_argument("--days", type=int, default=30, help="how far back to look (default 30)")
