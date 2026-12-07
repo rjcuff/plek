@@ -56,27 +56,25 @@ export function HeroButtons({ dark = false }: { dark?: boolean }) {
 export function Hero() {
   const role = useRole();
   return (
-    <section className="relative isolate overflow-hidden px-6 pb-16 pt-12 md:px-12 lg:min-h-[720px] lg:pb-24">
+    <section className="relative isolate overflow-hidden px-6 pb-16 pt-12 md:px-12 lg:min-h-[719px] lg:pb-24">
       {/* A faint dot grid on the right half, fading out toward the text. */}
       <div aria-hidden className="dot-grid absolute inset-y-0 right-0 -z-10 hidden w-3/5 opacity-60 [mask-image:linear-gradient(to_right,transparent,black_40%)] lg:block" />
-      <h1 className="relative z-10 text-[clamp(44px,6.4vw,92px)] font-normal leading-[0.98] tracking-[-0.045em]">
+      {/* treg's hero: three big lines, the middle idea in the pixel face, then two buttons. */}
+      <h1 className="relative z-10 text-[clamp(38px,6.4vw,92px)] font-normal leading-[0.98] tracking-[-0.045em]">
         Turn your agent
         <br />
         into a
-        {/* min-h keeps the buttons still while the role changes length. */}
-        <span className="block min-h-[2em] sm:min-h-[1em]">
-          <span key={role} className="swap-in inline-block text-accent">
+        {/* One line always, so the buttons never move when the role changes. */}
+        <span className="block min-h-[1em] whitespace-nowrap">
+          <span key={role} className="swap-in inline-block font-pixel text-[0.84em] tracking-[-0.03em] text-accent sm:text-[1em]">
             {role}
           </span>
         </span>
       </h1>
-      <p className="relative z-10 mt-6 max-w-md text-[17px] leading-7 text-muted-foreground">
-        Local business leads with emails, owners and signals, one ask from Claude, ChatGPT, Cursor or any agent.
-      </p>
-      <div className="relative z-10 mt-8">
+      <div className="relative z-10 mt-12">
         <HeroButtons />
       </div>
-      <div className="mx-auto mt-12 w-full max-w-[320px] lg:absolute lg:bottom-16 lg:right-16 lg:mt-0 lg:max-w-[400px]">
+      <div className="mx-auto mt-12 w-full max-w-[320px] lg:absolute lg:bottom-6 lg:right-16 lg:mt-0 lg:max-w-[360px]">
         <DotSphere className="w-full" />
       </div>
     </section>

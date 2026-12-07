@@ -56,6 +56,7 @@ export function Nav() {
     <header className="sticky top-0 z-40 bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-6 px-5 md:px-12">
         <Logo />
+        <div className="flex items-center gap-1">
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           <a href={GITHUB} className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-foreground/65 transition-colors hover:text-foreground">
             <GitHubIcon className="h-3.5 w-3.5" />
@@ -75,7 +76,7 @@ export function Nav() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="ml-2 flex items-center gap-2">
           <Link href="/topup/" className="hidden rounded-md px-3 py-1.5 text-sm text-foreground/65 transition-colors hover:text-foreground md:block">
             Add credit
           </Link>
@@ -89,6 +90,7 @@ export function Nav() {
           >
             <Menu className="h-5 w-5" />
           </button>
+        </div>
         </div>
       </div>
     </header>
