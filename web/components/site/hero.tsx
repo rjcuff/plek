@@ -130,11 +130,12 @@ export function Hero() {
         >
           18M+ US places · pay per result ↗
         </a>
-        <h1 className="mx-auto mt-5 max-w-4xl font-mono text-[clamp(28px,4.4vw,58px)] font-normal leading-[1.08] tracking-[-0.04em] md:mt-6">
-          Turn your AI agent into a
-          {/* A new key remounts the line, which replays the CSS fade. min-h keeps the page from jumping. */}
-          <span key={job.role} className="swap-in block min-h-[2.16em] text-balance sm:min-h-[1.08em]">
-            {job.role}<span className="text-accent">.</span>
+        {/* Always two lines: the size follows the screen width so neither line wraps, even on a phone. */}
+        <h1 className="mx-auto mt-5 font-mono text-[clamp(18px,5.9vw,58px)] font-normal leading-[1.08] tracking-[-0.04em] md:mt-6">
+          <span className="block whitespace-nowrap">Turn your AI agent into a</span>
+          {/* A new key remounts the line, which replays the CSS fade. */}
+          <span key={job.role} className="swap-in block whitespace-nowrap">
+            {job.role}
           </span>
         </h1>
         <p className="mx-auto mt-3 max-w-3xl font-mono text-[clamp(15px,1.5vw,19px)] leading-relaxed text-muted-foreground text-balance md:mt-4">

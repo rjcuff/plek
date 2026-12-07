@@ -18,7 +18,7 @@ export default function ConnectorsPage() {
         title="Connectors."
         intro={`${live} sources behind one key. plek picks the right ones for each ask, adds every free one at no charge, and returns one clean row per business.`}
       />
-      <div className="mt-14 border-y border-border">
+      <div className="mt-10">
         <ConnectorGrid detailed />
       </div>
       <div className="mt-16 px-5">

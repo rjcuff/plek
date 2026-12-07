@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 // Building blocks for the home page, following the landing page layout rules:
-// the canvas (in app/layout.tsx) sets the width, sections fill it, hairlines divide them.
+// the layout sets the width, sections fill it, space (not lines) separates them.
 
 /** The same small pill above every section heading. */
 export function Pill({ children }: { children: ReactNode }) {
@@ -14,14 +14,14 @@ export function Pill({ children }: { children: ReactNode }) {
   );
 }
 
-/** Centered header over a full-width body, with a rule under it. */
+/** Centered header over a full-width body. */
 export function SectionHeader({ pill, title, intro }: { pill: string; title: ReactNode; intro?: ReactNode }) {
   return (
-    <div className="w-full border-b border-border px-6 py-16 md:p-24" data-reveal-group>
+    <div className="w-full px-6 pb-10 pt-20 md:px-24 md:pb-14 md:pt-28">
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
-        <span data-reveal><Pill>{pill}</Pill></span>
-        <h2 data-reveal className="text-3xl font-medium tracking-tighter text-balance md:text-4xl lg:text-6xl">{title}</h2>
-        {intro ? <p data-reveal className="max-w-lg text-base leading-7 text-muted-foreground text-balance">{intro}</p> : null}
+        <span><Pill>{pill}</Pill></span>
+        <h2 className="text-3xl font-medium tracking-tighter text-balance md:text-4xl lg:text-6xl">{title}</h2>
+        {intro ? <p className="max-w-lg text-base leading-7 text-muted-foreground text-balance">{intro}</p> : null}
       </div>
     </div>
   );
@@ -29,16 +29,15 @@ export function SectionHeader({ pill, title, intro }: { pill: string; title: Rea
 
 /**
  * A 2/4 split on a six column grid: the claim on the left stays put while the
- * evidence on the right goes past. The divider sits on the second cell, so on a
- * phone it turns into a top border.
+ * evidence on the right goes past. On a phone they stack.
  */
 export function Split({ claim, children }: { claim: ReactNode; children: ReactNode }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-6">
-      <div className="p-8 md:sticky md:top-20 md:col-span-2 md:self-start md:p-10 lg:p-14" data-reveal-group>
+      <div className="p-8 md:sticky md:top-20 md:col-span-2 md:self-start md:p-10 lg:p-14">
         {claim}
       </div>
-      <div className="min-w-0 border-t border-border md:col-span-4 md:border-l md:border-t-0">{children}</div>
+      <div className="min-w-0 md:col-span-4">{children}</div>
     </div>
   );
 }
@@ -47,14 +46,14 @@ export function Split({ claim, children }: { claim: ReactNode; children: ReactNo
 export function Claim({ title, body, bullets, children }: { title: ReactNode; body: ReactNode; bullets: string[]; children?: ReactNode }) {
   return (
     <>
-      <h3 data-reveal className="text-3xl font-medium tracking-tighter text-balance lg:text-4xl">{title}</h3>
-      <p data-reveal className="mt-4 text-base leading-7 text-muted-foreground [&_b]:font-medium [&_b]:text-foreground">{body}</p>
-      <ul data-reveal className="mt-6 grid gap-1.5 font-mono text-xs text-muted-foreground">
+      <h3 className="text-3xl font-medium tracking-tighter text-balance lg:text-4xl">{title}</h3>
+      <p className="mt-4 text-base leading-7 text-muted-foreground [&_b]:font-medium [&_b]:text-foreground">{body}</p>
+      <ul className="mt-6 grid gap-1.5 font-mono text-xs text-muted-foreground">
         {bullets.map((bullet) => (
           <li key={bullet}>› {bullet}</li>
         ))}
       </ul>
-      {children ? <div data-reveal className="mt-8">{children}</div> : null}
+      {children ? <div className="mt-8">{children}</div> : null}
     </>
   );
 }

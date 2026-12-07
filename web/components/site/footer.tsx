@@ -16,7 +16,7 @@ function FooterLink({ label, href }: { label: string; href: string }) {
 
 export function Footer() {
   return (
-    <footer className="border-t border-border">
+    <footer className="mt-20">
       {/* Brand on the left, link columns on the right: the same 2/4 split as the page. */}
       <div className="grid grid-cols-1 md:grid-cols-6">
         <div className="flex flex-col justify-between gap-8 p-8 md:col-span-2 md:p-10 lg:p-14">
@@ -28,9 +28,9 @@ export function Footer() {
           </div>
           <a className="link font-mono text-xs" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
         </div>
-        <div className="grid grid-cols-2 gap-px border-t border-border bg-border sm:grid-cols-3 md:col-span-4 md:border-l md:border-t-0">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:col-span-4">
           {COLUMNS.map((column) => (
-            <div key={column.title} className="bg-background p-8 last:col-span-2 sm:last:col-span-1 md:p-10">
+            <div key={column.title} className="p-8 last:col-span-2 sm:last:col-span-1 md:p-10">
               <h4 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{column.title}</h4>
               <ul className="mt-5 grid gap-2.5 text-sm">
                 {column.links.map(([label, href]) => (
@@ -43,7 +43,7 @@ export function Footer() {
           ))}
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-8 py-5 font-mono text-xs text-muted-foreground md:px-10 lg:px-14">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-8 py-8 font-mono text-xs text-muted-foreground md:px-10 lg:px-14">
         <span className="flex flex-wrap gap-x-5 gap-y-1">
           <span>© {new Date().getFullYear()} plek</span>
           <Link className="link" href="/terms/">Terms</Link>

@@ -5,7 +5,6 @@ import { Claim, SectionHeader, Split, Window } from "@/components/site/blocks";
 import { GetKeyButton } from "@/components/site/get-key";
 import { Hero, SetupBox } from "@/components/site/hero";
 import { PriceCalculator } from "@/components/site/price-calculator";
-import { Reveals } from "@/components/site/reveals";
 import { PRICE, PUBLIC_URL, per1k } from "@/lib/catalog";
 
 const GITHUB = "https://github.com/rjcuff/plek";
@@ -58,19 +57,18 @@ const JSON_LD = {
 
 export default function Home() {
   return (
-    <div className="flex flex-col divide-y divide-border">
+    <div className="flex flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
-      <Reveals />
       <Hero />
 
-      {/* Full-bleed logo row, the label beside it rather than above. */}
-      <section className="corners grid grid-cols-1 divide-y divide-border lg:grid-cols-6 lg:divide-y-0">
-        <p className="inline-flex min-h-20 items-center justify-center px-8 text-center text-sm text-muted-foreground lg:col-span-2">
+      {/* Logo row: a label, then the agents and sources in one plain row. */}
+      <section className="px-6 pt-8 md:px-14">
+        <p className="text-center text-sm text-muted-foreground">
           Works in any agent. Pulls from open data, Google Maps and the business&apos;s own website.
         </p>
-        <ul className="grid grid-cols-4 gap-px bg-border lg:col-span-4 lg:border-l lg:border-border">
+        <ul className="mx-auto mt-8 grid max-w-5xl grid-cols-4 gap-y-8 md:grid-cols-8">
           {LOGOS.map(({ name, logo, icon: Icon }) => (
-            <li key={name} className="flex h-24 flex-col items-center justify-center gap-2 bg-background px-1 text-center md:h-32 md:gap-2.5">
+            <li key={name} className="flex flex-col items-center justify-center gap-2 px-1 text-center md:gap-2.5">
               {logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={`/logos/${logo}.svg`} alt="" width={24} height={24} className="h-6 w-6" />
@@ -83,7 +81,7 @@ export default function Home() {
         </ul>
       </section>
 
-      <section id="data" className="corners scroll-mt-16">
+      <section id="data" className="scroll-mt-16">
         <SectionHeader
           pill="Connectors"
           title="Every source, one call."
@@ -108,10 +106,10 @@ export default function Home() {
             </Claim>
           }
         >
-          <div className="p-8 md:p-10 lg:p-14" data-reveal-group>
-            <h4 data-reveal className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">One row</h4>
+          <div className="p-8 md:p-10 lg:p-14">
+            <h4 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">One row</h4>
             <Window title="leads.json · sample, email masked" className="mt-6">
-              <dl data-reveal className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 overflow-x-auto px-5 py-5 font-mono text-[13px]">
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 overflow-x-auto px-5 py-5 font-mono text-[13px]">
                 {ROW.map(([key, value]) => (
                   <div key={key} className="contents">
                     <dt className="text-muted-foreground">{key}</dt>
@@ -124,16 +122,16 @@ export default function Home() {
         </Split>
       </section>
 
-      <section id="pricing" className="corners scroll-mt-16">
+      <section id="pricing" className="scroll-mt-16">
         <SectionHeader
           pill="Pricing"
           title="No subscription. Pay per result."
           intro="Fractions of a cent per result, charged to a balance. No seats, no monthly plan, and failed calls cost nothing."
         />
         <div className="grid grid-cols-1 md:grid-cols-6">
-          <div className="p-8 md:col-span-3 md:p-10 lg:p-14" data-reveal-group>
-            <h3 data-reveal className="text-3xl font-medium tracking-tighter lg:text-4xl">What it costs.</h3>
-            <dl data-reveal className="mt-8 divide-y divide-border border-y border-border">
+          <div className="p-8 md:col-span-3 md:p-10 lg:p-14">
+            <h3 className="text-3xl font-medium tracking-tighter lg:text-4xl">What it costs.</h3>
+            <dl className="mt-8">
               {PRICES.map(([what, price]) => (
                 <div key={what} className="flex items-baseline justify-between gap-6 py-3.5">
                   <dt className="text-sm">{what}</dt>
@@ -142,16 +140,16 @@ export default function Home() {
               ))}
             </dl>
           </div>
-          <div className="border-t border-border p-8 md:col-span-3 md:border-l md:border-t-0 md:p-10 lg:p-14" data-reveal-group>
-            <h3 data-reveal className="text-3xl font-medium tracking-tighter lg:text-4xl">Try a number.</h3>
-            <div data-reveal className="mt-8">
+          <div className="p-8 md:col-span-3 md:p-10 lg:p-14">
+            <h3 className="text-3xl font-medium tracking-tighter lg:text-4xl">Try a number.</h3>
+            <div className="mt-8">
               <PriceCalculator />
             </div>
           </div>
         </div>
       </section>
 
-      <section id="open-source" className="corners scroll-mt-16">
+      <section id="open-source" className="scroll-mt-16">
         <SectionHeader
           pill="Open source"
           title="Built in the open."
@@ -180,9 +178,9 @@ export default function Home() {
             </Claim>
           }
         >
-          <div className="p-8 md:p-10 lg:p-14" data-reveal-group>
+          <div className="p-8 md:p-10 lg:p-14">
             <Window title="terminal" className="w-full">
-              <pre data-reveal className="overflow-x-auto px-5 py-5 font-mono text-[13px] leading-7">
+              <pre className="overflow-x-auto px-5 py-5 font-mono text-[13px] leading-7">
                 <span className="text-muted-foreground">$ </span>git clone {GITHUB.replace("https://", "")}
                 {"\n"}
                 <span className="text-muted-foreground">$ </span>python scripts/download_overture.py --out data
@@ -197,16 +195,16 @@ export default function Home() {
       </section>
 
       {/* The one full-bleed effect on the page: the call to action. */}
-      <section className="cta-glow relative isolate overflow-hidden bg-foreground px-6 py-20 text-background md:p-24">
-        <div className="mx-auto flex max-w-2xl flex-col items-center text-center" data-reveal-group>
-          <h2 data-reveal className="text-3xl font-medium tracking-tighter text-balance md:text-4xl lg:text-6xl">Give your agent local leads.</h2>
-          <p data-reveal className="mt-5 max-w-lg text-base leading-7 text-background/60 text-balance">
+      <section className="cta-glow relative isolate mx-4 mt-20 overflow-hidden rounded-3xl bg-foreground px-6 py-20 text-background md:mx-8 md:p-24">
+        <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+          <h2 className="text-3xl font-medium tracking-tighter text-balance md:text-4xl lg:text-6xl">Give your agent local leads.</h2>
+          <p className="mt-5 max-w-lg text-base leading-7 text-background/60 text-balance">
             One line in your agent, and it finds the businesses, reads their sites and hands back clean rows, with a bill you can read.
           </p>
-          <div data-reveal className="mt-10 w-full">
+          <div className="mt-10 w-full">
             <SetupBox />
           </div>
-          <div data-reveal className="mt-6 flex flex-wrap justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <GetKeyButton size="lg" className="bg-background text-foreground hover:bg-background/90">
               Get a free key
             </GetKeyButton>

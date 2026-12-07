@@ -43,7 +43,7 @@ export function ConnectorMark({ connector, className }: { connector: Source; cla
 /** One connector as a cell: mark, name, what it adds, price. */
 export function ConnectorCell({ connector, detailed = false }: { connector: Source; detailed?: boolean }) {
   return (
-    <div className="flex flex-col bg-background p-6 md:p-7" data-reveal>
+    <div className="flex flex-col">
       <div className="flex items-start justify-between gap-3">
         <ConnectorMark connector={connector} />
         {connector.status === "soon" ? (
@@ -70,26 +70,22 @@ export function ConnectorCell({ connector, detailed = false }: { connector: Sour
   );
 }
 
-/** Every connector, grouped, on hairlines. */
+/** Every connector, grouped. */
 export function ConnectorGrid({ detailed = false }: { detailed?: boolean }) {
   return (
-    <div className="divide-y divide-border">
+    <div className="grid gap-16 px-6 py-10 md:px-14">
       {GROUPS.map((group) => {
         const items = connectors.filter((c) => c.group === group);
         if (!items.length) return null;
         return (
-          <div key={group} className="grid grid-cols-1 lg:grid-cols-6" data-reveal-group>
-            <div className="px-6 pb-2 pt-8 lg:col-span-1 lg:p-8">
+          <div key={group} className="grid gap-8 lg:grid-cols-6">
+            <div className="lg:col-span-1">
               <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{group}</h3>
               <p className="mt-1 text-sm">{GROUP_NOTES[group]}</p>
             </div>
-            <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:col-span-5 lg:grid-cols-3 lg:border-l lg:border-border">
+            <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-3">
               {items.map((connector) => (
                 <ConnectorCell key={connector.name} connector={connector} detailed={detailed} />
-              ))}
-              {/* Fill the last row so the hairline grid has no gaps. */}
-              {Array.from({ length: (3 - (items.length % 3)) % 3 }, (_, i) => (
-                <div key={i} className="hidden bg-background lg:block" />
               ))}
             </div>
           </div>
