@@ -54,7 +54,8 @@
         "Email host",
         "Federal contracts",
         "NPI Registry",
-        "Texas TDLR licenses"
+        "Texas TDLR licenses",
+        "Texas liquor licenses"
       ]
     },
     {
@@ -195,6 +196,17 @@
       "group": "Contacts",
       "logos": [],
       "icon": "stethoscope",
+      "status": "live"
+    },
+    {
+      "name": "Texas liquor licenses",
+      "what": "Texas bars, restaurants and stores: TABC license type, owner, issue and expiry dates",
+      "license": "Texas open data",
+      "url": "https://data.texas.gov/d/7hf9-qc9f",
+      "price": "free with leads",
+      "group": "Contacts",
+      "logos": [],
+      "icon": "wine",
       "status": "live"
     },
     {

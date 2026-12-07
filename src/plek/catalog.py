@@ -43,6 +43,7 @@ def connectors(s: Settings) -> list[Source]:
         Source("Business websites", "Emails and phones from each business's own site, robots.txt respected", "Public web pages", "https://useplek.com/bot/", "+" + per_1k(s.price_per_email_lead_micro) + ", only when an email is found", "Contacts", icon="globe"),
         Source("Social profiles", "Facebook, Instagram, YouTube, TikTok, X and LinkedIn links from the business's site", "Public web pages", "", "free with leads", "Contacts", ["facebook", "instagram", "youtube", "tiktok"]),
         Source("NPI Registry", "Healthcare practices: NPI number, legal name, specialty and the authorized official, often the owner", "US government public data", "https://npiregistry.cms.hhs.gov", "free with leads", "Contacts", icon="stethoscope"),
+        Source("Texas liquor licenses", "Texas bars, restaurants and stores: TABC license type, owner, issue and expiry dates", "Texas open data", "https://data.texas.gov/d/7hf9-qc9f", "free with leads", "Contacts", icon="wine"),
         Source("Texas TDLR licenses", "Texas HVAC, electrical, salon and appliance licenses: number, holder, expiry", "Texas open data", "https://data.texas.gov/d/7358-krk7", "free with leads", "Contacts", icon="badge-check"),
         Source("Website tech", "What the site runs on: builder, booking tool, ad pixels, chat", "Public web pages", "", "free with leads", "Signals", ["wordpress", "wix", "shopify", "calendly"]),
         Source("Website health", "HTTPS, mobile-ready, last-updated year, contact form, click-to-call", "Public web pages", "", "free with leads", "Signals", icon="gauge"),
@@ -83,7 +84,7 @@ def endpoints(s: Settings) -> list[Endpoint]:
             "+" + per_1k(s.price_per_email_lead_micro) + " leads with an email", s.price_per_email_lead_micro, "lead with email",
             "places plus emails, phones and social links; charged extra only when an email is found",
             'plek leads "roofer" --near "Dallas, TX" --csv leads.csv', "get_leads",
-            ["Business websites", "Overture Maps", "Google Maps", "Website health", "Domain age", "Hiring signals", "Email host", "Federal contracts", "NPI Registry", "Texas TDLR licenses"],
+            ["Business websites", "Overture Maps", "Google Maps", "Website health", "Domain age", "Hiring signals", "Email host", "Federal contracts", "NPI Registry", "Texas TDLR licenses", "Texas liquor licenses"],
         ),
         Endpoint(
             "leads.verify", "Email verification (coming soon)", "GET", "/v1/leads", "verify=true",

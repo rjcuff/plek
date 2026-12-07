@@ -34,7 +34,7 @@ Ask your agent for "every med spa in Miami with an email" and plek does the whol
 2. **Read websites**: emails, phones, social profiles and website tech from each business's own site. It follows robots.txt ([plekbot](https://useplek.com/bot/)).
 3. **Drop dead emails**: a free DNS check removes emails whose domain can't receive mail.
 4. **Add owner names for healthcare**: the NPI Registry's authorized official (often the owner or practice manager), free.
-5. **Add state licenses for Texas trades**: HVAC, electrical, salon and appliance licenses with the holder and expiry, from Texas open data, free.
+5. **Add state licenses for Texas trades**: HVAC, electrical, salon and appliance licenses with the holder and expiry, and liquor licenses (TABC) with the owner and issue date for bars and restaurants, from Texas open data, free.
 6. **Score each website**: https, mobile-ready, last-updated year, contact form, click-to-call, hiring and domain age, free.
 7. **Find new businesses**: openings in every Texas city (state sales tax permits, often before the doors open), Los Angeles, San Francisco, Chicago and Seattle, with owners where published.
 8. **Find federal contract winners**: local businesses that won US government contracts, with totals and agencies, from USAspending.gov. Good for selling (they're growing) and sourcing (proven suppliers).

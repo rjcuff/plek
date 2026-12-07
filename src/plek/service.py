@@ -80,6 +80,7 @@ class Plek:
     google_ready: bool = True  # False until DataForSEO is set up; then "open" is the default
     mail_check: MailCheck | None = None  # drops emails whose domain takes no mail (see plek.mailcheck)
     npi: Registry | None = None  # adds the practice and its owner to healthcare leads (see plek.sources.npi)
+    liquor: Registry | None = None  # adds the liquor license to Texas bar and restaurant leads (see plek.sources.tabc)
     licenses: Registry | None = None  # adds the state license to Texas trade leads (see plek.sources.tdlr)
     mail_hosts: "MailHostLookup | None" = None  # who runs each business's email (see plek.mailhost)
     domain_ages: DomainAgeLookup | None = None  # when each website's domain was registered (see plek.rdap)
@@ -196,6 +197,8 @@ class Plek:
             self.npi.add_to(rows, q)
         if self.licenses:
             self.licenses.add_to(rows, q)
+        if self.liquor:
+            self.liquor.add_to(rows, q)
 
         cost = 0
         for row in rows:
