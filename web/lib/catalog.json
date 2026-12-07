@@ -51,6 +51,7 @@
         "Website health",
         "Domain age",
         "Email host",
+        "Federal contracts",
         "NPI Registry",
         "Texas TDLR licenses"
       ]
@@ -85,6 +86,22 @@
       "mcp_tool": "new_businesses",
       "sources": [
         "New businesses"
+      ]
+    },
+    {
+      "id": "contracts",
+      "title": "Local businesses that won federal contracts",
+      "method": "GET",
+      "path": "/v1/contracts",
+      "params": "near, q, days, limit",
+      "price": "$0.50 / 1K businesses",
+      "price_micro": 500,
+      "unit": "business",
+      "returns": "name, address, total won, number of awards, latest award, agencies, industry, award link; any US city",
+      "cli": "plek contracts \"roofing\" --in \"Dallas, TX\"",
+      "mcp_tool": "federal_contracts",
+      "sources": [
+        "Federal contracts"
       ]
     },
     {
@@ -226,6 +243,17 @@
       "group": "Signals",
       "logos": [],
       "icon": "calendar-clock",
+      "status": "live"
+    },
+    {
+      "name": "Federal contracts",
+      "what": "Local businesses that won US government contracts: total won, agencies, latest award",
+      "license": "USAspending.gov public data",
+      "url": "https://www.usaspending.gov",
+      "price": "$0.50 / 1K",
+      "group": "Triggers",
+      "logos": [],
+      "icon": "landmark",
       "status": "live"
     },
     {

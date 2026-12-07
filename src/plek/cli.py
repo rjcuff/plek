@@ -25,7 +25,9 @@ SEARCH_CSV_COLUMNS = [
     "name", "phone", "website", "address", "city", "region", "postal_code",
     "category", "rating", "review_count", "latitude", "longitude", "google_place_id",
 ]
-NEW_CSV_COLUMNS = ["started", "name", "owner", "legal_name", "category", "naics", "address", "city", "region", "postal_code", "source"]
+NEW_CSV_COLUMNS = ["started", "opens", "name", "owner", "legal_name", "phone", "category", "naics", "address", "city", "region", "postal_code", "source"]
+CONTRACT_CSV_COLUMNS = ["latest_award", "name", "total_usd", "awards", "agencies", "latest_description", "category", "naics",
+                        "address", "city", "region", "postal_code", "uei", "award_url"]
 LEADS_CSV_COLUMNS = [
     "name", "phone", "website", "email", "all_emails", "address", "city", "region",
     "postal_code", "rating", "review_count", "facebook", "instagram", "linkedin",
@@ -263,6 +265,19 @@ def cmd_new(args, client: httpx.Client) -> None:
     print_cost(result)
 
 
+def cmd_contracts(args, client: httpx.Client) -> None:
+    params = {"near": args.near, "q": args.query or "", "days": args.days, "limit": args.limit}
+    result = call(client, "/v1/contracts", params)
+    rows = result.get("businesses") or []
+    if args.json:
+        print(json.dumps(result, indent=2))
+    elif args.csv:
+        write_csv(args.csv, CONTRACT_CSV_COLUMNS, [{**row, "agencies": "; ".join(row.get("agencies") or [])} for row in rows])
+    else:
+        print_table(rows, [("latest_award", "latest", 10), ("name", "name", 32), ("total_usd", "total $", 12), ("awards", "awards", 6)])
+    print_cost(result)
+
+
 def cmd_leads(args, client: httpx.Client) -> None:
     params = {"q": args.query, "near": args.near, "limit": args.limit,
               "verify": "true" if args.verify else "false"}
@@ -315,13 +330,23 @@ def build_parser() -> argparse.ArgumentParser:
 
     new = commands.add_parser("new", help="businesses that just opened (any Texas city, LA, SF, Chicago, Seattle)")
     new.add_argument("query", nargs="?", default="", help="optional kind of business, e.g. 'restaurant'")
-    new.add_argument("--in", dest="near", required=True, help="city: 'Los Angeles', 'San Francisco' or 'Chicago'")
+    new.add_argument("--in", dest="near", required=True, help="city: 'Plano, TX' (any Texas city), 'Los Angeles', 'San Francisco', 'Chicago' or 'Seattle'")
     new.add_argument("--days", type=int, default=30, help="how far back to look (default 30)")
     new.add_argument("--limit", type=int, default=50, help="most results (default 50)")
     new_output = new.add_mutually_exclusive_group()
     new_output.add_argument("--json", action="store_true", help="print the full JSON response")
     new_output.add_argument("--csv", metavar="FILE", help="write results to a CSV file")
     new.set_defaults(run=cmd_new)
+
+    contracts = commands.add_parser("contracts", help="local businesses that won federal contracts")
+    contracts.add_argument("query", nargs="?", default="", help="optional kind of business, e.g. 'roofing'")
+    contracts.add_argument("--in", dest="near", required=True, help="US city and state, like 'Dallas, TX', or a state")
+    contracts.add_argument("--days", type=int, default=180, help="how far back to look (default 180)")
+    contracts.add_argument("--limit", type=int, default=50, help="most results (default 50)")
+    contracts_output = contracts.add_mutually_exclusive_group()
+    contracts_output.add_argument("--json", action="store_true", help="print the full JSON response")
+    contracts_output.add_argument("--csv", metavar="FILE", help="write results to a CSV file")
+    contracts.set_defaults(run=cmd_contracts)
 
     balance = commands.add_parser("balance", help="show your balance")
     balance.set_defaults(run=cmd_balance)

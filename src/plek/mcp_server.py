@@ -115,6 +115,16 @@ def build_mcp(plek: Plek, engine, job_runner=jobs.run_in_background, make_topup=
         return run(ctx, lambda db, account: plek.new_businesses(db, account, query, near, days, limit))
 
     @mcp.tool()
+    def federal_contracts(near: str, ctx: Context, query: str = "", days: int = 180, limit: int = 50) -> dict:
+        """Local businesses that won US federal government contracts in the last `days` days, newest
+        first, from USAspending.gov. near is a US city and state ("Dallas, TX") or a state ("TX").
+        query narrows it, e.g. "roofing" or "janitorial". One row per business: address, total won,
+        number of awards, the latest award and its description, agencies, industry and a link.
+        For selling: they're growing and spending. For sourcing: they're proven suppliers.
+        $0.0005 each. Follow up with get_leads for phones and emails."""
+        return run(ctx, lambda db, account: plek.contracts(db, account, query, near, days, limit))
+
+    @mcp.tool()
     def rotate_key(ctx: Context) -> dict:
         """Only if the human says their key leaked: every key on the account stops working
         and a new one is emailed to the account's address. This connection's key dies too,

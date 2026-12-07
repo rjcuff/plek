@@ -37,7 +37,9 @@ Ask your agent for "every med spa in Miami with an email" and plek does the whol
 5. **Add state licenses for Texas trades**: HVAC, electrical, salon and appliance licenses with the holder and expiry, from Texas open data, free.
 6. **Score each website**: https, mobile-ready, last-updated year, contact form, click-to-call and domain age, free.
 7. **Find new businesses**: openings in every Texas city (state sales tax permits, often before the doors open), Los Angeles, San Francisco, Chicago and Seattle, with owners where published.
-8. **Clean rows**: one de-duplicated format, as JSON or CSV.
+8. **Find federal contract winners**: local businesses that won US government contracts, with totals and agencies, from USAspending.gov. Good for selling (they're growing) and sourcing (proven suppliers).
+9. **Name the email host**: Google Workspace, Microsoft 365, GoDaddy or none, from DNS, free.
+10. **Clean rows**: one de-duplicated format, as JSON or CSV.
 
 Email verification (valid, catch-all, invalid) is coming soon. Until then `verify=true` returns `unknown` and costs nothing.
 
@@ -76,7 +78,7 @@ plek rotate                          # key leaked? all keys die, a new one is em
 claude mcp add --transport http plek https://useplek.com/mcp/ --header "X-Plek-Token: plek_..."
 ```
 
-Tools: `search_places`, `get_leads`, `start_leads_job`, `get_job`, `new_businesses`, `balance`, `topup`, `rotate_key`.
+Tools: `search_places`, `get_leads`, `start_leads_job`, `get_job`, `new_businesses`, `federal_contracts`, `balance`, `topup`, `rotate_key`.
 Also in the [official MCP registry](https://registry.modelcontextprotocol.io) as `com.useplek/plek` and on [Glama](https://glama.ai/mcp/connectors/com.useplek/plek).
 </details>
 
@@ -108,6 +110,7 @@ curl -fsSL https://useplek.com/skill.md -o ~/.openclaw/skills/plek/SKILL.md
 | Place from live Google Maps | $2.00 |
 | Lead with an email found | + $3.00 |
 | New business (Texas, LA, SF, Chicago, Seattle) | $0.50 |
+| Federal contract winner | $0.50 |
 | Verified email (coming soon) | + $1.00, $0 until live |
 | Failed provider call | $0 |
 

@@ -48,7 +48,13 @@ metadata:
    category and start date.
    $0.0005 each. New businesses need everything, so they're the best leads to pitch; follow up
    with `plek leads` for phones and emails. Over MCP: `new_businesses`.
-4. Verified leads (coming soon): `--verify` will check the best email of each lead for +$0.001.
+4. Federal contracts: `plek contracts "roofing" --in "Dallas, TX"`
+   Local businesses that won US government contracts in the last 180 days (`--days`), from
+   USAspending.gov, any US city or a whole state. One row per business: address, total won,
+   number of awards, latest award and description, agencies, industry and a link. For selling,
+   they're growing and spending; for sourcing, they're proven suppliers. $0.0005 each.
+   Over MCP: `federal_contracts`.
+5. Verified leads (coming soon): `--verify` will check the best email of each lead for +$0.001.
    Email verification isn't live yet: `--verify` returns `unknown` and costs nothing.
 5. Balance: `plek balance` (free). Add credit: `plek topup 20` prints a Stripe link for the human.
 6. Leaked key: `plek rotate` revokes every key on the account and emails a new one. Then `plek login`.

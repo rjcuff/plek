@@ -84,6 +84,7 @@ class Plek:
     mail_hosts: "MailHostLookup | None" = None  # who runs each business's email (see plek.mailhost)
     domain_ages: DomainAgeLookup | None = None  # when each website's domain was registered (see plek.rdap)
     new_business_source: NewBusinessSource | None = None  # businesses that just opened (see plek.sources.new_businesses)
+    contract_source: NewBusinessSource | None = None  # federal contract winners (see plek.sources.contracts)
     rate_limiter: RateLimiter = field(default_factory=lambda: RateLimiter(REQUESTS_PER_MINUTE, 60))
 
     def pick_source(self, source: str | None) -> str:
@@ -130,23 +131,35 @@ class Plek:
         """Businesses in a covered city that started in the last `days` days. Charged like open-data places."""
         from plek.sources.new_businesses import COVERED, find_city
 
-        if self.new_business_source is None:
-            raise PlekError(503, "source_unavailable", hint="New-business data isn't set up on this server.")
         if find_city(near) is None:
             raise PlekError(422, "city_not_covered", hint=f"New businesses are available for {COVERED}.")
+        return self.public_list(db, account, "/v1/new-businesses", "city_open_data", self.new_business_source, q, near, days, limit)
+
+    def contracts(self, db: Session, account: Account, q: str, near: str, days: int, limit: int) -> dict:
+        """Businesses in a US city that won federal contracts in the last `days` days. Charged like open-data places."""
+        from plek.sources.contracts import parse_place
+
+        if parse_place(near) is None:
+            raise PlekError(422, "invalid_place", hint="Give a US city and state, like 'Dallas, TX', or just a state.")
+        return self.public_list(db, account, "/v1/contracts", "usaspending", self.contract_source, q, near, days, limit)
+
+    def public_list(self, db: Session, account: Account, endpoint: str, source_name: str, source, q: str, near: str, days: int, limit: int) -> dict:
+        """A list from public data (new businesses, contracts): $0.0005 per business, failures free."""
+        if source is None:
+            raise PlekError(503, "source_unavailable", hint="This data isn't set up on this server.")
         if len(q) > 200 or not 1 <= days <= 365 or not 1 <= limit <= MAX_LIMIT:
             raise PlekError(422, "invalid_input", hint=f"q up to 200 characters, days 1-365, limit 1-{MAX_LIMIT}")
         self.guard(db, account, limit)
         price = self.settings.price_per_open_place_micro
         self.require_balance(account, limit * price)
         try:
-            rows = self.new_business_source.search(q, near, days, limit)[:limit]
+            rows = source.search(q, near, days, limit)[:limit]
         except SourceError as error:
-            log(db, account, "/v1/new-businesses", "city_open_data", q, near, 0, 0, 0, 502)
+            log(db, account, endpoint, source_name, q, near, 0, 0, 0, 502)
             raise PlekError(502, "upstream_failed", detail=str(error)) from error
         cost = len(rows) * price
         billing.charge(db, account, cost)
-        log(db, account, "/v1/new-businesses", "city_open_data", q, near, len(rows), cost, 0, 200)
+        log(db, account, endpoint, source_name, q, near, len(rows), cost, 0, 200)
         return {"query": q, "near": near, "days": days, "count": len(rows), "cost_micro": cost, "balance_micro": account.balance_micro, "businesses": rows}
 
     def leads_max_cost(self, limit: int, verify: bool, source: str) -> int:
