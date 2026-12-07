@@ -3,8 +3,10 @@
 import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarClock, Check, Gauge, Globe, MailCheck, Map, Stethoscope, Store, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CopyButton } from "@/components/motion/copy-button";
+import { TextAnimation } from "@/components/motion/text-animation";
 import { SETUP_LINE } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import { DotSphere } from "./dot-sphere";
 import { useGetKey } from "./get-key";
 import { GitHubIcon } from "./icons";
 
@@ -160,43 +162,6 @@ function SetupBox() {
   );
 }
 
-/** The centerpiece: the plek mark as a thick glass block, layers stacked behind the face. */
-function Block() {
-  const layers = 9;
-  return (
-    <div className="relative mx-auto h-[210px] w-[210px] sm:h-[230px] sm:w-[230px]" aria-hidden>
-      {Array.from({ length: layers }, (_, i) => (
-        <div
-          key={i}
-          className="absolute inset-0 rounded-[48px] border border-accent/35"
-          style={{
-            transform: `translate(${-(layers - i) * 5}px, ${-(layers - i) * 1.5}px)`,
-            background: `linear-gradient(135deg, rgb(255 214 190 / ${0.35 + i * 0.03}), rgb(232 85 31 / ${0.1 + i * 0.015}))`,
-          }}
-        />
-      ))}
-      {/* The face: a silver tile with the p cut in and the orange place dot. */}
-      <svg viewBox="0 0 32 32" className="absolute inset-0 h-full w-full drop-shadow-[0_18px_30px_rgb(16_17_15/0.22)]">
-        <defs>
-          <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffffff" />
-            <stop offset="1" stopColor="#e4e3de" />
-          </linearGradient>
-          <linearGradient id="cut" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffd9c5" />
-            <stop offset="1" stopColor="#f08a5d" />
-          </linearGradient>
-        </defs>
-        <rect width="32" height="32" rx="6.7" fill="url(#face)" stroke="rgb(16 17 15 / 0.12)" strokeWidth="0.15" />
-        <path d="M10 26V13.5a6.5 6.5 0 1 1 6.5 6.5H13" fill="none" stroke="rgb(16 17 15 / 0.12)" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M10 26V13.5a6.5 6.5 0 1 1 6.5 6.5H13" fill="none" stroke="url(#cut)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="16.5" cy="13.5" r="2.6" fill="var(--accent)" />
-        <text x="4.2" y="5.6" fontSize="1.7" fill="rgb(16 17 15 / 0.35)" fontFamily="var(--font-geist)">plek</text>
-      </svg>
-    </div>
-  );
-}
-
 export function Hero() {
   const { job, done } = useJob();
   return (
@@ -213,7 +178,10 @@ export function Hero() {
           <span className="text-foreground/55">Turn</span>
           <AgentLogos size="sm" />
           <span className="text-foreground/55">into</span>
-          <span key={job.role} className="swap-in">a {job.role.charAt(0).toUpperCase() + job.role.slice(1)}</span>
+          <span>
+            a{" "}
+            <TextAnimation key={job.role} variant="reveal" split="word" stagger={0.07} blur={8} yOffset="35%" className="inline-block" text={job.role.charAt(0).toUpperCase() + job.role.slice(1)} />
+          </span>
         </p>
 
         {/* Mobile: the setup box comes right after the headline. */}
@@ -222,15 +190,6 @@ export function Hero() {
         </div>
 
         <div className="relative mt-12 grid w-full grid-cols-[minmax(0,1fr)] items-center gap-10 text-left lg:mt-10 lg:grid-cols-[300px_1fr_320px] lg:gap-6">
-          {/* Thin lines from the agent, through plek, out to the tools. */}
-          <svg viewBox="0 0 1000 400" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 hidden h-full w-full lg:block" aria-hidden>
-            {[150, 175, 200].map((y) => (
-              <path key={`l${y}`} d={`M250 120C330 ${y},380 ${y},430 200`} stroke="rgb(16 17 15 / 0.12)" fill="none" vectorEffect="non-scaling-stroke" />
-            ))}
-            {[60, 110, 160, 210, 260, 310, 360].map((y) => (
-              <path key={`r${y}`} d={`M580 200C650 200,690 ${y},760 ${y}`} stroke="rgb(16 17 15 / 0.1)" fill="none" vectorEffect="non-scaling-stroke" />
-            ))}
-          </svg>
 
           <div className="order-2 lg:order-1">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/50">Agent</p>
@@ -258,7 +217,7 @@ export function Hero() {
           </div>
 
           <div className="order-1 flex flex-col items-center gap-8 lg:order-2">
-            <Block />
+            <DotSphere className="w-full max-w-[300px]" />
             <code key={job.command} className="swap-in max-w-full overflow-x-auto whitespace-nowrap rounded-xl border border-border bg-card/90 px-4 py-2.5 font-mono text-[12.5px]">
               <span className="text-accent">$ </span>
               {job.command} <span className="text-success">✓ 200</span>
